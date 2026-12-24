@@ -1,17 +1,18 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import Contact from '../components/Contact.astro';
+import { surfaces, type SurfaceId } from '../data/surfaces';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
-  /** Colours of the header strip, so it blends into the page's first band. */
-  bg?: string;
-  ink?: string;
+  /** Colour of the court this page is on. */
+  surface?: SurfaceId;
   home?: boolean;
 }
-const { title, description = site.description, image = '/og.jpg', bg = '#ffffff', ink = '#101418', home = false } = Astro.props;
+const { title, description = site.description, image = '/og.jpg', surface = 'bottle', home = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, computer engineer`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const person = {
@@ -27,7 +28,7 @@ const links = [['/work/', 'Work'], ['/about/', 'About'], ['/resume/', 'Resume'],
 const here = (href: string) => Astro.url.pathname.startsWith(href) || (href === '/work/' && Astro.url.pathname.startsWith('/projects/'));
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-surface={surface}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,52 +43,66 @@ const here = (href: string) => Astro.url.pathname.startsWith(href) || (href === 
     <meta property="og:url" content={url} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content={bg} />
+    <meta name="theme-color" content={surfaces[surface].ground} />
     {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <script is:inline>
+      // Scenes run only when the browser can draw 3D and the visitor hasn't asked for less motion.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('live'); } catch { /* pictures instead */ }
+      }
+    </script>
   </head>
-  <body>
+  <body class={surface}>
     <a class="skip" href="#main">Skip to content</a>
-    <header class:list={['site', { home }]} style={home ? undefined : `background:${bg};color:${ink}`}>
+    <header class="site" data-header>
       <a class="name" href="/">Joshwyn Parekh</a>
       <nav aria-label="Main">
         {links.map(([href, label]) => <a href={href} aria-current={here(href) ? 'page' : undefined}>{label}</a>)}
       </nav>
     </header>
     <main id="main"><slot /></main>
-    <footer class="site night" id="contact">
-      <div class="wrap">
-        <h2>Let's talk</h2>
-        <p class="lead">I'm looking for full-time work in hardware or software, starting after I graduate in April 2027.</p>
-        <p class="ways">
-          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-          <a href={site.linkedin}>LinkedIn</a>
-          <a href={site.github}>GitHub</a>
-          <a href="/resume/">Resume</a>
-        </p>
-        <p class="soft small">Built with Astro and hosted on GitHub Pages. <a href="/archive/">See older versions of this site</a></p>
-      </div>
-    </footer>
+    <Contact />
   </body>
 </html>
+<script>
+  // The menu takes its colours from whichever block of the page is under it.
+  const header = document.querySelector<HTMLElement>('[data-header]')!, root = document.documentElement;
+  const blocks = [...document.querySelectorAll<HTMLElement>('[data-ground]')];
+  let last = scrollY;
+  const place = () => {
+    const y = scrollY, up = y < last - 2, down = y > last + 2;
+    const scene = document.querySelector<HTMLElement>('[data-scene].running');
+    const over = !!scene && scene.getBoundingClientRect().bottom > innerHeight * 0.4;
+    header.classList.toggle('over', over);
+    header.classList.toggle('stuck', !over && y > 160);
+    if (up) header.classList.add('shown');
+    else if (down) header.classList.remove('shown');
+    last = y;
+    if (over && blocks.length === 0) return;
+    const under = blocks.findLast((b) => b.getBoundingClientRect().top <= 40);
+    if (under && !over) root.dataset.surface = under.dataset.ground!;
+  };
+  addEventListener('scroll', place, { passive: true });
+  place();
+</script>
 <style>
   header.site {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px;
-    padding: 10px var(--gutter); font-weight: 500;
+    position: absolute; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 14px var(--gutter); font-weight: 700; color: var(--on); transition: color 0.3s, opacity 0.25s;
   }
-  header.home { position: fixed; inset: 0 0 auto; z-index: 5; transition: color 0.4s; }
   header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-  header a:hover, header a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
-  .name { font-weight: 800; }
-  nav { display: flex; gap: clamp(14px, 2.4vw, 30px); }
-  footer { padding-block: clamp(56px, 8vw, 104px) 40px; }
-  footer h2 { font-size: clamp(36px, 5.4vw, 68px); margin-bottom: 16px; }
-  .ways { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 26px; font-size: 20px; font-weight: 700; }
-  .ways a { min-height: 44px; display: inline-flex; align-items: center; }
-  .small { font-size: 15px; margin-top: 56px; }
-  @media (max-width: 480px) {
-    header.site { font-size: 14.5px; column-gap: 8px; padding-inline: 16px; flex-wrap: nowrap; }
-    nav { gap: 11px; }
-    .name { white-space: nowrap; }
+  header a:hover, header a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
+  /* After the first screen the menu tucks away, and comes back on a scene or when you scroll up. */
+  :global(header.site.stuck) { position: fixed; background: var(--ground); transform: translateY(-101%); }
+  :global(header.site.stuck.shown) { transform: none; transition: transform 0.25s, color 0.3s; }
+  :global(header.site.over) { position: fixed; background: none; }
+  :global(.travelling header.site.over:not(:hover, :focus-within)) { opacity: 0; }
+  .name { font-family: var(--display); font-weight: 400; font-size: 17px; }
+  nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
+  @media (max-width: 520px) {
+    header.site { font-size: 16px; gap: 10px; }
+    .name { font-size: 14px; line-height: 1; max-width: 5.6em; }
+    nav { gap: 14px; }
   }
-  @media (max-width: 350px) { nav a:last-child { display: none; } }
+  @media print { header.site { display: none; } }
 </style>

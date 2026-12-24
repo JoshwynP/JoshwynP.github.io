@@ -1,13 +1,13 @@
 ---
 import { render } from 'astro:content';
 import Project from '../../layouts/Project.astro';
-import { projectsByLayer } from '../../data/projects';
+import { allProjects } from '../../data/projects';
 
 export async function getStaticPaths() {
-  const all = await projectsByLayer();
-  return all.map((project, i) => ({ params: { id: project.id }, props: { project, prev: all[i - 1], next: all[i + 1] } }));
+  const all = await allProjects();
+  return all.map((project, i) => ({ params: { id: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
 }
-const { project, prev, next } = Astro.props;
+const { project, next } = Astro.props;
 const { Content } = await render(project);
 ---
-<Project project={project} prev={prev} next={next}><Content /></Project>
+<Project project={project} next={next}><Content /></Project>

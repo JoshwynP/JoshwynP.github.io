@@ -1,9 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Page not found">
-  <div class="wrap band">
-    <h1>That page isn't here.</h1>
-    <p class="lead" style="margin-top:20px">I rebuilt this site, so it may have moved. Try <a href="/work/">my work</a> or the <a href="/">home page</a>.</p>
-  </div>
+<Base title="Page not found" description="This page doesn't exist." surface="clay">
+  <section class="clay" data-ground="clay">
+    <div class="wrap">
+      <h1 class="painted">Out</h1>
+      <span class="line" aria-hidden="true"><i></i></span>
+      <p class="lead">This page doesn't exist. It may have moved when I rebuilt the site.</p>
+      <p><a class="button" href="/">Go to the home page</a></p>
+    </div>
+  </section>
 </Base>
+<style>
+  section { min-height: 100vh; display: grid; align-items: center; padding-block: 120px 60px; }
+  h1 { font-size: clamp(120px, 30vw, 480px); }
+  .line { display: block; height: calc(var(--rule) * 2); background: #fff; margin: 40px calc(-1 * var(--gutter)) 34px 0; position: relative; }
+  .line i { position: absolute; right: calc(var(--gutter) + 4vw); top: 26px; width: 44px; aspect-ratio: 1; border-radius: 50%; background: var(--ball); box-shadow: 22px 24px 0 -5px rgb(42 6 56 / 0.4), inset -6px -6px 0 rgb(26 16 35 / 0.16); }
+  .button { margin-top: 24px; }
+</style>

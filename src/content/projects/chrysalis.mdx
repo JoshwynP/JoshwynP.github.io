@@ -1,9 +1,10 @@
 ---
 title: Chrysalis
-summary: A low-power board that listens for one kind of sparrow and wakes up a wildlife recorder when it hears it.
-layer: chip
+painted: [Chrysalis]
+surface: pink
 order: 1
-featured: true
+home: "My capstone is a small board that listens for one kind of sparrow and wakes up a wildlife recorder when it hears it. I lead the FPGA design. The blocks are the chip's real layout: white turns sound into a picture, green is the neural network that reads it, and yellow is memory."
+summary: A low-power board that listens for one kind of sparrow and wakes up a wildlife recorder when it hears it.
 when: May 2026 to present
 role: FPGA, audio processing and RTL lead
 team: Fourth-year capstone team, supervised by Dr. Mark Crowley
@@ -13,7 +14,7 @@ coverAlt: Render of the green Chrysalis circuit board with its processor, FPGA, 
 ---
 import Floorplan from '../../components/Floorplan.astro';
 import Figure from '../../components/Figure.astro';
-import board from '../../assets/projects/chrysalis-board.jpg';
+import board from '../../assets/cutouts/chrysalis-board.webp';
 
 ## Why we're building it
 
@@ -51,7 +52,7 @@ That took 41 more logic cells. On recordings it hadn't heard before, it picked u
 - In a controlled test with 60 clips, it caught 28 of the 30 sparrows and had no false alarms.
 - The hardware gives exactly the same output as our software model on every test vector.
 
-<Figure src={board} alt="Render of the Chrysalis circuit board, with a large processor in the centre, the FPGA above it, and connectors around the edges." caption="A render of the board we're working on now. It fits the recorder, FPGA, storage, radio and sensors on 84 by 64 mm." />
+<Figure cut src={board} alt="Render of the Chrysalis circuit board, with a large processor in the centre, the FPGA above it, and connectors around the edges." caption="A render of the board we're working on now. It fits the recorder, FPGA, storage, radio and sensors on 84 by 64 mm." />
 
 ## What's left
 

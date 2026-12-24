@@ -3,7 +3,7 @@
 import { cells } from '../scripts/tiles';
 const count = (o: number) => cells.filter((c) => c.owner === o).length.toLocaleString('en');
 const parts = [
-  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip.'],
+  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip. White is audio, green is the neural network, yellow is memory.'],
   ['0', 'Audio', `${count(0)} cells turn the microphone signal into a spectrogram with 40 pitch bands.`],
   ['1', 'Neural network', `${count(1)} cells run the network, which shares the eight multipliers.`],
   ['2', 'Memory', `${count(2)} memory blocks. They come in fixed columns, so the logic is placed around them.`],
@@ -49,12 +49,12 @@ const parts = [
   });
 </script>
 <style>
-  .plan { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: #0b0f12; color: #fff; padding: clamp(20px, 4vw, 56px); }
+  .plan { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: var(--bottle); color: #fff; padding: clamp(20px, 4vw, 56px); }
   canvas { width: 100%; aspect-ratio: 1; }
   .buttons { display: grid; gap: 8px; margin-bottom: 22px; }
-  button { min-height: 46px; padding: 0 16px; text-align: left; background: none; border: 2px solid #57636e; border-radius: 6px; font-weight: 700; cursor: pointer; }
-  button:hover { border-color: #fff; }
-  button[aria-pressed='true'] { background: #fff; color: #101418; border-color: #fff; }
+  button { min-height: 46px; padding: 0 16px; text-align: left; background: none; border: 3px solid #fff; font-weight: 700; cursor: pointer; }
+  button:hover { background: rgb(255 255 255 / 0.16); }
+  button[aria-pressed='true'] { background: var(--ball); color: var(--dark); border-color: var(--ball); }
   p { min-height: 5lh; }
   @media (max-width: 760px) { .plan { grid-template-columns: minmax(0, 1fr); } .buttons { grid-template-columns: 1fr 1fr; } }
 </style>

@@ -1,8 +1,8 @@
 # Joshwyn Parekh, portfolio
 
-Source for [joshwynp.github.io](https://joshwynp.github.io). The home page opens with a short scroll through how I got here: a game, VR training, a real wind turbine and the chip I'm working on now.
+Source for [joshwynp.github.io](https://joshwynp.github.io). The home page is a row of painted tennis courts in 3D. As you scroll, a ball bounces from one to the next, and each court has one of my projects on it.
 
-Built with [Astro](https://astro.build) and plain TypeScript. Pages are static HTML, so the site loads quickly and still reads properly without JavaScript.
+Built with [Astro](https://astro.build), [three.js](https://threejs.org) and plain TypeScript. Every page is static HTML. The 3D loads after the page does, and visitors who have JavaScript off, no WebGL or reduced motion turned on get pictures of the scenes instead.
 
 ## Run it
 
@@ -17,22 +17,31 @@ Needs Node 22.23 or newer.
 
 ## Add a project
 
-Copy a file in `src/content/projects/` and change it. The fields at the top set the title, summary, dates and tools. `layer` decides its colour and which group it sits in on the Work page: `screen`, `data`, `engine`, `kernel`, `logic`, `chip` or `world`. The page, the lists and the previous/next links build themselves.
+Copy a file in `src/content/projects/` and change it. The page, the lists and the link to the next project build themselves.
 
-Set `featured: true` for the three large panels on the home page. Those panels are laid out by hand in `src/pages/index.astro`.
+| Field | What it does |
+|---|---|
+| `title`, `summary`, `when`, `role`, `team`, `tools`, `link` | The text on the page and the cards |
+| `painted` | The name painted on the court, one entry per line |
+| `surface` | The court colour: `clay`, `pink`, `sky`, `lilac`, `grass`, `dusk` or `bottle` |
+| `order` | Position in the lists, lowest first |
+| `home` | Optional. Text for the home page. A project with this gets its own court in the scroll |
+| `cover`, `coverAlt` | A picture. It's shown on a big screen in the 3D scene unless the project has its own object |
+
+To give a project its own 3D object, add a file to `src/scene/pieces/` and list it in `src/scene/pieces/index.ts`. Then take a new picture of it for the cards with `scripts/stills.mjs` (instructions are at the top of that file).
 
 ## Other updates
 
 | To change | Edit |
 |---|---|
-| Jobs, awards, skills, small projects | `src/data/experience.ts` (feeds Work, Resume and the home page) |
+| Jobs, awards, skills, small projects | `src/data/experience.ts` (feeds Home, Work and Resume) |
 | Email and profile links | `src/data/site.ts` |
-| Opening captions and home page text | `src/pages/index.astro` |
-| Opening pictures | `src/assets/story/` |
-| What moves as you scroll | `src/scripts/story.ts` |
-| Layer names and colours | `src/data/layers.ts` |
+| Colours | `src/data/surfaces.ts` for the 3D courts, `src/styles/global.css` for the pages |
+| Home page text | `src/pages/index.astro` |
+| Camera, ball and court layout | `src/scene/world.ts` |
+| Resume PDF | Open `/resume/`, print to PDF and save it as `public/joshwyn-parekh-resume.pdf` |
 
-The chip floorplan is real placement data from the Chrysalis FPGA build, stored in `src/data/tiles.json`. The kernel page works out its schedule in `src/scripts/edf.ts`.
+The blocks in the Chrysalis scene are real placement data from the FPGA build, stored in `src/data/tiles.json`. The kernel page works out its schedule in `src/scripts/edf.ts`.
 
 ## Deployment
 

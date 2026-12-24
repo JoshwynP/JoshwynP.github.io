@@ -6,8 +6,8 @@ import s24 from '../assets/archive/site-2024.jpg';
 import s26 from '../assets/archive/site-2026.jpg';
 import ice from '../assets/archive/ice-cubes.jpg';
 ---
-<Base title="Older versions" description="Earlier versions of joshwynp.github.io, kept as a record.">
-  <div class="wrap band">
+<Base title="Older versions" description="Earlier versions of joshwynp.github.io, kept as a record." surface="dusk">
+  <div class="dusk band" data-ground="dusk"><div class="wrap">
     <h1>Older versions of this site</h1>
     <p class="lead">I've rebuilt this site a few times. Here's what it used to look like.</p>
     <section>
@@ -25,11 +25,12 @@ import ice from '../assets/archive/ice-cubes.jpg';
       <p>A liquid simulation from that first site: four ice cubes dropped into a glass.</p>
       <Video src="/media/ice-cubes.mp4" poster={ice} label="Ice cubes falling into a glass of red water" />
     </section>
-  </div>
+  </div></div>
 </Base>
 <style>
-  .lead { margin-top: 18px; }
-  section { margin-top: clamp(48px, 7vw, 88px); }
-  section p { margin: 8px 0 22px; }
-  section :global(img), section :global(video) { max-width: 860px; width: 100%; border: 1px solid var(--line); }
+  .band { padding-top: clamp(120px, 12vw, 200px); }
+  h1 { max-width: 9em; font-size: clamp(40px, 7vw, 120px); }
+  .lead { margin-top: 20px; }
+  section { margin-top: clamp(56px, 8vw, 110px); max-width: 1000px; }
+  section p { margin: 10px 0 24px; }
 </style>

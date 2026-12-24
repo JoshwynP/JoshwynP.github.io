@@ -1,9 +1,9 @@
 ---
 // A working earliest-deadline-first scheduler with adjustable tasks.
 const tasks = [
-  { name: 'Task 1', period: 10, run: 3, colour: '#ffd666' },
-  { name: 'Task 2', period: 15, run: 5, colour: '#ff8c78' },
-  { name: 'Task 3', period: 30, run: 8, colour: '#82dcbe' },
+  { name: 'Task 1', period: 10, run: 3, colour: '#e2ff3d' },
+  { name: 'Task 2', period: 15, run: 5, colour: '#ffa3c0' },
+  { name: 'Task 3', period: 30, run: 8, colour: '#8cc0ff' },
 ];
 ---
 <figure class="wide edf">
@@ -23,7 +23,7 @@ const tasks = [
   import { schedule } from '../scripts/edf';
   const fig = document.querySelector<HTMLElement>('.edf')!;
   const canvas = fig.querySelector('canvas')!, g = canvas.getContext('2d')!, result = fig.querySelector('.result')!;
-  const colours = ['#ffd666', '#ff8c78', '#82dcbe'], LENGTH = 120;
+  const colours = ['#e2ff3d', '#ffa3c0', '#8cc0ff'], LENGTH = 120;
   const value = (id: string) => Number((document.getElementById(id) as HTMLInputElement).value);
   function draw() {
     const tasks = [0, 1, 2].map((i) => ({ run: value(`r${i}`), period: value(`p${i}`) }));
@@ -47,7 +47,7 @@ const tasks = [
       misses.filter((m) => m.task === i).forEach((m) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(m.at * u, y + 10); g.lineTo(m.at * u - 7, y); g.lineTo(m.at * u + 7, y); g.fill(); });
     });
     g.fillStyle = '#fff';
-    g.font = '14px "Schibsted Grotesk Variable", sans-serif';
+    g.font = '14px "Special Gothic Variable", sans-serif';
     [0, 30, 60, 90, 120].forEach((x) => { g.textAlign = x === 0 ? 'left' : x === LENGTH ? 'right' : 'center'; g.fillText(x === 0 ? '0' : `${x} ms`, x * u, H - 4); });
     const load = Math.round(tasks.reduce((n, t) => n + t.run / t.period, 0) * 100);
     result.textContent = misses.length
@@ -58,7 +58,7 @@ const tasks = [
   new ResizeObserver(draw).observe(canvas);
 </script>
 <style>
-  .edf { background: #1c3f94; color: #fff; padding: clamp(20px, 4vw, 48px); }
+  .edf { background: var(--bottle); color: #fff; padding: clamp(20px, 4vw, 48px); }
   .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 4vw, 48px); margin-bottom: 28px; }
   fieldset { border: 0; border-top: 6px solid var(--c); padding: 12px 0 0; margin: 0; }
   legend { float: left; width: 100%; font-weight: 800; margin-bottom: 8px; }

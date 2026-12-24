@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import portrait from '../assets/cutouts/portrait.webp';
+---
+<footer id="contact" class="clay">
+  <div class="text">
+    <h2>Get in touch</h2>
+    <p class="lead">I'm looking for full-time work in hardware or software, starting after I graduate in April 2027.</p>
+    <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <p class="ways"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/resume/">Resume</a><a href="/archive/">Older versions of this site</a></p>
+  </div>
+  <Image src={portrait} alt="Joshwyn smiling with their arms folded over a jacket" widths={[406]} loading="lazy" />
+</footer>
+<style>
+  footer { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 var(--gutter); align-items: end; padding: clamp(56px, 8vw, 128px) var(--gutter) 0; overflow: hidden; }
+  .text { padding-bottom: clamp(40px, 6vw, 96px); }
+  .lead { margin-top: 22px; max-width: 26em; }
+  .mail { margin-top: 30px; font-family: var(--display); font-size: clamp(19px, 2.7vw, 44px); overflow-wrap: anywhere; line-height: 1.1; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 26px; font-weight: 700; }
+  .ways a { min-height: 44px; display: inline-flex; align-items: center; }
+  footer :global(img) { width: min(100%, 460px); justify-self: end; }
+  @media (max-width: 760px) {
+    footer { grid-template-columns: minmax(0, 1fr); }
+    .text { padding-bottom: 28px; }
+    footer :global(img) { width: 78%; justify-self: center; }
+  }
+  @media print { footer { display: none; } }
+</style>

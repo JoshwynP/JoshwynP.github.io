@@ -1,0 +1,10 @@
+---
+// The button and clock for the small target game in the Sw1ft Shot scene.
+---
+<p class="game"><button class="button" type="button" data-play>Play</button><span data-clock role="status"></span></p>
+<style>
+  .game { display: none; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-weight: 700; }
+  :global(.live) .game { display: flex; }
+  span { font-variant-numeric: tabular-nums; }
+  :global(.playing) { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+</style>

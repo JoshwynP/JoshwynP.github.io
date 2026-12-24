@@ -47,17 +47,17 @@ const weights = [-1, 0, 1];
   draw();
 </script>
 <style>
-  .tl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: #14204a; color: #fff; padding: clamp(20px, 4vw, 56px); }
+  .tl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: var(--bottle); color: #fff; padding: clamp(20px, 4vw, 56px); }
   .pair + .pair { margin-top: 20px; }
   output { float: right; font-weight: 800; font-variant-numeric: tabular-nums; }
-  input { width: 100%; height: 40px; margin: 0; accent-color: #8fb4ff; }
+  input { width: 100%; height: 40px; margin: 0; accent-color: var(--ball); }
   [role='group'] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  button { min-height: 44px; background: none; border: 2px solid #5d6fa8; border-radius: 6px; font-weight: 700; cursor: pointer; }
-  button:hover { border-color: #fff; }
-  button[aria-pressed='true'] { background: #fff; color: #14204a; border-color: #fff; }
+  button { min-height: 44px; background: none; border: 3px solid #fff; font-weight: 700; cursor: pointer; }
+  button:hover { background: rgb(255 255 255 / 0.16); }
+  button[aria-pressed='true'] { background: var(--ball); color: var(--dark); border-color: var(--ball); }
   .table { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
-  .table span { display: grid; place-items: center; aspect-ratio: 1; background: #26356e; font-size: clamp(12px, 1.4vw, 17px); font-variant-numeric: tabular-nums; }
-  .table .on { background: #f5b032; color: #101418; font-weight: 800; }
+  .table span { display: grid; place-items: center; aspect-ratio: 1; background: rgb(255 255 255 / 0.14); font-size: clamp(12px, 1.4vw, 17px); font-variant-numeric: tabular-nums; }
+  .table .on { background: var(--ball); color: var(--dark); font-weight: 700; }
   .answer { margin-top: 20px; font-weight: 700; min-height: 3lh; }
   @media (max-width: 760px) { .tl { grid-template-columns: minmax(0, 1fr); } }
 </style>

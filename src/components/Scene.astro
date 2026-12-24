@@ -1,0 +1,23 @@
+---
+// The live 3D view. Give it one stop for a project page, or several for the home page scroll.
+import type { StopData } from '../scene/world';
+interface Props { stops: StopData[] }
+const { stops } = Astro.props;
+---
+<canvas aria-hidden="true"></canvas>
+<script type="application/json" set:html={JSON.stringify(stops).replace(/</g, '\\u003c')} />
+<script>
+  const root = document.querySelector<HTMLElement>('[data-scene]');
+  if (root && document.documentElement.classList.contains('live')) {
+    import('../scene/run').then(({ run }) => run(root)).catch((e) => {
+      // No 3D on this device: the page falls back to pictures.
+      console.warn(e);
+      document.documentElement.classList.remove('live');
+    });
+  }
+</script>
+<style>
+  canvas { display: none; }
+  :global(.live) canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+  :global(.live .running) canvas { opacity: 1; }
+</style>

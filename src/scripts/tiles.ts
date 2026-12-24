@@ -10,7 +10,7 @@ export const cells: Cell[] = (data.chip.match(/.{4}/g) ?? []).map((s) => ({
   x: read(s[0]), y: read(s[1]), slot: read(s[2]), owner: Number(s[3]),
 }));
 export const owners = ['audio', 'network', 'memory', 'host', 'generated'] as const;
-export const ownerColours = ['38,190,140', '74,132,240', '245,176,50', '170,110,220', '150,160,175'];
+export const ownerColours = ['255,255,255', '87,184,119', '226,255,61', '228,80,46', '228,80,46'];
 export const slowestPath = data.path as [number, number][];
 
 // Position of a cell inside a unit square.
@@ -20,11 +20,11 @@ export function cellRect(c: Cell) {
   return { x: place(c.x, 0).x, y: 0.95 - ((c.y + (c.slot + 0.5) / 8) * 0.9) / 32, w: 0.0235, h: 0.0027 };
 }
 export function drawPackage(g: CanvasRenderingContext2D, X: number, Y: number, S: number) {
-  g.fillStyle = '#1d2429';
+  g.fillStyle = '#0a2a20';
   g.beginPath();
   g.roundRect(X + S * 0.09, Y, S * 0.82, S, S * 0.02);
   g.fill();
-  g.fillStyle = '#8d99a3';
+  g.fillStyle = '#b9d3c6';
   for (let i = 0; i < 12; i++) {
     const q = 0.09 + i * 0.0745;
     g.fillRect(X + S * 0.055, Y + S * (q - 0.012), S * 0.035, S * 0.024);
@@ -33,7 +33,7 @@ export function drawPackage(g: CanvasRenderingContext2D, X: number, Y: number, S
 }
 export function drawSlowestPath(g: CanvasRenderingContext2D, X: number, Y: number, S: number, amount = 1) {
   const n = Math.max(1, Math.ceil(amount * (slowestPath.length - 1)));
-  g.strokeStyle = '#ff5a4d';
+  g.strokeStyle = '#ffa3c0';
   g.lineWidth = Math.max(2, S * 0.005);
   g.lineJoin = 'round';
   g.beginPath();

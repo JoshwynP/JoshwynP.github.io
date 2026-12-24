@@ -1,52 +1,68 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import portrait from '../assets/photos/conservatory.jpg';
-import kayak from '../assets/photos/kayak.jpg';
-import harness from '../assets/photos/turbine-harness.jpg';
+import Court from '../components/Court.astro';
+import smile from '../assets/cutouts/turbine-smile.webp';
+import kayak from '../assets/cutouts/kayak.webp';
+import seated from '../assets/photos/turbine-seated.jpg';
 ---
-<Base title="About" description="About Joshwyn Parekh: games, co-op, chips and varsity tennis." bg="#cbeaf5">
-  <div class="top">
-    <div class="wrap">
-      <div>
-        <h1>A bit about me</h1>
-        <p class="lead">I'm Joshwyn. I study computer engineering at the University of Waterloo, play on the varsity tennis team, and graduate in April 2027.</p>
-      </div>
-      <Image src={portrait} alt="Joshwyn smiling in a conservatory full of plants" widths={[480, 800, 1141]} sizes="(max-width: 820px) 92vw, 560px" loading="eager" />
+<Base title="About" description="About Joshwyn Parekh: games, co-op, chips and varsity tennis." surface="lilac">
+  <section class="lilac top" data-ground="lilac">
+    <div class="words">
+      <h1 class="painted">About me</h1>
+      <p class="lead">I'm Joshwyn. I study computer engineering at the University of Waterloo, play on the varsity tennis team, and graduate in April 2027.</p>
     </div>
-  </div>
+    <Image src={smile} alt="Joshwyn smiling in a helmet, sunglasses and climbing harness" widths={[500, smile.width]} sizes="(max-width: 860px) 80vw, 46vw" loading="eager" />
+  </section>
 
-  <div class="wrap band story">
-    <div class="text">
-      <h2>How I got here</h2>
-      <p>I started out making games. <a href="/projects/sw1ft-shot/">Sw1ft Shot</a>, a target shooter in Unreal Engine 5, is how I learned C++.</p>
-      <p>Since then I've done six co-op terms, all in software. I've worked on training tools, a company-wide notification system, data pipelines, tablet apps and forensic software.</p>
-      <p>School is where I got into hardware. I helped write <a href="/projects/kernel/">a kernel</a> and built <a href="/projects/bert/">part of a language model on an FPGA</a> in the same term. Now I lead the FPGA work on <a href="/projects/chrysalis/">Chrysalis</a>, my capstone.</p>
-    </div>
-    <Image src={harness} alt="Joshwyn in a safety harness on top of a wind turbine, with a wind farm behind" widths={[480, 800, 1400]} sizes="(max-width: 820px) 92vw, 460px" />
-  </div>
-
-  <div class="court">
+  <section class="bottle band story" data-ground="bottle">
     <div class="wrap">
-      <h2>Outside of class</h2>
-      <div class="cols">
-        <p>I play varsity tennis for Waterloo. I'm also a certified Level 1 coach in tennis and skiing.</p>
-        <p>I was named a U SPORTS Academic All-Canadian for 2025–26, a national award for varsity athletes with high grades.</p>
-        <p>I led the power team at WATurbine, a student group that designs and builds a small wind turbine.</p>
+      <div class="text">
+        <h2>How I got here</h2>
+        <p>I started out making games. <a href="/projects/sw1ft-shot/">Sw1ft Shot</a>, a target shooter in Unreal Engine 5, is how I learned C++.</p>
+        <p>Since then I've done six co-op terms, all in software. I've worked on training tools, a company-wide notification system, data pipelines, tablet apps and forensic software.</p>
+        <p>School is where I got into hardware. I helped write <a href="/projects/kernel/">a kernel</a> and built <a href="/projects/bert/">part of a language model on an FPGA</a> in the same term. Now I lead the FPGA work on <a href="/projects/chrysalis/">Chrysalis</a>, my capstone.</p>
+        <p>I also led the power team at WATurbine, a student group that designs and builds a small wind turbine.</p>
       </div>
+      <figure>
+        <Image src={seated} alt="Joshwyn in a helmet and harness, sitting beside a green crane on top of a wind turbine" widths={[600, 1000, 1500]} sizes="(max-width: 860px) 92vw, 44vw" loading="lazy" />
+        <figcaption>On a turbine in Texas during my co-op at <a href="/projects/liftwerx-vr/">LiftWerx</a>.</figcaption>
+      </figure>
     </div>
-  </div>
-  <Image class="kayak" src={kayak} alt="Joshwyn paddling an orange kayak on a calm river" widths={[800, 1600]} sizes="100vw" />
+  </section>
+
+  <Court />
+
+  <section class="sky river" data-ground="sky">
+    <div class="boat"><Image src={kayak} alt="Joshwyn paddling an orange kayak" widths={[600, 1020]} sizes="(max-width: 860px) 86vw, 52vw" loading="lazy" /></div>
+  </section>
 </Base>
 <style>
-  .top { background: #cbeaf5; padding-block: clamp(28px, 5vw, 72px); }
-  .top .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .top .lead { margin-top: 20px; }
-  .story { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(28px, 7vw, 100px); align-items: center; }
-  .text { display: grid; gap: 18px; }
-  .text p { max-width: 62ch; }
-  .court { background: #1c3f94; color: #fff; padding-block: clamp(48px, 7vw, 96px); }
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 5vw, 64px); margin-top: 26px; }
-  .kayak { width: 100%; height: clamp(260px, 46vw, 620px); object-fit: cover; object-position: 50% 62%; }
-  @media (max-width: 820px) { .top .wrap, .story, .cols { grid-template-columns: minmax(0, 1fr); } }
+  .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; min-height: 100vh; min-height: 100svh; overflow: hidden; padding-top: 90px; }
+  .words { padding: 0 0 clamp(40px, 9vh, 110px) var(--gutter); position: relative; z-index: 1; }
+  .top h1 { font-size: clamp(64px, 11.4vw, 210px); }
+  .top .lead { margin-top: 28px; max-width: 25em; font-weight: 500; }
+  .top :global(img) { justify-self: end; width: auto; max-height: calc(100vh - 90px); max-height: calc(100svh - 90px); object-fit: contain; object-position: right bottom; }
+
+  .story .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(36px, 7vw, 130px); align-items: center; }
+  .text { display: grid; gap: 20px; font-size: clamp(18px, 1.4vw, 22px); }
+  .text p { max-width: 34em; }
+  .text h2 { margin-bottom: 14px; }
+  figure :global(img) { width: 100%; max-height: 88vh; object-fit: cover; border: var(--rule) solid #fff; }
+  figcaption { margin-top: 12px; font-size: 16px; }
+
+  .river { overflow: hidden; padding-block: clamp(50px, 8vw, 120px) clamp(60px, 9vw, 140px); position: relative; }
+  .boat { width: min(86vw, 860px); margin-inline: auto; filter: drop-shadow(26px 26px 0 rgb(42 6 56 / 0.3)); }
+  .boat :global(img) { width: 100%; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .boat { animation: paddle linear both; animation-timeline: view(); }
+      @keyframes paddle { from { transform: translateX(46vw); } to { transform: translateX(-46vw); } }
+    }
+  }
+  @media (max-width: 860px) {
+    .top, .story .wrap { grid-template-columns: minmax(0, 1fr); }
+    .words { padding: 30px var(--gutter) 0; }
+    .top :global(img) { max-height: 62vh; margin-top: 10px; }
+  }
 </style>

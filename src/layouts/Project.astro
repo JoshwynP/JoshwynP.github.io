@@ -1,24 +1,31 @@
 ---
+import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
-import Stack from '../components/Stack.astro';
-import { layerOf } from '../data/layers';
+import Game from '../components/Game.astro';
+import Scene from '../components/Scene.astro';
+import { projectStop } from '../lib/scene';
+import { pictureOf } from '../lib/stills';
 
-const { project, prev, next } = Astro.props as { project: CollectionEntry<'projects'>; prev?: CollectionEntry<'projects'>; next?: CollectionEntry<'projects'> };
-const { title, summary, layer, when, role, team, tools, link } = project.data;
-const { bg, ink } = layerOf(layer);
+interface Props { project: CollectionEntry<'projects'>; next: CollectionEntry<'projects'> }
+const { project, next } = Astro.props;
+const { title, summary, surface, when, role, team, tools, link } = project.data;
+const picture = pictureOf(project), after = pictureOf(next);
+const card = picture && (await getImage({ src: picture, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 ---
-<Base title={title} description={summary} bg={bg} ink={ink}>
+<Base title={title} description={summary} surface={surface} image={card}>
   <article>
-    <div class="top" style={`background:${bg};color:${ink}`}>
-      <div class="wrap grid">
-        <div>
+    <div class="scene" data-scene data-ground={surface}>
+      <Scene stops={[await projectStop(project)]} />
+      <div class="pin" data-stop>
+        <div class="say">
           <h1>{title}</h1>
           <p class="lead">{summary}</p>
-          {link && <a class="button" href={link.href}>{link.label}</a>}
+          {project.id === 'sw1ft-shot' && <Game />}
+          {link && <p class="link"><a class="button" href={link.href}>{link.label}</a></p>}
         </div>
-        <Stack current={layer} />
       </div>
+      {picture && <Image class="fallback" src={picture} alt="" widths={[720, 1440]} sizes="100vw" />}
     </div>
     <div class="wrap">
       <dl class="facts">
@@ -28,43 +35,63 @@ const { bg, ink } = layerOf(layer);
         <div><dt>Tools</dt><dd>{tools.join(', ')}</dd></div>
       </dl>
       <div class="prose"><slot /></div>
-      <nav class="around" aria-label="More projects">
-        {prev && <a href={`/projects/${prev.id}/`}><span>Previous project</span><b>{prev.data.title}</b></a>}
-        {next && <a class="next" href={`/projects/${next.id}/`}><span>Next project</span><b>{next.data.title}</b></a>}
-      </nav>
     </div>
   </article>
+  <a class:list={['next', next.data.surface]} data-ground={next.data.surface} href={`/projects/${next.id}/`}>
+    <span class="words"><span>Next project</span><strong>{next.data.title}</strong></span>
+    {after && <Image src={after} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 60vw" loading="lazy" />}
+  </a>
 </Base>
 <style>
-  .top { padding-block: clamp(36px, 6vw, 88px) clamp(48px, 7vw, 96px); border-bottom: 1px solid rgb(127 140 155 / 0.4); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; }
-  .top .lead { margin-top: 20px; }
-  .button { margin-top: 26px; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px 40px; padding-block: 34px; border-bottom: 1px solid var(--line); }
+  .scene { position: relative; }
+  .pin { padding: 110px var(--gutter) 0; }
+  h1 { font-size: clamp(40px, 6vw, 104px); }
+  .lead { margin-top: 18px; }
+  .link { margin-top: 20px; }
+  .scene :global(.fallback) { width: 100%; height: min(70vh, 900px); object-fit: cover; }
+
+  :global(.live) .scene { height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+  :global(.live) .scene :global(.fallback) { display: none; }
+  :global(.live) .pin { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 var(--gutter) clamp(34px, 8vh, 84px); }
+  :global(.live) .say { max-width: min(100%, 25em); }
+  /* The scene paints the name on the ground, so the heading is only needed by screen readers. */
+  :global(.live) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(.live) .lead { margin-top: 0; font-weight: 500; font-size: clamp(19px, 1.6vw, 25px); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); border: var(--rule) solid #fff; }
+  .facts > div { padding: 20px 24px 24px; box-shadow: 0 0 0 calc(var(--rule) / 2) #fff; }
   dt { font-weight: 700; }
-  dd { color: var(--soft); }
-  .prose { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 60px; row-gap: 18px; align-items: start; padding-block: clamp(40px, 6vw, 80px); }
-  .prose :global(> *) { grid-column: 2; max-width: 66ch; }
-  .prose :global(blockquote) { margin: 0; padding-left: 18px; border-left: 4px solid var(--amber); }
-  .prose :global(> h2) { grid-column: 1; font-size: 26px; line-height: 1.2; margin-top: 44px; }
-  .prose :global(> h2 + *) { margin-top: 44px; }
+  dd { margin-top: 2px; line-height: 1.4; }
+
+  .prose { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); column-gap: clamp(28px, 6vw, 120px); row-gap: 20px; padding-block: clamp(56px, 8vw, 130px); font-size: clamp(18px, 1.35vw, 21px); }
+  .prose :global(> *) { grid-column: 2; max-width: 36em; }
+  .prose :global(> h2) { grid-column: 1; font-size: clamp(28px, 3vw, 50px); margin-top: clamp(36px, 5vw, 80px); line-height: 1; }
+  .prose :global(> h2 + *) { margin-top: clamp(36px, 5vw, 80px); }
   .prose :global(> h2:first-child), .prose :global(> h2:first-child + *) { margin-top: 0; }
-  .prose :global(> ul), .prose :global(> ol) { padding-left: 20px; display: grid; gap: 8px; }
-  .prose :global(> .wide) { grid-column: 1 / -1; max-width: none; margin-block: 34px 10px; }
-  .prose :global(figcaption) { color: var(--soft); font-size: 15px; margin-top: 10px; max-width: 70ch; }
-  .around { display: flex; justify-content: space-between; gap: 24px; padding-block: 30px 60px; border-top: 1px solid var(--line); }
-  .around a { display: grid; text-decoration: none; padding-block: 6px; }
-  .around a:hover b { text-decoration: underline; }
-  .around b { font-size: 20px; line-height: 1.3; }
-  .around span { color: var(--soft); }
-  .around .next { margin-left: auto; text-align: right; }
-  @media (max-width: 820px) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .grid :global(.stack) { display: none; }
-    .prose { grid-template-columns: minmax(0, 1fr); }
+  .prose :global(> ul), .prose :global(> ol) { padding: 0; list-style: none; border-top: var(--rule) solid #fff; }
+  .prose :global(> ul > li), .prose :global(> ol > li) { padding: 14px 0; border-bottom: var(--rule) solid #fff; }
+  .prose :global(> ol) { counter-reset: step; }
+  .prose :global(> ol > li) { counter-increment: step; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); align-items: baseline; }
+  .prose :global(> ol > li)::before { content: counter(step); font-family: var(--display); font-size: 1.35em; }
+  .prose :global(li > *) { grid-column: 2; }
+  .prose :global(> blockquote) { font-size: 1.25em; line-height: 1.35; font-weight: 600; border-left: var(--rule) solid #fff; padding-left: 20px; }
+  .prose :global(> .wide) { grid-column: 1 / -1; max-width: none; width: 100%; margin-block: clamp(24px, 4vw, 56px); }
+  .prose :global(> .picture) { max-width: 1100px; justify-self: center; }
+  .prose :global(figcaption) { font-size: 16px; margin-top: 12px; max-width: 44em; }
+
+  .next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; text-decoration: none; min-height: 46vh; overflow: hidden; }
+  .words { padding: 40px var(--gutter); display: grid; gap: 10px; font-weight: 700; }
+  .next strong { font: 400 clamp(32px, 4.6vw, 80px)/0.98 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+  .next :global(img) { width: 100%; height: 100%; min-height: 46vh; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .next:hover :global(img) { transform: scale(1.05); }
+  .next:hover strong { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.12em; }
+  @media (max-width: 860px) {
+    .prose { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
     .prose :global(> *), .prose :global(> h2) { grid-column: 1; }
-    .prose :global(> .wide) { margin-inline: calc(-1 * var(--gutter)); }
-    .prose :global(figcaption) { padding-inline: var(--gutter); }
     .prose :global(> h2 + *) { margin-top: 0; }
+    .prose :global(> .wide:not(.picture)) { margin-inline: calc(-1 * var(--gutter)); width: auto; }
+    .next { grid-template-columns: minmax(0, 1fr); }
+    .next :global(img) { min-height: 0; aspect-ratio: 1.44; }
+    .words { padding-bottom: 0; }
   }
 </style>

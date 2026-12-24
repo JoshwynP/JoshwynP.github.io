@@ -1,8 +1,9 @@
 ---
 title: BERT without decimals
+painted: [BERT without, decimals]
+surface: pink
+order: 6
 summary: One block of a language model, built in hardware with only whole-number math.
-layer: logic
-order: 2
 when: January to April 2025
 role: Solo course project
 tools: [SystemVerilog, Python, Verilator, Vivado, Xilinx PYNQ]
@@ -22,7 +23,7 @@ Over one term I built the parts of an I-BERT block in SystemVerilog and put them
 
 ## What took the longest
 
-Timing. Softmax had to give the right numbers, but they also had to come out on the right clock cycle to line up with everything else, and that took longer to get working.
+Softmax had to give the right numbers, and they had to come out on the right clock cycle to line up with everything else. The timing took longer to get working.
 
 I fixed it by sending a "valid" signal through the same queue as the data, so the two always arrive together.
 
