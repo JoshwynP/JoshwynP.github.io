@@ -1,6 +1,6 @@
 ---
 title: Turbine training in VR
-summary: I built virtual reality lessons for wind turbine crews at LiftWerx, then went up a turbine with them to find out what they needed.
+summary: VR lessons I built for wind turbine crews at LiftWerx, then changed after going to Texas to meet them.
 layer: world
 order: 1
 featured: true
@@ -11,27 +11,28 @@ cover: ../../assets/photos/turbine-seated.jpg
 coverAlt: Joshwyn in a helmet and harness, sitting on top of a wind turbine with wind farm fields behind.
 ---
 import Figure from '../../components/Figure.astro';
+import crane from '../../assets/story/crane-vr.jpg';
 import seated from '../../assets/photos/turbine-seated.jpg';
 import vr from '../../assets/projects/liftwerx-vr.jpg';
 
 ## The job
 
-LiftWerx repairs wind turbines using cranes that attach to the turbine itself. New technicians have to learn long, exact procedures before they do them at height.
+LiftWerx repairs wind turbines with cranes that attach to the turbine itself. The procedures are long and exact, and new technicians have to know them before they go up.
 
-I built a training module from start to finish in Unity. It walks a technician through installing one of those cranes, step by step.
+I built a training module in Unity, from start to finish, that takes a technician through installing one of those cranes.
 
-<Figure src={vr} alt="Four scenes from the VR training: shipping containers on site, a menu of build steps, a lesson picker, and a container beside a turbine tower." caption="Scenes from the training module. Technicians point to move around and pick which part of the build to practise." />
+<Figure src={vr} alt="Four scenes from the VR training: shipping containers on site, a menu of build steps, a lesson picker, and a container beside a turbine tower." caption="Scenes from the module. You point to move around and pick which part of the build to practise." />
 
-## Then I went to Texas
+## Going to Texas
 
-I travelled to work with the technicians who would use it, and went up a turbine to see the job for myself.
+I went to Texas to work with the technicians who would be using it, and got to go up a turbine with them.
 
-The crew wanted two things the module didn't have: a way to jump back to one step without starting over, and room to explore on their own.
+They asked for two things: a way to jump back to one step without starting over, and room to explore on their own.
 
 <Figure src={seated} alt="Joshwyn in a helmet, sunglasses and harness, sitting beside a green crane on top of a wind turbine in bright sun." caption="On top of the turbine in Texas." />
 
-## What changed
+## What I changed
 
-I split the module into chapters, so a technician can go straight to the step they need.
+I split the module into chapters, so you can go straight to the step you need. I also built the first version of a sandbox, with the same equipment and no script to follow. The team can build on it for other kinds of VR training.
 
-Their second request gave me the idea for a sandbox: the same equipment, with no script to follow. I built the first version, and it gave the team a starting point for new kinds of VR training.
+<Figure src={crane} alt="The VR crane on top of a turbine at sunset, with a checklist of 13 chapters in the corner." caption="The crane in VR, with the chapter list in the corner." />

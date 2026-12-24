@@ -1,6 +1,6 @@
 ---
 title: Chrysalis
-summary: A chip that listens for one species of sparrow and wakes a wildlife recorder when it hears it.
+summary: A low-power board that listens for one kind of sparrow and wakes up a wildlife recorder when it hears it.
 layer: chip
 order: 1
 featured: true
@@ -15,44 +15,44 @@ import Floorplan from '../../components/Floorplan.astro';
 import Figure from '../../components/Figure.astro';
 import board from '../../assets/projects/chrysalis-board.jpg';
 
-## The problem
+## Why we're building it
 
-Field recorders for wildlife run all day. That drains their batteries and leaves researchers with about 8.3 GB of mostly empty audio per device, every day.
+Researchers leave audio recorders in the field to find out which birds are around. The recorders run all day, which drains the batteries, and each one collects about 8.3 GB of audio a day, most of it with nothing in it.
 
-We wanted a small companion that stays awake instead, and only wakes the recorder for the right bird. Our target is the chipping sparrow, and under 50 MB of audio a day.
+Chrysalis is a small board that sits beside the recorder and does the listening. When it hears the bird we care about, it wakes the recorder up. We picked the chipping sparrow, and we want to get down to under 50 MB of audio a day.
 
 ## How it works
 
-1. A microphone feeds the FPGA directly. The main processor stays asleep.
-2. A simple loudness check decides whether anything worth hearing just happened.
-3. The FPGA turns 0.4 seconds of sound into a picture of pitch over time.
-4. A small neural network looks at that picture and answers: chipping sparrow, or not.
-5. If it is, the FPGA wakes the recorder.
+1. The microphone connects straight to the FPGA, so the main processor can stay asleep.
+2. A loudness check decides if a sound is worth a closer look.
+3. The FPGA turns 0.4 seconds of that sound into a spectrogram, a picture of pitch over time.
+4. A small neural network looks at the picture and decides if it's a chipping sparrow.
+5. If it is, the FPGA wakes up the recorder.
 
 <Floorplan />
 
-## The hard part
+## Making it fit
 
-The chip has 5,280 logic cells and eight multipliers. This network needs 2.58 million multiplications for every decision.
+The FPGA is tiny. It has 5,280 logic cells and eight multipliers, and the network needs 2.58 million multiplications every time it makes a decision.
 
-So the network takes turns. Every multiplication passes through the same eight units, one group at a time. A decision takes 0.92 seconds, just inside our one-second limit.
+To make that work, the whole network shares those eight multipliers and runs a few numbers through at a time. A decision takes 0.92 seconds, and our limit was one second.
 
-The finished design uses 4,323 cells and all eight multipliers. It runs at 18 MHz with a little headroom, up to 20.5 MHz.
+The finished design uses 4,323 of the cells. It runs at 18 MHz and could go up to 20.5.
 
-## False alarms
+## Dealing with false alarms
 
-In live tests, speech and room noise kept waking it up. I designed a second wake check that only listens between 3.5 and 7.5 kHz, where the sparrow sings, and needs the sound to last.
+When we tested it live, talking and room noise kept waking it up. I added a second check that only listens between 3.5 and 7.5 kHz, where the sparrow sings, and ignores sounds that are too short.
 
-It costs 41 logic cells. On recordings it had never heard, it picked up calls 12 dB quieter while ignoring speech and room noise.
+That took 41 more logic cells. On recordings it hadn't heard before, it picked up calls that were 12 dB quieter and still ignored the talking and room noise.
 
 ## Results
 
-- The first live detection on real hardware was in July 2026.
-- In a controlled test of 60 clips it caught 28 of 30 sparrows, with no false alarms.
-- The hardware matches its software model bit for bit on every test vector.
+- We got our first live detection on real hardware in July 2026.
+- In a controlled test with 60 clips, it caught 28 of the 30 sparrows and had no false alarms.
+- The hardware gives exactly the same output as our software model on every test vector.
 
-<Figure src={board} alt="Render of the Chrysalis circuit board, with a large processor in the centre, the FPGA above it, and connectors around the edges." caption="A render of the next step: one 84 by 64 mm board that combines the recorder, the FPGA, storage, a radio and sensors." />
+<Figure src={board} alt="Render of the Chrysalis circuit board, with a large processor in the centre, the FPGA above it, and connectors around the edges." caption="A render of the board we're working on now. It fits the recorder, FPGA, storage, radio and sensors on 84 by 64 mm." />
 
-## What's next
+## What's left
 
-So far it has only been tested with loud, close playback. Next we need to prove it at real distances outdoors, and to build and test the combined board.
+So far we've only tested it with recordings played loudly from close by. We still have to try it outdoors at real distances, and build and test the new board.

@@ -1,6 +1,6 @@
 ---
 title: A real-time kernel
-summary: The part of an operating system that decides what runs next, written in C and assembly.
+summary: The part of an operating system that decides what runs next. We wrote ours in C and assembly for a small board.
 layer: kernel
 order: 1
 when: January to April 2025
@@ -10,29 +10,27 @@ tools: [C, ARMv7 assembly, STM32]
 ---
 import Scheduler from '../../components/Scheduler.astro';
 
-## The problem
+## What it does
 
-A small processor can only do one thing at a time. A kernel makes it look like many, by switching between tasks quickly enough that each one meets its deadline.
+A small processor runs one thing at a time. The kernel switches between tasks fast enough that they all seem to run at once, and tries to get each one done by its deadline.
 
-We wrote one from scratch for an STM32 board, with no operating system underneath.
+Our lab group wrote one from scratch for an STM32 board.
 
-## Who runs next
+## Who goes next
 
-Our kernel always picks the ready task with the nearest deadline. If two are tied, the lower-numbered task goes first. Try it:
+The kernel always runs the ready task with the closest deadline. If there's a tie, the task with the lower number goes first. Move the sliders to give it more work than it can handle:
 
 <Scheduler />
 
 ## Switching tasks
 
-To pause a task, the kernel saves everything the processor was holding, then loads what the next task had saved. The task never notices.
-
-That part is assembly, because C can't touch the registers it needs. When every task is asleep, a small idle task runs until one wakes up.
+To pause a task, the kernel saves everything in the processor's registers and loads what the next task had saved. We wrote that part in assembly because C can't get at those registers. If every task is asleep, an idle task runs until one wakes up.
 
 ## Memory
 
-There is no `malloc` without an operating system, so we wrote that too. Each block carries a small label with its size and its owner. The allocator walks the list of free blocks, takes the first that fits, and gives back what it doesn't need.
+With no operating system there's no `malloc`, so we wrote our own. Each block of memory has a small header with its size and owner. The allocator goes through the free blocks, takes the first one that's big enough and gives back what's left over.
 
-## From the commit history
+## From our commit history
 
 > Completed osTaskInfo and osTaskExit. Increased mental stability by 57%
 

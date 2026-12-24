@@ -11,7 +11,7 @@ interface Props {
   ink?: string;
   home?: boolean;
 }
-const { title, description = site.description, image = '/og.png', bg = '#ffffff', ink = '#101418', home = false } = Astro.props;
+const { title, description = site.description, image = '/og.jpg', bg = '#ffffff', ink = '#101418', home = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, computer engineer`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const person = {
@@ -57,7 +57,7 @@ const here = (href: string) => Astro.url.pathname.startsWith(href) || (href === 
     <footer class="site night" id="contact">
       <div class="wrap">
         <h2>Let's talk</h2>
-        <p class="lead">I graduate in April 2027 and I'm looking for full-time work in hardware or software.</p>
+        <p class="lead">I'm looking for full-time work in hardware or software, starting after I graduate in April 2027.</p>
         <p class="ways">
           {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
           <a href={site.linkedin}>LinkedIn</a>

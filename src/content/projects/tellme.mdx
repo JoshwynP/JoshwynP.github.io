@@ -1,6 +1,6 @@
 ---
 title: TeLLMe
-summary: Rebuilding a published accelerator that runs a language model on a small FPGA board.
+summary: An accelerator from a research paper, rebuilt with four classmates, that runs a language model on a small FPGA board.
 layer: logic
 order: 1
 when: May to August 2026
@@ -10,34 +10,30 @@ tools: [SystemVerilog, Python, cocotb, Verilator, Vivado]
 ---
 import Lookup from '../../components/Lookup.astro';
 
-## The problem
+## What we built
 
-Language models usually need large graphics cards. A research paper called TeLLMe showed how to run one on a small FPGA board, by using a model whose weights are only ever −1, 0 or +1.
+Language models usually run on big graphics cards. A research paper called TeLLMe got one running on a small FPGA board by using a model where every weight is −1, 0 or +1.
 
-Our team rebuilt that accelerator from the paper, in SystemVerilog, for a 24-layer model called BitNet.
+Five of us rebuilt that accelerator from the paper in SystemVerilog. It runs BitNet, a model with 24 layers.
 
-## Looking up the answer
+## Multiplying without multipliers
 
-With only three possible weights, you don't have to multiply. Take three inputs and there are just 27 possible totals. Work them all out once, and every later answer is a lookup.
+Take three inputs, each with a weight of −1, 0 or +1. There are only 27 totals you could end up with, so the hardware works them all out once and then looks up the one it needs. You can try it here:
 
 <Lookup />
 
 ## My part
 
-I worked with Daniel Dupuis on this lookup engine, from fetching inputs to pushing out results. We also built the decode attention unit, which decides how much each earlier word matters to the next one. Then I helped get all 24 layers running end to end.
+Daniel Dupuis and I built the lookup engine, from fetching the inputs to sending out the results. We also built the decode attention unit, which works out how much each earlier word matters to the next one. After that I helped get all 24 layers running from start to finish.
 
-## The hard part
+## Getting it to fit
 
-Our first version was far too big for the chip. We shrank it by sharing one engine between tasks and reorganizing the on-chip memory.
-
-The final design uses 4.9% fewer logic cells than the published one. We placed and routed the whole accelerator.
+Our first version was much too big for the FPGA. We got it down by having different steps share one engine and by reorganizing the on-chip memory. The final design uses 4.9% fewer LUTs than the one in the paper, and we took the whole thing through place and route.
 
 ## Results
 
-- Our outputs match the original model almost exactly, with a cosine similarity of 0.9994.
-- The hardware agrees bit for bit with our software model in simulation.
-- It reaches 167 MHz. We were aiming for 250.
+- Our outputs have a cosine similarity of 0.9994 with the original model, where 1 would be identical.
+- In simulation, the hardware matches our software model bit for bit.
+- It runs at 167 MHz. We were aiming for 250.
 
-## The trade-off
-
-We saved space by doing more work in each clock tick, and that is what cost us the speed. Splitting those long paths into shorter steps would win some of it back.
+We missed the speed target because of how we saved space: each clock cycle does more work, so each cycle takes longer. Splitting the longest paths into smaller steps would get some of that speed back.

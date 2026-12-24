@@ -3,11 +3,11 @@
 import { cells } from '../scripts/tiles';
 const count = (o: number) => cells.filter((c) => c.owner === o).length.toLocaleString('en');
 const parts = [
-  ['all', 'Everything', 'Each small bar is one logic cell, drawn where the tools placed it.'],
-  ['0', 'Audio', `${count(0)} cells turn the microphone signal into a picture of sound: 40 pitch bands over 0.4 seconds.`],
-  ['1', 'Neural network', `${count(1)} cells hold the network and its control logic. It shares eight multipliers by taking turns.`],
-  ['2', 'Memory', `${count(2)} memory blocks sit in fixed columns on the chip, so the logic has to gather around them.`],
-  ['path', 'Slowest path', 'The longest trip a signal makes in one clock tick. It sets the top speed of the whole chip.'],
+  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip.'],
+  ['0', 'Audio', `${count(0)} cells turn the microphone signal into a spectrogram with 40 pitch bands.`],
+  ['1', 'Neural network', `${count(1)} cells run the network, which shares the eight multipliers.`],
+  ['2', 'Memory', `${count(2)} memory blocks. They come in fixed columns, so the logic is placed around them.`],
+  ['path', 'Slowest path', 'The slowest route a signal takes in one clock cycle. It limits how fast the chip can run.'],
 ];
 ---
 <figure class="wide plan">

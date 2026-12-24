@@ -1,6 +1,6 @@
 ---
 title: ClearCourse AI
-summary: A course space where instructors spell out how AI may be used, and students can ask without worrying.
+summary: A course site where instructors spell out how AI can be used and students can ask questions anonymously.
 layer: screen
 order: 1
 when: 2026, in progress
@@ -15,22 +15,22 @@ link:
 import Figure from '../../components/Figure.astro';
 import shot from '../../assets/projects/clearcourse.jpg';
 
-## The problem
+## Why I'm making it
 
-Rules about AI change from course to course, and even between assignments. Students are often unsure what is allowed, and asking can feel risky.
+The rules about AI change from course to course, and sometimes from one assignment to the next. Students often don't know what's allowed, and it can feel risky to ask.
 
 ## What it does
 
-Instructors write a short card for each course and assignment that says how AI may and may not be used. Students read the card and ask questions on a shared board.
+Instructors write a short card for each course and assignment that says how AI can and can't be used. Students read the card and ask questions on a shared board.
 
 <Figure src={shot} alt="The ClearCourse discussion board, with a question about using AI to narrow down an essay topic and the instructor's answer highlighted below it." caption="The discussion board in the design preview. The courses and questions are made up." />
 
-## The hard part
+## Keeping questions anonymous
 
-Anonymous has to mean anonymous. A student's name and their questions must never be linked, even in logs or exports, or by an administrator.
+Nobody should be able to link a student to a question they asked anonymously. That includes administrators, and anyone reading the logs or an export.
 
-That rule shapes the design. Identity and anonymous content are meant to live apart, and tests should prove that one can't be traced to the other.
+So the design keeps identities and anonymous questions in separate places, with tests meant to prove you can't get from one to the other.
 
-## Where it stands
+## Where it's at
 
-The app has accounts, courses, cards and discussions. It isn't open to real students yet. The privacy work has to be finished first.
+Accounts, courses, cards and discussions are in the app. I haven't opened it to real students yet, because the privacy work has to be done first.

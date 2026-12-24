@@ -1,7 +1,7 @@
 export const site = {
   name: 'Joshwyn Parekh',
   description:
-    'Joshwyn Parekh is a computer engineer at the University of Waterloo who works across the whole stack, from tablet interfaces and data pipelines down to kernels, RTL and FPGAs.',
+    'Joshwyn Parekh studies computer engineering at the University of Waterloo. Projects and co-op work in chip design, software, VR and games.',
   // Shown in the contact section and on the resume when it is filled in.
   email: '',
   github: 'https://github.com/JoshwynP',

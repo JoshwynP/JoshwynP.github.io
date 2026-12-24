@@ -33,7 +33,7 @@ const weights = [-1, 0, 1];
       const total = v[0] * (Math.floor(k / 9) - 1) + v[1] * ((Math.floor(k / 3) % 3) - 1) + v[2] * ((k % 3) - 1);
       s.textContent = sign(total);
       s.classList.toggle('on', k === pick);
-      if (k === pick) answer.textContent = `The weights point to slot ${pick + 1}, which already holds the answer: ${sign(total)}. No multiplication needed.`;
+      if (k === pick) answer.textContent = `The weights point to slot ${pick + 1}, where the answer is already waiting: ${sign(total)}.`;
     });
   }
   fig.addEventListener('input', draw);

@@ -29,8 +29,8 @@ const { bg, ink } = layerOf(layer);
       </dl>
       <div class="prose"><slot /></div>
       <nav class="around" aria-label="More projects">
-        {prev && <a href={`/projects/${prev.id}/`}><span>Up the stack</span><b>{prev.data.title}</b></a>}
-        {next && <a class="next" href={`/projects/${next.id}/`}><span>Down the stack</span><b>{next.data.title}</b></a>}
+        {prev && <a href={`/projects/${prev.id}/`}><span>Previous project</span><b>{prev.data.title}</b></a>}
+        {next && <a class="next" href={`/projects/${next.id}/`}><span>Next project</span><b>{next.data.title}</b></a>}
       </nav>
     </div>
   </article>

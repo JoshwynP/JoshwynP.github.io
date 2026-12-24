@@ -88,7 +88,7 @@ export const leadership = [
     title: 'Varsity athlete and certified Level 1 coach',
     when: 'Sep 2024 to present',
     points: [
-      'Compete at the OUA and U SPORTS level alongside a full engineering course load.',
+      'Compete in the OUA and U SPORTS while taking a full engineering course load.',
       'Coach youth and adults, with Level 1 certification in tennis and skiing.',
     ],
   },
@@ -122,8 +122,8 @@ export const skills = [
 export const more: { name: string; layer: LayerId; text: string; href?: string }[] = [
   { name: 'The Finals stat tracker', layer: 'screen', text: 'A Python desktop app that reads the end-of-round scoreboard with text recognition and keeps a running record of your games.', href: 'https://github.com/JoshwynP/The-Finals-Statistics-Tracker-Application' },
   { name: 'Distributed systems', layer: 'data', text: 'Parallel matrix multiplication with MPI, and a Spark job that splits long articles into sentence-aware chunks for a language model.' },
-  { name: 'Matrix multiply, two ways', layer: 'engine', text: 'Hand-vectorized for an AMD EPYC processor, then rewritten for many cores of a Tenstorrent Wormhole accelerator.' },
-  { name: 'Particle classifier', layer: 'logic', text: 'A small neural network in SystemVerilog that sorts particle jets, modelled on the triggers that filter collisions at CERN.' },
-  { name: 'Six-format dot-product unit', layer: 'logic', text: 'One circuit that multiplies and adds in six number formats, taken through a 7 nm chip design flow.' },
+  { name: 'Fast matrix multiplication', layer: 'engine', text: 'Hand-vectorized for an AMD EPYC processor, then rewritten for many cores of a Tenstorrent Wormhole accelerator.' },
+  { name: 'Particle classifier', layer: 'logic', text: 'A small neural network in SystemVerilog that sorts particle jets, based on the ones that filter collisions at CERN.' },
+  { name: 'Six-format dot-product unit', layer: 'logic', text: 'A circuit that multiplies and adds in six number formats. I took it through a 7 nm chip design flow.' },
   { name: 'RISC-V processor', layer: 'chip', text: 'A five-stage pipelined core in Verilog, targeting a PYNQ-Z1 FPGA board. Built with Daniel Dupuis and Ryan Ellis.' },
 ];

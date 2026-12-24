@@ -9,10 +9,10 @@ const groups = layers
   .map((l) => ({ ...l, projects: projects.filter((p) => p.data.layer === l.id), more: more.filter((m) => m.layer === l.id) }))
   .filter((g) => g.projects.length + g.more.length > 0);
 ---
-<Base title="Work" description="Six co-op terms, projects from interfaces to FPGA design, leadership, education and awards.">
+<Base title="Work" description="Co-op jobs, projects, leadership, education and awards.">
   <div class="wrap intro">
     <h1>Work</h1>
-    <p class="lead">Six co-op terms in software, and projects that go all the way down to the chip.</p>
+    <p class="lead">My six co-op terms, and what I've built in class and on my own.</p>
     <p class="jump"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#leadership">Leadership</a><a href="#education">Education and awards</a></p>
   </div>
 
@@ -25,7 +25,7 @@ const groups = layers
           <div>
             <h3>{j.company}</h3>
             <p>{j.title}</p>
-            {j.project && <p><a href={`/projects/${j.project}/`}>Read the full story</a></p>}
+            {j.project && <p><a href={`/projects/${j.project}/`}>More about this job</a></p>}
           </div>
           <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
         </li>
@@ -35,7 +35,7 @@ const groups = layers
 
   <section class="band" id="projects">
     <div class="wrap">
-      <h2>Projects, top of the stack to the bottom</h2>
+      <h2>Projects, from software down to hardware</h2>
       {groups.map((g) => (
         <div class="layer" id={g.id}>
           <div class="slab" style={`background:${g.bg};color:${g.ink}`}><h3>{g.name}</h3></div>

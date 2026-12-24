@@ -1,4 +1,4 @@
-// Shared data for the chip floorplan and the sparrow, exported from the Chrysalis project.
+// Shared data for the chip floorplan, exported from the Chrysalis project.
 // Each placed cell is four characters: x, y, slot in the tile (8 = a full block), and owner.
 import data from '../data/tiles.json';
 
@@ -12,7 +12,6 @@ export const cells: Cell[] = (data.chip.match(/.{4}/g) ?? []).map((s) => ({
 export const owners = ['audio', 'network', 'memory', 'host', 'generated'] as const;
 export const ownerColours = ['38,190,140', '74,132,240', '245,176,50', '170,110,220', '150,160,175'];
 export const slowestPath = data.path as [number, number][];
-export const bird = data;
 
 // Position of a cell inside a unit square.
 export const place = (x: number, y: number) => ({ x: 0.14 + ((x + 0.5) * 0.72) / 26, y: 0.95 - ((y + 0.5) * 0.9) / 32 });

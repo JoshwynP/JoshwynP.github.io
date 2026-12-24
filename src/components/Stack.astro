@@ -3,7 +3,7 @@
 import { layers, type LayerId } from '../data/layers';
 const { current } = Astro.props as { current: LayerId };
 ---
-<ol class="stack" aria-label="Where this sits in the stack">
+<ol class="stack" aria-label="How close to the hardware this project is">
   {layers.map((l) => (
     <li class:list={{ on: l.id === current }} style={`--c:${l.bg};--t:${l.ink}`}>
       <a href={`/work/#${l.id}`} aria-current={l.id === current ? 'true' : undefined}>{l.name}</a>
