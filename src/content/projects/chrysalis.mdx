@@ -1,0 +1,58 @@
+---
+title: Chrysalis
+summary: A chip that listens for one species of sparrow and wakes a wildlife recorder when it hears it.
+layer: chip
+order: 1
+featured: true
+when: May 2026 to present
+role: FPGA, audio processing and RTL lead
+team: Fourth-year capstone team, supervised by Dr. Mark Crowley
+tools: [SystemVerilog, Lattice iCE40UP5K, Yosys and nextpnr, Python, KiCad]
+cover: ../../assets/projects/chrysalis-board.jpg
+coverAlt: Render of the green Chrysalis circuit board with its processor, FPGA, memory card slot and radio.
+---
+import Floorplan from '../../components/Floorplan.astro';
+import Figure from '../../components/Figure.astro';
+import board from '../../assets/projects/chrysalis-board.jpg';
+
+## The problem
+
+Field recorders for wildlife run all day. That drains their batteries and leaves researchers with about 8.3 GB of mostly empty audio per device, every day.
+
+We wanted a small companion that stays awake instead, and only wakes the recorder for the right bird. Our target is the chipping sparrow, and under 50 MB of audio a day.
+
+## How it works
+
+1. A microphone feeds the FPGA directly. The main processor stays asleep.
+2. A simple loudness check decides whether anything worth hearing just happened.
+3. The FPGA turns 0.4 seconds of sound into a picture of pitch over time.
+4. A small neural network looks at that picture and answers: chipping sparrow, or not.
+5. If it is, the FPGA wakes the recorder.
+
+<Floorplan />
+
+## The hard part
+
+The chip has 5,280 logic cells and eight multipliers. This network needs 2.58 million multiplications for every decision.
+
+So the network takes turns. Every multiplication passes through the same eight units, one group at a time. A decision takes 0.92 seconds, just inside our one-second limit.
+
+The finished design uses 4,323 cells and all eight multipliers. It runs at 18 MHz with a little headroom, up to 20.5 MHz.
+
+## False alarms
+
+In live tests, speech and room noise kept waking it up. I designed a second wake check that only listens between 3.5 and 7.5 kHz, where the sparrow sings, and needs the sound to last.
+
+It costs 41 logic cells. On recordings it had never heard, it picked up calls 12 dB quieter while ignoring speech and room noise.
+
+## Results
+
+- The first live detection on real hardware was in July 2026.
+- In a controlled test of 60 clips it caught 28 of 30 sparrows, with no false alarms.
+- The hardware matches its software model bit for bit on every test vector.
+
+<Figure src={board} alt="Render of the Chrysalis circuit board, with a large processor in the centre, the FPGA above it, and connectors around the edges." caption="A render of the next step: one 84 by 64 mm board that combines the recorder, the FPGA, storage, a radio and sensors." />
+
+## What's next
+
+So far it has only been tested with loud, close playback. Next we need to prove it at real distances outdoors, and to build and test the combined board.

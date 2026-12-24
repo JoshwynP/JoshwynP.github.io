@@ -1,0 +1,43 @@
+---
+title: TeLLMe
+summary: Rebuilding a published accelerator that runs a language model on a small FPGA board.
+layer: logic
+order: 1
+when: May to August 2026
+role: Lookup engine and decode attention, with Daniel Dupuis
+team: Daniel Dupuis, Jonathan Cheung, Lindsey Tang, Olamide Ashadele and me
+tools: [SystemVerilog, Python, cocotb, Verilator, Vivado]
+---
+import Lookup from '../../components/Lookup.astro';
+
+## The problem
+
+Language models usually need large graphics cards. A research paper called TeLLMe showed how to run one on a small FPGA board, by using a model whose weights are only ever −1, 0 or +1.
+
+Our team rebuilt that accelerator from the paper, in SystemVerilog, for a 24-layer model called BitNet.
+
+## Looking up the answer
+
+With only three possible weights, you don't have to multiply. Take three inputs and there are just 27 possible totals. Work them all out once, and every later answer is a lookup.
+
+<Lookup />
+
+## My part
+
+I worked with Daniel Dupuis on this lookup engine, from fetching inputs to pushing out results. We also built the decode attention unit, which decides how much each earlier word matters to the next one. Then I helped get all 24 layers running end to end.
+
+## The hard part
+
+Our first version was far too big for the chip. We shrank it by sharing one engine between tasks and reorganizing the on-chip memory.
+
+The final design uses 4.9% fewer logic cells than the published one. We placed and routed the whole accelerator.
+
+## Results
+
+- Our outputs match the original model almost exactly, with a cosine similarity of 0.9994.
+- The hardware agrees bit for bit with our software model in simulation.
+- It reaches 167 MHz. We were aiming for 250.
+
+## The trade-off
+
+We saved space by doing more work in each clock tick, and that is what cost us the speed. Splitting those long paths into shorter steps would win some of it back.

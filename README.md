@@ -1,55 +1,38 @@
-# Joshwyn Parekh Portfolio
+# Joshwyn Parekh, portfolio
 
-Personal portfolio site for [joshwynp.github.io](https://joshwynp.github.io).
+Source for [joshwynp.github.io](https://joshwynp.github.io). The home page is one scroll down "the whole stack": screen, data, engine, kernel, logic, chip, world.
 
-## Stack
+Built with [Astro](https://astro.build) and plain TypeScript. Pages are static HTML, so the site loads quickly and still reads properly without JavaScript.
 
-- React 18 + TypeScript
-- Vite
-- Tailwind CSS
-- [React Bits](https://reactbits.dev/) components (LiquidEther, StaggeredMenu, BlurText)
-- Three.js + GSAP
-
-## Branches
-
-| Branch | Purpose |
-|--------|---------|
-| `main` | Source code and build configuration |
-| `gh-pages` | Production build output (auto-deployed) |
-| `Testing` | Archived experimental branch (safe to delete) |
-
-## Development
+## Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:4321
+npm run build    # writes dist/
+npm run check    # type checks
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Needs Node 22.23 or newer.
 
-## Build
+## Add a project
 
-```bash
-npm run build
-npm run preview
-```
+Copy a file in `src/content/projects/` and change it. The fields at the top set the title, summary, dates and tools. `layer` decides its colour and where it sits in the stack: `screen`, `data`, `engine`, `kernel`, `logic`, `chip` or `world`. The page, the lists and the up/down links build themselves.
+
+Set `featured: true` for the three large panels on the home page. Those panels are laid out by hand in `src/pages/index.astro`.
+
+## Other updates
+
+| To change | Edit |
+|---|---|
+| Jobs, awards, skills, small projects | `src/data/experience.ts` (feeds Work, Resume and the home page) |
+| Email and profile links | `src/data/site.ts` |
+| Home page text | `src/pages/index.astro` |
+| The scroll pictures | `src/scripts/story.ts` |
+| Layer names and colours | `src/data/layers.ts` |
+
+The chip floorplan is real placement data from the Chrysalis FPGA build, stored in `src/data/tiles.json`. The kernel timeline is a real schedule worked out by `src/scripts/edf.ts`. The screen, data, engine and logic pictures are illustrations.
 
 ## Deployment
 
-Pushes to `main` trigger GitHub Actions to build and deploy `dist/` to the `gh-pages` branch, which powers GitHub Pages.
-
-## Project structure
-
-```
-src/
-  App.tsx              # Main page layout and content
-  components/          # UI components (React Bits + custom)
-public/
-  assets/              # Resume PDF, favicon/logo
-```
-
-## Updating content
-
-- **Projects, bio, links:** edit `src/App.tsx`
-- **Resume:** replace `public/assets/JoshwynParekhResume4A.pdf`
-- **Logo/favicon:** replace `public/assets/LOGO_STEAM-LiDHMAmV.png`
+A push to `main` builds the site and publishes `dist/` to the `gh-pages` branch.

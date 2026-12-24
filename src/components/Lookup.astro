@@ -1,0 +1,63 @@
+---
+// Table-lookup multiplication: three inputs, three weights of -1, 0 or +1.
+const weights = [-1, 0, 1];
+---
+<figure class="wide tl">
+  <div class="inputs">
+    {[7, -4, 12].map((v, i) => (
+      <div class="pair">
+        <label>Input {i + 1} <output id={`v${i}o`}>{v}</output><input id={`v${i}`} type="range" min="-20" max="20" value={v} /></label>
+        <div role="group" aria-label={`Weight ${i + 1}`}>
+          {weights.map((w) => <button type="button" data-i={i} data-w={w} aria-pressed={String(w === [1, -1, 0][i]) as 'true' | 'false'}>{w > 0 ? '+1' : w < 0 ? '−1' : '0'}</button>)}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div>
+    <div class="table" aria-hidden="true">{Array.from({ length: 27 }, () => <span></span>)}</div>
+    <p class="answer" aria-live="polite"></p>
+  </div>
+</figure>
+<script>
+  const fig = document.querySelector<HTMLElement>('.tl')!;
+  const spots = [...fig.querySelectorAll<HTMLElement>('.table span')], answer = fig.querySelector('.answer')!;
+  const w = [1, -1, 0], sign = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
+  function draw() {
+    const v = [0, 1, 2].map((i) => {
+      const n = Number((document.getElementById(`v${i}`) as HTMLInputElement).value);
+      document.getElementById(`v${i}o`)!.textContent = sign(n);
+      return n;
+    });
+    const pick = (w[0] + 1) * 9 + (w[1] + 1) * 3 + (w[2] + 1);
+    spots.forEach((s, k) => {
+      const total = v[0] * (Math.floor(k / 9) - 1) + v[1] * ((Math.floor(k / 3) % 3) - 1) + v[2] * ((k % 3) - 1);
+      s.textContent = sign(total);
+      s.classList.toggle('on', k === pick);
+      if (k === pick) answer.textContent = `The weights point to slot ${pick + 1}, which already holds the answer: ${sign(total)}. No multiplication needed.`;
+    });
+  }
+  fig.addEventListener('input', draw);
+  fig.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    w[Number(b.dataset.i)] = Number(b.dataset.w);
+    b.parentElement!.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    draw();
+  });
+  draw();
+</script>
+<style>
+  .tl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: #14204a; color: #fff; padding: clamp(20px, 4vw, 56px); }
+  .pair + .pair { margin-top: 20px; }
+  output { float: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  input { width: 100%; height: 40px; margin: 0; accent-color: #8fb4ff; }
+  [role='group'] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  button { min-height: 44px; background: none; border: 2px solid #5d6fa8; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  button:hover { border-color: #fff; }
+  button[aria-pressed='true'] { background: #fff; color: #14204a; border-color: #fff; }
+  .table { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .table span { display: grid; place-items: center; aspect-ratio: 1; background: #26356e; font-size: clamp(12px, 1.4vw, 17px); font-variant-numeric: tabular-nums; }
+  .table .on { background: #f5b032; color: #101418; font-weight: 800; }
+  .answer { margin-top: 20px; font-weight: 700; min-height: 3lh; }
+  @media (max-width: 760px) { .tl { grid-template-columns: minmax(0, 1fr); } }
+</style>

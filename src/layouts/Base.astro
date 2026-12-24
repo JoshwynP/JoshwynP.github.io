@@ -1,0 +1,93 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  /** Colours of the header strip, so it blends into the page's first band. */
+  bg?: string;
+  ink?: string;
+  home?: boolean;
+}
+const { title, description = site.description, image = '/og.png', bg = '#ffffff', ink = '#101418', home = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, computer engineer`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: Astro.site?.href,
+  jobTitle: 'Computer engineer',
+  alumniOf: 'University of Waterloo',
+  sameAs: [site.github, site.linkedin],
+};
+const links = [['/work/', 'Work'], ['/about/', 'About'], ['/resume/', 'Resume'], ['#contact', 'Contact']];
+const here = (href: string) => Astro.url.pathname.startsWith(href) || (href === '/work/' && Astro.url.pathname.startsWith('/projects/'));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={bg} />
+    {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['site', { home }]} style={home ? undefined : `background:${bg};color:${ink}`}>
+      <a class="name" href="/">Joshwyn Parekh</a>
+      <nav aria-label="Main">
+        {links.map(([href, label]) => <a href={href} aria-current={here(href) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site night" id="contact">
+      <div class="wrap">
+        <h2>Let's talk</h2>
+        <p class="lead">I graduate in April 2027 and I'm looking for full-time work in hardware or software.</p>
+        <p class="ways">
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          <a href={site.linkedin}>LinkedIn</a>
+          <a href={site.github}>GitHub</a>
+          <a href="/resume/">Resume</a>
+        </p>
+        <p class="soft small">Built with Astro and hosted on GitHub Pages. <a href="/archive/">See older versions of this site</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  header.site {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px;
+    padding: 10px var(--gutter); font-weight: 500;
+  }
+  header.home { position: fixed; inset: 0 0 auto; z-index: 5; transition: color 0.4s; }
+  header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  header a:hover, header a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+  .name { font-weight: 800; }
+  nav { display: flex; gap: clamp(14px, 2.4vw, 30px); }
+  footer { padding-block: clamp(56px, 8vw, 104px) 40px; }
+  footer h2 { font-size: clamp(36px, 5.4vw, 68px); margin-bottom: 16px; }
+  .ways { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 26px; font-size: 20px; font-weight: 700; }
+  .ways a { min-height: 44px; display: inline-flex; align-items: center; }
+  .small { font-size: 15px; margin-top: 56px; }
+  @media (max-width: 480px) {
+    header.site { font-size: 14.5px; column-gap: 8px; padding-inline: 16px; flex-wrap: nowrap; }
+    nav { gap: 11px; }
+    .name { white-space: nowrap; }
+  }
+  @media (max-width: 350px) { nav a:last-child { display: none; } }
+</style>

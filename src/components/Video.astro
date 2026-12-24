@@ -1,0 +1,10 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const { src, poster, label, caption } = Astro.props as { src: string; poster: ImageMetadata; label: string; caption?: string };
+const still = await getImage({ src: poster, width: 1280 });
+---
+<figure class="wide">
+  <video src={src} poster={still.src} controls muted loop playsinline preload="none" aria-label={label} width={poster.width} height={poster.height}></video>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

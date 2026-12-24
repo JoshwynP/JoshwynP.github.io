@@ -1,0 +1,40 @@
+---
+title: Finding the missing evidence
+summary: Moving chat evidence to a new forensic engine at Magnet Forensics, and tracing every record it left behind.
+layer: engine
+order: 1
+featured: true
+when: September to December 2026
+role: Software Developer Co-op, Artifacts Platform
+tools: ['C#', .NET, Blazor, AWS, Terraform]
+---
+import Parity from '../../components/Parity.astro';
+
+## The problem
+
+Magnet Forensics makes software that investigators use to recover evidence from phones and computers. When its engine is replaced, the new one has to find everything the old one found.
+
+I worked on moving a workplace chat app to the new engine. At first, many of its records went missing on the way.
+
+## How I worked
+
+The two engines never disagree in a tidy way. A missing message could come from the parser, the step that loads its results, or the test itself.
+
+I compared the outputs, grouped the differences by what caused them, and worked through one cause at a time.
+
+<Parity />
+
+## The surprise
+
+Some differences weren't losses at all. In one case the old engine had been counting the same record twice, so the new, lower number was the correct one.
+
+Matching the old output isn't the goal. Being right is.
+
+## What else I built
+
+- A shared data model for web browsing evidence, so different browsers can be described the same way. It is covered by unit, mutation and regression tests.
+- A redesign of the internal catalogue that lists every type of evidence the software supports. I led it alone and added a query language, a graph of how items connect, and a coverage view that exposed gaps.
+
+## Why it's general
+
+This was production work on forensic software, so I've left out internal names, figures and screenshots.

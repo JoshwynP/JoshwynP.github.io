@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import Video from '../components/Video.astro';
+import s24 from '../assets/archive/site-2024.jpg';
+import s26 from '../assets/archive/site-2026.jpg';
+import ice from '../assets/archive/ice-cubes.jpg';
+---
+<Base title="Older versions" description="Earlier versions of joshwynp.github.io, kept as a record.">
+  <div class="wrap band">
+    <h1>Older versions of this site</h1>
+    <p class="lead">I've rebuilt this site as I've learned. These are the ones that came before.</p>
+    <section>
+      <h2>Summer 2026: liquid</h2>
+      <p>One dark page in React, with a fluid simulation that followed your cursor.</p>
+      <Figure src={s26} alt="Black page with the name Joshwyn Parekh over a purple liquid glow" />
+    </section>
+    <section>
+      <h2>2024: the first one</h2>
+      <p>Plain HTML and CSS. It led with games and 3D work.</p>
+      <Figure src={s24} alt="A teal and cream page with an About Me panel" />
+    </section>
+    <section>
+      <h2>Ice cubes in Blender</h2>
+      <p>A liquid simulation from that first site: four ice cubes dropped into a glass.</p>
+      <Video src="/media/ice-cubes.mp4" poster={ice} label="Ice cubes falling into a glass of red water" />
+    </section>
+  </div>
+</Base>
+<style>
+  .lead { margin-top: 18px; }
+  section { margin-top: clamp(48px, 7vw, 88px); }
+  section p { margin: 8px 0 22px; }
+  section :global(img), section :global(video) { max-width: 860px; width: 100%; border: 1px solid var(--line); }
+</style>

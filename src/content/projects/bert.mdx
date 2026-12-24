@@ -1,0 +1,32 @@
+---
+title: BERT without decimals
+summary: One block of a language model built in hardware, using only whole numbers.
+layer: logic
+order: 2
+when: January to April 2025
+role: Solo course project
+tools: [SystemVerilog, Python, Verilator, Vivado, Xilinx PYNQ]
+---
+
+## The problem
+
+Neural networks are full of fractions, and hardware for fractions is large and slow. I-BERT is a version of the BERT language model that uses only whole numbers.
+
+Over one term I built the parts of an I-BERT block in SystemVerilog and assembled them for a PYNQ FPGA board.
+
+## Building it up
+
+1. **The small functions.** Division, exponentials and GELU, each rebuilt with whole-number arithmetic.
+2. **The multiplier.** A grid of small units that pass numbers to each other, so matrix multiplication happens in a wave.
+3. **Softmax and layer norm.** The two steps that usually rely on decimals the most.
+4. **The attention head.** Everything above, wired together to work out which words relate to which.
+
+## The hard part
+
+Timing. Getting softmax to give the right answers was one job. Getting each answer to arrive on the right clock tick, alongside everything it belonged to, was a longer one.
+
+The fix was to send a "this is valid" signal through the same queue as the data, so the two could never drift apart.
+
+## Results
+
+The finished design passed simulation and synthesis, and was built for the board. A year later I went further with [TeLLMe](/projects/tellme/), which runs a whole language model.

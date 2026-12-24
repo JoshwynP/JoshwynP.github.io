@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const { src, alt, caption } = Astro.props as { src: ImageMetadata; alt: string; caption?: string };
+---
+<figure class="wide">
+  <Image src={src} alt={alt} widths={[480, 800, 1200, 1760]} sizes="(max-width: 1240px) 92vw, 1160px" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  figure :global(img) { width: 100%; height: auto; outline: 1px solid rgb(127 140 155 / 0.35); outline-offset: -1px; }
+</style>

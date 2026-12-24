@@ -1,0 +1,36 @@
+---
+title: ClearCourse AI
+summary: A course space where instructors spell out how AI may be used, and students can ask without worrying.
+layer: screen
+order: 1
+when: 2026, in progress
+role: Solo designer and developer
+tools: [TypeScript, Next.js, PostgreSQL]
+cover: ../../assets/projects/clearcourse.jpg
+coverAlt: ClearCourse discussion board showing a student question about AI use and an instructor's answer.
+link:
+  label: See the code on GitHub
+  href: https://github.com/JoshwynP/clearcourse-ai
+---
+import Figure from '../../components/Figure.astro';
+import shot from '../../assets/projects/clearcourse.jpg';
+
+## The problem
+
+Rules about AI change from course to course, and even between assignments. Students are often unsure what is allowed, and asking can feel risky.
+
+## What it does
+
+Instructors write a short card for each course and assignment that says how AI may and may not be used. Students read the card and ask questions on a shared board.
+
+<Figure src={shot} alt="The ClearCourse discussion board, with a question about using AI to narrow down an essay topic and the instructor's answer highlighted below it." caption="The discussion board in the design preview. The courses and questions are made up." />
+
+## The hard part
+
+Anonymous has to mean anonymous. A student's name and their questions must never be linked, even in logs or exports, or by an administrator.
+
+That rule shapes the design. Identity and anonymous content are meant to live apart, and tests should prove that one can't be traced to the other.
+
+## Where it stands
+
+The app has accounts, courses, cards and discussions. It isn't open to real students yet. The privacy work has to be finished first.

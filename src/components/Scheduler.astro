@@ -1,0 +1,71 @@
+---
+// A working earliest-deadline-first scheduler with adjustable tasks.
+const tasks = [
+  { name: 'Task 1', period: 10, run: 3, colour: '#ffd666' },
+  { name: 'Task 2', period: 15, run: 5, colour: '#ff8c78' },
+  { name: 'Task 3', period: 30, run: 8, colour: '#82dcbe' },
+];
+---
+<figure class="wide edf">
+  <div class="controls">
+    {tasks.map((t, i) => (
+      <fieldset style={`--c:${t.colour}`}>
+        <legend>{t.name}</legend>
+        <label>Runs for <output id={`r${i}o`}>{t.run} ms</output><input id={`r${i}`} type="range" min="1" max="12" value={t.run} /></label>
+        <label>Due every <output id={`p${i}o`}>{t.period} ms</output><input id={`p${i}`} type="range" min="5" max="40" step="5" value={t.period} /></label>
+      </fieldset>
+    ))}
+  </div>
+  <canvas role="img" aria-label="Timeline of which task runs in each millisecond"></canvas>
+  <p class="result" aria-live="polite"></p>
+</figure>
+<script>
+  import { schedule } from '../scripts/edf';
+  const fig = document.querySelector<HTMLElement>('.edf')!;
+  const canvas = fig.querySelector('canvas')!, g = canvas.getContext('2d')!, result = fig.querySelector('.result')!;
+  const colours = ['#ffd666', '#ff8c78', '#82dcbe'], LENGTH = 120;
+  const value = (id: string) => Number((document.getElementById(id) as HTMLInputElement).value);
+  function draw() {
+    const tasks = [0, 1, 2].map((i) => ({ run: value(`r${i}`), period: value(`p${i}`) }));
+    tasks.forEach((t, i) => {
+      document.getElementById(`r${i}o`)!.textContent = `${t.run} ms`;
+      document.getElementById(`p${i}o`)!.textContent = `${t.period} ms`;
+    });
+    const { slots, misses } = schedule(tasks, LENGTH);
+    const W = canvas.clientWidth, H = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = W * r;
+    canvas.height = H * r;
+    g.setTransform(r, 0, 0, r, 0, 0);
+    const row = (H - 26) / 3, u = W / LENGTH;
+    tasks.forEach((t, i) => {
+      const y = i * row + 6;
+      g.fillStyle = 'rgba(255,255,255,.22)';
+      g.fillRect(0, y + row - 14, W, 2);
+      for (let x = 0; x < LENGTH; x += t.period) g.fillRect(x * u, y, 1, row - 12); // each new deadline
+      g.fillStyle = colours[i];
+      slots.forEach((s, x) => { if (s === i) g.fillRect(x * u, y + 8, u + 0.5, row - 22); });
+      misses.filter((m) => m.task === i).forEach((m) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(m.at * u, y + 10); g.lineTo(m.at * u - 7, y); g.lineTo(m.at * u + 7, y); g.fill(); });
+    });
+    g.fillStyle = '#fff';
+    g.font = '14px "Schibsted Grotesk Variable", sans-serif';
+    [0, 30, 60, 90, 120].forEach((x) => { g.textAlign = x === 0 ? 'left' : x === LENGTH ? 'right' : 'center'; g.fillText(x === 0 ? '0' : `${x} ms`, x * u, H - 4); });
+    const load = Math.round(tasks.reduce((n, t) => n + t.run / t.period, 0) * 100);
+    result.textContent = misses.length
+      ? `The tasks ask for ${load}% of the processor, so ${misses.length} deadline${misses.length > 1 ? 's are' : ' is'} missed. White markers show where.`
+      : `The tasks ask for ${load}% of the processor and every deadline is met. Push it past 100% to see it fail.`;
+  }
+  fig.addEventListener('input', draw);
+  new ResizeObserver(draw).observe(canvas);
+</script>
+<style>
+  .edf { background: #1c3f94; color: #fff; padding: clamp(20px, 4vw, 48px); }
+  .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 4vw, 48px); margin-bottom: 28px; }
+  fieldset { border: 0; border-top: 6px solid var(--c); padding: 12px 0 0; margin: 0; }
+  legend { float: left; width: 100%; font-weight: 800; margin-bottom: 8px; }
+  label { display: flow-root; clear: both; }
+  output { float: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  input { width: 100%; height: 40px; margin: 0; accent-color: var(--c); }
+  canvas { width: 100%; height: 300px; }
+  .result { margin-top: 20px; font-weight: 700; max-width: 60ch; min-height: 3lh; }
+  @media (max-width: 760px) { .controls { grid-template-columns: minmax(0, 1fr); } canvas { height: 240px; } }
+</style>

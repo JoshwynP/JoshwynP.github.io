@@ -1,0 +1,60 @@
+---
+// The Chrysalis FPGA as it was placed. Buttons pick out one part of the design.
+import { cells } from '../scripts/tiles';
+const count = (o: number) => cells.filter((c) => c.owner === o).length.toLocaleString('en');
+const parts = [
+  ['all', 'Everything', 'Each small bar is one logic cell, drawn where the tools placed it.'],
+  ['0', 'Audio', `${count(0)} cells turn the microphone signal into a picture of sound: 40 pitch bands over 0.4 seconds.`],
+  ['1', 'Neural network', `${count(1)} cells hold the network and its control logic. It shares eight multipliers by taking turns.`],
+  ['2', 'Memory', `${count(2)} memory blocks sit in fixed columns on the chip, so the logic has to gather around them.`],
+  ['path', 'Slowest path', 'The longest trip a signal makes in one clock tick. It sets the top speed of the whole chip.'],
+];
+---
+<figure class="wide plan">
+  <canvas role="img" aria-label="Floorplan of the Chrysalis FPGA. Audio logic fills the left side, the neural network fills the centre and right, and memory sits in two columns."></canvas>
+  <div class="side">
+    <div class="buttons" role="group" aria-label="Highlight part of the chip">
+      {parts.map(([id, name, text], i) => <button type="button" data-part={id} data-text={text} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+    </div>
+    <p aria-live="polite">{parts[0][2]}</p>
+  </div>
+</figure>
+<script>
+  import { cellRect, cells, drawPackage, drawSlowestPath, ownerColours } from '../scripts/tiles';
+  document.querySelectorAll<HTMLElement>('.plan').forEach((plan) => {
+    const canvas = plan.querySelector('canvas')!, g = canvas.getContext('2d')!, text = plan.querySelector('p')!;
+    const buttons = [...plan.querySelectorAll('button')];
+    let part = 'all';
+    const draw = () => {
+      const S = canvas.clientWidth, r = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = canvas.height = S * r;
+      g.setTransform(r, 0, 0, r, 0, 0);
+      drawPackage(g, 0, 0, S);
+      for (const c of cells) {
+        const q = cellRect(c);
+        g.globalAlpha = part === 'all' || part === String(c.owner) ? 1 : part === 'path' ? 0.35 : 0.14;
+        g.fillStyle = `rgb(${ownerColours[c.owner]})`;
+        g.fillRect((q.x - q.w / 2) * S, (q.y - q.h / 2) * S, q.w * S, q.h * S);
+      }
+      g.globalAlpha = 1;
+      if (part === 'path') drawSlowestPath(g, 0, 0, S);
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      part = b.dataset.part!;
+      text.textContent = b.dataset.text!;
+      buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      draw();
+    }));
+    new ResizeObserver(draw).observe(canvas);
+  });
+</script>
+<style>
+  .plan { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: #0b0f12; color: #fff; padding: clamp(20px, 4vw, 56px); }
+  canvas { width: 100%; aspect-ratio: 1; }
+  .buttons { display: grid; gap: 8px; margin-bottom: 22px; }
+  button { min-height: 46px; padding: 0 16px; text-align: left; background: none; border: 2px solid #57636e; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  button:hover { border-color: #fff; }
+  button[aria-pressed='true'] { background: #fff; color: #101418; border-color: #fff; }
+  p { min-height: 5lh; }
+  @media (max-width: 760px) { .plan { grid-template-columns: minmax(0, 1fr); } .buttons { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -1,0 +1,39 @@
+---
+title: A real-time kernel
+summary: The part of an operating system that decides what runs next, written in C and assembly.
+layer: kernel
+order: 1
+when: January to April 2025
+role: Task creation, task exit and memory
+team: Course lab group
+tools: [C, ARMv7 assembly, STM32]
+---
+import Scheduler from '../../components/Scheduler.astro';
+
+## The problem
+
+A small processor can only do one thing at a time. A kernel makes it look like many, by switching between tasks quickly enough that each one meets its deadline.
+
+We wrote one from scratch for an STM32 board, with no operating system underneath.
+
+## Who runs next
+
+Our kernel always picks the ready task with the nearest deadline. If two are tied, the lower-numbered task goes first. Try it:
+
+<Scheduler />
+
+## Switching tasks
+
+To pause a task, the kernel saves everything the processor was holding, then loads what the next task had saved. The task never notices.
+
+That part is assembly, because C can't touch the registers it needs. When every task is asleep, a small idle task runs until one wakes up.
+
+## Memory
+
+There is no `malloc` without an operating system, so we wrote that too. Each block carries a small label with its size and its owner. The allocator walks the list of free blocks, takes the first that fits, and gives back what it doesn't need.
+
+## From the commit history
+
+> Completed osTaskInfo and osTaskExit. Increased mental stability by 57%
+
+> Fixed issue where task stack too large size should not fit into array. Increased hopes of finishing lab successfully by 0.74%!

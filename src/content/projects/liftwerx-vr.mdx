@@ -1,0 +1,37 @@
+---
+title: Turbine training in VR
+summary: I built virtual reality lessons for wind turbine crews at LiftWerx, then went up a turbine with them to find out what they needed.
+layer: world
+order: 1
+featured: true
+when: May to August 2025
+role: Virtual Reality Developer Co-op
+tools: [Unity, 'C#', Blender, SolidWorks]
+cover: ../../assets/photos/turbine-seated.jpg
+coverAlt: Joshwyn in a helmet and harness, sitting on top of a wind turbine with wind farm fields behind.
+---
+import Figure from '../../components/Figure.astro';
+import seated from '../../assets/photos/turbine-seated.jpg';
+import vr from '../../assets/projects/liftwerx-vr.jpg';
+
+## The job
+
+LiftWerx repairs wind turbines using cranes that attach to the turbine itself. New technicians have to learn long, exact procedures before they do them at height.
+
+I built a training module from start to finish in Unity. It walks a technician through installing one of those cranes, step by step.
+
+<Figure src={vr} alt="Four scenes from the VR training: shipping containers on site, a menu of build steps, a lesson picker, and a container beside a turbine tower." caption="Scenes from the training module. Technicians point to move around and pick which part of the build to practise." />
+
+## Then I went to Texas
+
+I travelled to work with the technicians who would use it, and went up a turbine to see the job for myself.
+
+The crew wanted two things the module didn't have: a way to jump back to one step without starting over, and room to explore on their own.
+
+<Figure src={seated} alt="Joshwyn in a helmet, sunglasses and harness, sitting beside a green crane on top of a wind turbine in bright sun." caption="On top of the turbine in Texas." />
+
+## What changed
+
+I split the module into chapters, so a technician can go straight to the step they need.
+
+Their second request gave me the idea for a sandbox: the same equipment, with no script to follow. I built the first version, and it gave the team a starting point for new kinds of VR training.
