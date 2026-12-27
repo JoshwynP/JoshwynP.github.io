@@ -17,11 +17,14 @@ export interface Shot {
   lift?: number;
   /** Where that point sits on screen (-1 to 1) and how much of the screen it may fill. */
   wide: { x: number; y: number; fw: number; fh: number };
-  tall: { x: number; y: number; fw: number; fh: number };
+  /** A phone can also have its own w and h, for scenes that rearrange themselves. */
+  tall: { x: number; y: number; fw: number; fh: number; w?: number; h?: number };
   /** Direction the light comes from (0 is behind the scene, negative is left) and its height. */
   sun?: [number, number];
   /** Where the painted name starts, where its last line sits and how wide it is, in the same screen units. */
   title?: { wide: Place; tall: Place };
+  /** Lets the scene stand in front of the name. Otherwise the name shrinks until it fits beside it. */
+  front?: boolean;
   /** On a phone, how far the scene may run down over the painted name. */
   overlap?: number;
   /** Where the ball waits, unless the scene moves it itself. On a phone the height counts from the top of the name. */
@@ -90,7 +93,7 @@ export class Stage {
     const [sunTurn, sunRise] = shot.sun ?? [-60, 38];
     return {
       x: 0, y: shot.lift ?? 0, z: 0, yaw: 0, pitch: shot.pitch, sx: f.x, sy: f.y, sunTurn, sunRise,
-      dist: Math.max(shot.w / (u * f.fw), shot.h / (v * f.fh)),
+      dist: Math.max(((this.isTall && shot.tall.w) || shot.w) / (u * f.fw), ((this.isTall && shot.tall.h) || shot.h) / (v * f.fh)),
     };
   }
 

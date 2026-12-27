@@ -24,6 +24,7 @@ body {
   font: 400 18px/1.5 'Special Gothic Variable', 'Helvetica Neue', Arial, sans-serif;
   overflow-x: clip;
 }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 html { --on: var(--dark); }
 html[data-surface='dusk'], html[data-surface='bottle'] { --on: #fff; }
 html[data-surface='clay'] { --ground: var(--clay); } html[data-surface='pink'] { --ground: var(--pink); } html[data-surface='sky'] { --ground: var(--sky); } html[data-surface='lilac'] { --ground: var(--lilac); } html[data-surface='grass'] { --ground: var(--grass); } html[data-surface='dusk'] { --ground: var(--dusk); } html[data-surface='bottle'] { --ground: var(--bottle); } 

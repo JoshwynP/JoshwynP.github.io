@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Onward from '../../components/Onward.astro';
+import Story from '../../components/Story.astro';
+import { more } from '../../data/experience';
+import { projectsInOrder } from '../../data/projects';
+import { projectsIntro } from '../../data/story';
+import { projectStop } from '../../lib/scene';
+import { pictureOf } from '../../lib/stills';
+
+const projects = await projectsInOrder();
+const newest = [...projects].reverse();
+---
+<Base title="Projects" description="From a target-shooting game in 2024 to a neural network on a tiny chip, in order." surface="pink">
+  <Story stops={[projectsIntro, ...projects.map(projectStop)]} label="Projects in order" />
+  <section class="tiles" id="list" aria-label="All projects, newest first">
+    {newest.map((p) => (
+      <a class={p.data.surface} href={`/projects/${p.id}/`} data-ground={p.data.surface}>
+        {pictureOf(p) && <Image src={pictureOf(p)!} alt="" widths={[480, 960]} sizes="(max-width: 860px) 100vw, 34vw" loading="lazy" />}
+        <div><h2>{p.data.title}</h2><p>{p.data.summary}</p><p class="when">{p.data.when}</p></div>
+      </a>
+    ))}
+  </section>
+  <section class="bottle band" id="smaller" data-ground="bottle">
+    <div class="wrap">
+      <h2>Smaller projects</h2>
+      <ul class="small">
+        {more.map((m) => <li><h3>{m.href ? <a href={m.href}>{m.name}</a> : m.name}</h3><p>{m.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+  <Onward href="/school/" surface="grass" label="Where most of these started" title="School" />
+</Base>
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rule); background: #fff; border-block: var(--rule) solid #fff; }
+  .tiles a { display: flex; flex-direction: column; text-decoration: none; overflow: hidden; }
+  .tiles :global(img) { width: 100%; aspect-ratio: 1.44; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tiles a:hover :global(img) { transform: scale(1.05); }
+  .tiles div { padding: 6px clamp(20px, 2.4vw, 40px) 38px; }
+  .tiles h2 { font-size: clamp(26px, 2.5vw, 44px); }
+  .tiles a:hover h2 { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.13em; }
+  .tiles p { margin-top: 12px; max-width: 32em; }
+  .tiles .when { font-weight: 700; margin-top: 8px; }
+  .small { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(28px, 4vw, 60px); border: calc(var(--rule) / 2) solid #fff; }
+  .small li { padding: clamp(20px, 2.2vw, 38px); border: calc(var(--rule) / 2) solid #fff; }
+  .small li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .small p { margin-top: 10px; max-width: 44em; }
+  @media (max-width: 860px) { .tiles, .small { grid-template-columns: minmax(0, 1fr); } }
+</style>

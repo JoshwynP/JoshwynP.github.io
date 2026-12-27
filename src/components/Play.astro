@@ -1,0 +1,29 @@
+---
+// What to try in a scene, with buttons that do the same as clicking in it. Only shown when the 3D is running.
+import { buttons } from '../data/props';
+interface Props { id: string; hint?: string }
+const { id, hint } = Astro.props;
+const list = buttons[id] ?? [];
+// Phones say tap where a mouse would click.
+const words = hint?.split(/\b([Cc]lick(?:ing)?)\b/) ?? [];
+const taps: Record<string, string> = { Click: 'Tap', click: 'tap', Clicking: 'Tapping', clicking: 'tapping' };
+---
+{(hint || list.length > 0) && (
+  <div class="play">
+    {hint && <p class="hint">{words.map((w) => (taps[w] ? <><span class="mouse">{w}</span><span class="touch">{taps[w]}</span></> : w))}</p>}
+    {list.length > 0 && <p class="row">{list.map((label, i) => <button class="button" type="button" data-press={i}>{label}</button>)}<span data-status role="status"></span></p>}
+  </div>
+)}
+<style>
+  .play { display: none; margin-top: 14px; }
+  :global(.live) .play { display: block; }
+  .hint { font-weight: 700; }
+  .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
+  .button { min-height: 44px; padding: 0 17px; }
+  [data-status] { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 6px; flex: 1 1 11em; line-height: 1.3; }
+  :global(.playing) { touch-action: none; user-select: none; -webkit-user-select: none; }
+  :global(.playing canvas) { touch-action: none; }
+  .touch { display: none; }
+  @media (pointer: coarse) { .mouse { display: none; } .touch { display: inline; } }
+  @media (max-width: 760px) { [data-status] { flex-basis: 100%; min-height: 1.3em; margin-left: 0; } }
+</style>

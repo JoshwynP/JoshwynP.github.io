@@ -24,8 +24,8 @@ const person = {
   alumniOf: 'University of Waterloo',
   sameAs: [site.github, site.linkedin],
 };
-const links = [['/work/', 'Work'], ['/about/', 'About'], ['/resume/', 'Resume'], ['#contact', 'Contact']];
-const here = (href: string) => Astro.url.pathname.startsWith(href) || (href === '/work/' && Astro.url.pathname.startsWith('/projects/'));
+const links = [['/jobs/', 'Jobs'], ['/projects/', 'Projects'], ['/school/', 'School'], ['/resume/', 'Resume'], ['#contact', 'Contact']];
+const here = (href: string) => Astro.url.pathname.startsWith(href);
 ---
 <!doctype html>
 <html lang="en" data-surface={surface}>
@@ -102,7 +102,8 @@ const here = (href: string) => Astro.url.pathname.startsWith(href) || (href === 
   @media (max-width: 520px) {
     header.site { font-size: 16px; gap: 10px; }
     .name { font-size: 14px; line-height: 1; max-width: 5.6em; }
-    nav { gap: 14px; }
+    nav { gap: 13px; }
+    nav a[href='#contact'] { display: none; }
   }
   @media print { header.site { display: none; } }
 </style>

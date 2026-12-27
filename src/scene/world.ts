@@ -6,7 +6,11 @@ import { clamp, ease, flat, letterGeometry, mix, paint, paintMaterial, type Asse
 import { pieceFor, type PieceModule } from './pieces';
 import { Stage, blend, makeBall, type View } from './stage';
 
-export interface StopData { id: string; surface: SurfaceId; title: Lettering[]; assets: Assets }
+export interface StopData {
+  id: string; surface: SurfaceId; title: Lettering[]; assets: Assets;
+  /** Words the scene puts on its objects, by the text they say. */
+  letters?: Record<string, Lettering>;
+}
 interface Stop extends StopData {
   module: PieceModule; piece: Piece; view: View; court: THREE.Group; words: THREE.Group;
   ground: THREE.Color; origin: THREE.Vector3; rest: THREE.Vector3;
@@ -32,16 +36,23 @@ export class World {
   private view!: View;
   private last = new THREE.Vector3();
   private mixed = new THREE.Color();
+  private spot = new THREE.Vector3();
 
-  constructor(canvas: HTMLCanvasElement, data: StopData[], private travelOut = false, private still = false) {
+  constructor(canvas: HTMLCanvasElement, data: StopData[], private travelOut = false, private still = '') {
     this.stage = new Stage(canvas);
     this.stage.renderer.localClippingEnabled = true;
     this.stops = data.map((d) => {
-      const module = pieceFor(d.id), piece = module.build(d.assets), words = new THREE.Group();
+      const module = pieceFor(d.id), piece = module.build(d.assets, d.letters ?? {}), words = new THREE.Group();
       for (const line of d.title) words.add(paint(letterGeometry(line), white, 4));
       this.stage.scene.add(piece.group, words);
       return { ...d, module, piece, words, court: new THREE.Group(), view: null!, origin: new THREE.Vector3(), rest: new THREE.Vector3(), ground: new THREE.Color(surfaces[d.surface].ground) };
     });
+    // An opening court shows small copies of everything that comes after it.
+    const done = this.stops.filter((s) => !s.piece.gather);
+    this.stops.forEach((s) => s.piece.gather?.(done.map((o) => {
+      for (let i = 0; i < 40; i++) o.piece.update?.({ time: i / 20, dt: 0.05, p: 1, here: false, spot: this.spot.set(-3, 0, 3) });
+      return { id: o.id, surface: surfaces[o.surface].ground, group: o.piece.group };
+    })));
     this.stage.scene.add(this.ball);
     if (still) this.stops.forEach((s) => { s.words.visible = false; });
   }
@@ -53,21 +64,27 @@ export class World {
     let front = 0;
     this.stops.forEach((s, i) => {
       let { shot } = s.module;
+      s.piece.arrange?.(tall);
       if (this.still) shot = { ...shot, wide: { x: 0, y: 0, fw: 0.9, fh: 0.92 }, title: undefined, ball: { wide: [-0.8, -0.74], tall: [-0.8, -0.74] } };
       const place = { ...(shot.title ?? defaultTitle)[tall ? 'tall' : 'wide'] };
       const em = Math.max(...s.title.map((l) => l.width), 1) / 100, top = tops[i];
       if (top !== undefined) place.y = tall ? top + 0.06 : Math.max(place.y, top + 0.13);
       if (tall) {
         // On a phone the scene takes whatever is left between the menu and the name.
-        const name = place.y + ((place.w * stage.aspect) / em) * (s.title.length * 0.86 - 0.12), overlap = shot.overlap ?? 0;
+        const name = place.y + (s.title.length && ((place.w * stage.aspect) / em) * (s.title.length * 0.86 - 0.12)), overlap = shot.overlap ?? 0;
         if (shot.ball) shot = { ...shot, ball: { ...shot.ball, tall: [shot.ball.tall[0], name + shot.ball.tall[1]] } };
         const low = name - overlap, high = 0.84;
         shot = { ...shot, tall: { ...shot.tall, y: (low + high) / 2, fh: Math.max(0.2, (high - low) / 2) } };
       }
+      else if (!s.title.length && top !== undefined && !this.still) {
+        // Nothing painted, so the scene gets the full width above the text.
+        const low = top + 0.1, high = 0.86;
+        shot = { ...shot, wide: { ...shot.wide, y: (low + high) / 2, fh: Math.min(shot.wide.fh, (high - low) / 2) } };
+      }
       const rest = stage.view(shot);
       // What the camera can see of the ground decides how big the court is.
       const near = stage.ground(rest, 1, -1), nearL = stage.ground(rest, -1, -1), far = stage.ground(rest, 0, 1.12);
-      const sideR = stage.ground(rest, 1, tall ? 0.985 : 0.88).x, sideL = stage.ground(rest, -1, 0.88).x;
+      const sideR = stage.ground(rest, tall ? 1.12 : 1.05, 0.93).x, sideL = stage.ground(rest, -1, 0.88).x, lane = stage.ground(rest, 0.985, 0.93).x;
       const L = Math.min(sideL, nearL.x * 1.02), R = Math.max(sideR, near.x * 1.02), F = far.z, N = near.z + 1.2;
       const x = i % 2 ? (R - L) * 0.16 : 0;
       const z = i === 0 ? 0 : front + 5 - F;
@@ -83,19 +100,23 @@ export class World {
       s.court.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       s.court.removeFromParent();
       const court = (s.court = new THREE.Group());
-      if (this.still) { court.add(paint(flat(300, 300), s.ground, 1)); stage.scene.add(court); return; }
+      if (this.still) { if (s.id === this.still) stage.scene.add(court.add(paint(flat(300, 300).translate(s.origin.x, 0, s.origin.z), s.ground, 1))); return; }
       const w = R - L, d = N - F, cx = (L + R) / 2, cz = (F + N) / 2, t = rest.dist * 0.0052;
       const line = (lw: number, ld: number, lx: number, lz: number) => court.add(paint(flat(lw, ld, lx, lz), white, 2));
       court.add(paint(flat(w, d, cx, cz), s.ground, 1));
       line(w, t, cx, F); line(w, t, cx, N); line(t, d + t, L, cz); line(t, d + t, R, cz);
-      line(t, d, R - w * 0.085, cz);
+      // Kept to the right of the menu, which it would otherwise run through.
+      line(t, d, lane, cz);
       court.position.copy(s.origin);
       stage.scene.add(court);
 
       // The name, painted to fit the same part of the screen at any size.
       const width = place.w * (tall ? 1 : Math.min(1, 1.78 / stage.aspect));
       const a = stage.ground(rest, place.x, place.y), b = stage.ground(rest, place.x + width, place.y);
-      const size = (b.x - a.x) / em, long = size / Math.sin(rest.pitch * RAD) * 0.98;
+      let size = (b.x - a.x) / em;
+      const tilt = 0.98 / Math.sin(rest.pitch * RAD);
+      if (!tall && !shot.front && !this.still) size *= this.beside(s, a, size, tilt);
+      const long = size * tilt;
       s.words.children.forEach((m, k) => {
         m.scale.set(size, 1, long);
         m.position.set(0, 0, -(s.title.length - 1 - k) * long * 0.86);
@@ -107,6 +128,34 @@ export class World {
     this.exit = { ...end.view, z: front + end.view.dist * 0.62, y: 0 };
   }
   private exit!: View;
+
+  /** How far the painted name has to shrink so it doesn't run under the scene. Call straight after stage.ground(). */
+  private beside(s: Stop, a: THREE.Vector3, size: number, tilt: number) {
+    const box = new THREE.Box3(), p = new THREE.Vector3(), eye = this.stage.camera, things: number[][] = [];
+    const home = s.piece.group.position.clone();
+    s.piece.group.position.set(0, 0, 0);
+    s.piece.group.updateMatrixWorld(true);
+    s.piece.group.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !o.visible || (!o.castShadow && o.renderOrder >= 0)) return; // skips effects such as gusts of wind
+      box.setFromObject(o);
+      const seen = [Infinity, Infinity, -Infinity];
+      for (let i = 0; i < 8; i++) {
+        p.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(eye);
+        seen[0] = Math.min(seen[0], p.x); seen[1] = Math.min(seen[1], p.y); seen[2] = Math.max(seen[2], p.y);
+      }
+      things.push(seen);
+    });
+    s.piece.group.position.copy(home);
+    const fits = (k: number) => s.title.every((l, i) => {
+      const w = size * k, long = w * tilt, base = a.z - (s.title.length - 1 - i) * long * 0.86;
+      const low = p.set(a.x + (l.width / 100) * w, 0, base).project(eye).clone(), high = p.set(a.x + (l.width / 100) * w, 0, base - long * 0.74).project(eye);
+      const right = Math.max(low.x, high.x) + 0.025;
+      return things.every(([x, y0, y1]) => right < x || y1 < low.y || y0 > high.y);
+    });
+    let k = 1;
+    while (k > 0.6 && !fits(k)) k -= 0.03;
+    return k;
+  }
 
   /** Draws one frame. `at` is the stop number, with fractions between stops, and `p` is progress at the nearest stop. */
   draw(at: number, p: number, time: number, dt: number) {
@@ -125,9 +174,9 @@ export class World {
     v.dist *= 1 - 0.05 * (t > 0.5 ? 0 : p);
 
     stops.forEach((s, k) => {
-      const near = Math.abs(at - k) < 1.02;
+      const near = Math.abs(at - k) < (this.still ? 0.5 : 1.02);
       s.piece.group.visible = near;
-      if (near) s.piece.update?.({ time, dt, p: k < i ? 1 : k === i ? p : 0 });
+      if (near) s.piece.update?.({ time, dt, p: k < i ? 1 : k === i ? p : 0, here: Math.abs(at - k) < 0.06, spot: this.spot.copy(this.ball.position).sub(s.origin) });
     });
 
     // The ball waits at each stop and bounces across to the next one.
@@ -148,6 +197,6 @@ export class World {
     stage.render(dt);
   }
 
-  /** The spot on the ground under a point in the window, for the last frame drawn. */
+  /** The spot on the ground under a point on screen, for the last frame drawn. */
   under(nx: number, ny: number) { return this.stage.ground(this.view, nx, ny); }
 }

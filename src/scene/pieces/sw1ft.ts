@@ -1,6 +1,7 @@
 // A small, playable piece of Sw1ft Shot: six targets and a clock.
 import * as THREE from 'three';
-import { clamp, mesh, solid, type Moment, type Piece } from '../kit';
+import { clamp, mesh, solid, type Piece } from '../kit';
+import { pock } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
@@ -10,14 +11,7 @@ export const shot: Shot = {
   tall: { x: 0, y: 0.27, fw: 0.96, fh: 0.62 },
 };
 
-export interface Range extends Piece {
-  targets: THREE.Mesh[];
-  hit(m: THREE.Object3D): boolean;
-  reset(): void;
-  left(): number;
-}
-
-export function build(): Range {
+export function build(): Piece {
   const group = new THREE.Group();
   const rings: [number, string][] = [[1, '#ffffff'], [0.8, '#2f7fe0'], [0.58, '#e4502e'], [0.34, '#ffd23f']];
   const post = solid('#8d6b52');
@@ -61,18 +55,35 @@ export function build(): Range {
   rail.position.set(6.7, 0.1, -1.4);
   group.add(rail);
 
+  const left = () => state.filter((s) => !s.goal).length;
+  const read = () => { try { return Number(localStorage.getItem('best')) || 0; } catch { return 0; } };
+  let begun = -1, took = 0, best = 0, clock = 0, up = 9;
   return {
     group,
     targets,
-    hit(m) {
+    busy: () => begun >= 0,
+    // Targets can be shot down any time. The clock only runs after pressing Play.
+    tap(m) {
       const s = state[m.userData.i as number];
-      if (!s || s.goal) return false;
+      if (!s || s.goal) return;
       s.goal = 1;
-      return true;
+      pock();
+      if (left()) return;
+      if (begun >= 0) {
+        took = clock - begun;
+        best = read();
+        if (!best || took < best) try { localStorage.setItem('best', took.toFixed(2)); } catch { /* private window */ }
+        begun = -1;
+      }
+      up = -1.4;
     },
-    reset() { state.forEach((s) => { s.goal = 0; }); },
-    left: () => state.filter((s) => !s.goal).length,
-    update({ dt, time }: Moment) {
+    press() { begun = clock; took = 0; up = 9; state.forEach((s) => { s.goal = 0; }); },
+    status: () => (begun >= 0 ? `${(clock - begun).toFixed(1)} s, ${left()} to go` : !took ? '' : !best || took < best ? `${took.toFixed(2)} s. That's your best so far.` : `${took.toFixed(2)} s. Your best is ${best.toFixed(2)} s.`),
+    update({ dt, time, here }) {
+      clock += dt;
+      if (!here) begun = -1;
+      // Stand them back up a moment after the last one falls.
+      if (up < 0 && (up += dt) >= 0) { state.forEach((s) => { s.goal = 0; }); up = 9; }
       slabs.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(time * 0.9 + i * 2) * 0.25; });
       state.forEach((s, i) => {
         s.down = clamp(s.down + Math.sign(s.goal - s.down) * Math.min(dt * 5, Math.abs(s.goal - s.down)));

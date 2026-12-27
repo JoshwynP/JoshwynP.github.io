@@ -2,26 +2,28 @@
 import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
-import Game from '../components/Game.astro';
+import Play from '../components/Play.astro';
 import Scene from '../components/Scene.astro';
-import { projectStop } from '../lib/scene';
+import { pageStop, sceneFor } from '../lib/scene';
 import { pictureOf } from '../lib/stills';
 
 interface Props { project: CollectionEntry<'projects'>; next: CollectionEntry<'projects'> }
 const { project, next } = Astro.props;
-const { title, summary, surface, when, role, team, tools, link } = project.data;
+const { title, summary, when, role, team, tools, link, job } = project.data;
+const stop = pageStop(project), { surface } = stop, onward = pageStop(next), folder = job ? 'jobs' : 'projects';
 const picture = pictureOf(project), after = pictureOf(next);
 const card = picture && (await getImage({ src: picture, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 ---
 <Base title={title} description={summary} surface={surface} image={card}>
   <article>
+    <a class="back" href={`/${folder}/#${project.id}`}>{job ? 'All jobs' : 'All projects'}</a>
     <div class="scene" data-scene data-ground={surface}>
-      <Scene stops={[await projectStop(project)]} />
+      <Scene stops={[await sceneFor(stop)]} />
       <div class="pin" data-stop>
         <div class="say">
           <h1>{title}</h1>
           <p class="lead">{summary}</p>
-          {project.id === 'sw1ft-shot' && <Game />}
+          <Play id={project.id} hint={stop.hint} />
           {link && <p class="link"><a class="button" href={link.href}>{link.label}</a></p>}
         </div>
       </div>
@@ -37,12 +39,14 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
       <div class="prose"><slot /></div>
     </div>
   </article>
-  <a class:list={['next', next.data.surface]} data-ground={next.data.surface} href={`/projects/${next.id}/`}>
-    <span class="words"><span>Next project</span><strong>{next.data.title}</strong></span>
+  <a class:list={['next', onward.surface]} data-ground={onward.surface} href={`/${folder}/${next.id}/`}>
+    <span class="words"><span>{job ? 'Another job' : 'Next project'}</span><strong>{job ? onward.title : next.data.title}</strong></span>
     {after && <Image src={after} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 60vw" loading="lazy" />}
   </a>
 </Base>
 <style>
+  article { position: relative; }
+  .back { position: absolute; z-index: 5; left: var(--gutter); top: 74px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
   .scene { position: relative; }
   .pin { padding: 110px var(--gutter) 0; }
   h1 { font-size: clamp(40px, 6vw, 104px); }

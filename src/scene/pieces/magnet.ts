@@ -1,6 +1,7 @@
-// Chat messages. The painted gaps are records the new engine missed, and they come back one group at a time.
+// Chat messages. The painted gaps are records the new engine missed. Clicking one brings it back.
 import * as THREE from 'three';
-import { during, flat, mesh, noise, paint, paintMaterial, solid, type Piece } from '../kit';
+import { clamp, ease, flat, mesh, noise, paint, paintMaterial, solid, type Piece } from '../kit';
+import { tick } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
@@ -30,7 +31,7 @@ export function build(): Piece {
   const group = new THREE.Group();
   const white = solid('#ffffff'), dark = solid('#0f3d2e'), found = solid('#e4502e');
   const lines = [solid('#b9c6d6'), solid('#5f8a78'), solid('#ffd0c0')];
-  const missing: { m: THREE.Group; from: number }[] = [];
+  const missing: { m: THREE.Group; gap: THREE.Mesh; back: boolean; t: number }[] = [], others: THREE.Group[] = [];
   const gap = paintMaterial('#ffffff');
   let n = 0;
   for (let col = 0; col < 2; col++) for (let row = 0; row < 8; row++, n++) {
@@ -52,20 +53,46 @@ export function build(): Piece {
     g.position.set(x, 0.05, z);
     group.add(g);
     if (lost) {
-      missing.push({ m: g, from: missing.length * 0.1 + 0.06 });
       const outer = bubble(w, d, right, 0.06);
       outer.holes.push(new THREE.Path(bubble(w, d, right, -0.06).getPoints(8)));
       group.add(paint(new THREE.ShapeGeometry(outer, 10).rotateX(-Math.PI / 2).translate(x, 0, z), gap, 3));
-    }
+      // An unseen patch the size of the message, so the whole gap can be clicked.
+      const patch = new THREE.Mesh(flat(w + 0.3, d + 0.4, x, z), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      patch.position.y = 0.02;
+      group.add(patch);
+      missing.push({ m: g, gap: patch, back: false, t: 0 });
+    } else others.push(g);
   }
+  let cheer = 9, touched = false;
+  const left = () => missing.filter((q) => !q.back);
+  const find = (q?: (typeof missing)[number]) => {
+    if (!q || q.back) return;
+    q.back = touched = true;
+    tick();
+    if (!left().length) cheer = -0.7;
+  };
   return {
     group,
-    update({ p }) {
-      for (const { m, from } of missing) {
-        const t = during(p, from, from + 0.2);
-        m.visible = t > 0.001;
-        m.position.y = 0.05 + (1 - t) * 5;
-        m.rotation.z = (1 - t) * 0.5;
+    targets: missing.map((q) => q.gap),
+    tap(m) { find(missing.find((q) => q.gap === m)); },
+    press() { find(left()[0]); },
+    status: () => (!touched ? '' : left().length ? `${missing.length - left().length} of ${missing.length} found` : 'All of them are back.'),
+    update({ p, dt }) {
+      if (!touched) missing.forEach((q, i) => { q.back = p > 0.5 + i * 0.07; });
+      cheer += dt;
+      for (const q of missing) {
+        q.t = clamp(q.t + (q.back ? dt * 2.4 : 0));
+        const t = ease(q.t);
+        q.gap.visible = !q.back;
+        q.m.visible = q.t > 0.001;
+        q.m.position.y = 0.05 + (1 - t) * 5;
+        q.m.rotation.z = (1 - t) * 0.5;
+      }
+      // One wave through every message when the last gap is filled.
+      for (const g of [...others, ...missing.map((q) => q.m)]) {
+        const t = cheer - (g.position.z + 5) * 0.07;
+        if (t > 0 && t < 0.5) g.position.y = 0.05 + Math.sin(t * Math.PI * 2) * 0.55;
+        else if (others.includes(g)) g.position.y = 0.05;
       }
     },
   };

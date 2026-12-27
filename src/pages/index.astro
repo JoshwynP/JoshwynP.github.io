@@ -1,167 +1,64 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Court from '../components/Court.astro';
-import Game from '../components/Game.astro';
-import Scene from '../components/Scene.astro';
-import { jobs } from '../data/experience';
-import { pictureOf } from '../lib/stills';
-import crossed from '../assets/cutouts/turbine-crossed.webp';
-import { allProjects } from '../data/projects';
-import { heroStop, projectStop } from '../lib/scene';
+import Story from '../components/Story.astro';
+import kayak from '../assets/cutouts/kayak.webp';
+import seated from '../assets/photos/turbine-seated.jpg';
+import type { Stop } from '../data/story';
 
-const projects = await allProjects();
-const stops = projects.filter((p) => p.data.home);
-const others = projects.filter((p) => !p.data.home);
-const data = [await heroStop(), ...(await Promise.all(stops.map(projectStop)))];
+const stops: Stop[] = [
+  {
+    id: 'hero', surface: 'clay', painted: ['Joshwyn', 'Parekh'], short: '', title: 'Joshwyn Parekh',
+    text: "I'm a computer engineering student at the University of Waterloo. I design hardware, write software and play on the varsity tennis team. I graduate in April 2027.",
+    hint: 'Click the court to hit the ball.',
+    links: [{ label: 'Look around', href: '#fork' }, { label: 'Resume', href: '/resume/' }],
+  },
+  {
+    id: 'fork', surface: 'bottle', painted: [], short: '', title: 'Pick a court',
+    text: "There's one for my jobs, one for my projects, and one for school, tennis and awards. Each goes in the order it happened.",
+    links: [{ label: 'Jobs', href: '/jobs/' }, { label: 'Projects', href: '/projects/' }, { label: 'School', href: '/school/' }],
+  },
+];
 ---
 <Base home surface="clay">
-  <div class="journey" data-scene>
-    <div class="view">
-      <Scene stops={data} />
-      <nav class="stops" aria-label="Projects on this page">
-        {stops.map((p) => <a href={`#${p.id}`} data-goto={p.id}>{p.data.painted.join(' ')}</a>)}
-      </nav>
-    </div>
-    <div class="track">
-      <section class="stop clay" data-stop data-ground="clay">
-        <div class="pin">
-          <div class="say">
-            <h1>Joshwyn Parekh</h1>
-            <p class="lead">I'm a computer engineering student at the University of Waterloo. I design hardware, write software and play on the varsity tennis team. I graduate in April 2027.</p>
-            <p class="go"><a class="button" href={`#${stops[0].id}`}>See my work</a><a class="button" href="/resume/">Resume</a></p>
-            <p class="hint">You can <span class="mouse">click</span><span class="touch">tap</span> the court to hit the ball.</p>
-          </div>
-          <Image class="fallback me" src={crossed} alt="Joshwyn in a helmet and harness with their arms crossed" widths={[477]} />
-        </div>
-      </section>
-      {stops.map((p) => (
-        <section class:list={['stop', p.data.surface]} id={p.id} data-stop data-ground={p.data.surface}>
-          <div class="pin">
-            <div class="say">
-              <h2>{p.data.title}</h2>
-              <p>{p.data.home}</p>
-              {p.id === 'sw1ft-shot' && <Game />}
-              <p class="more-link"><a href={`/projects/${p.id}/`}>{p.id === 'sw1ft-shot' ? 'More about the game' : `More about ${p.data.painted.join(' ')}`}</a></p>
-            </div>
-            {pictureOf(p) && <Image class="fallback" src={pictureOf(p)!} alt="" widths={[720, 1440]} sizes="(max-width: 860px) 100vw, 60vw" loading="lazy" />}
-          </div>
-        </section>
-      ))}
-      <div class="out" data-out></div>
-    </div>
-  </div>
+  <Story stops={stops} label="Home" />
 
-  <section class="bottle band jobs" data-ground="bottle">
+  <section class="lilac band story" id="about" data-ground="lilac">
     <div class="wrap">
-      <h2 class="painted">Six co-op terms</h2>
-      <div class="list">
-        {jobs.map((j, i) => (
-          <details name="jobs" class={['sky', 'pink', 'grass', 'lilac', 'clay'][i % 5]} open={i === 0}>
-            <summary><h3>{j.company.split(' ').map((w) => <><span class="word">{w}</span>{' '}</>)}</h3><span>{j.title}</span><span>{j.when}</span></summary>
-            <div class="more">
-              <ul>{j.points.map((t) => <li>{t}</li>)}</ul>
-              {j.project && <p><a class="button" href={`/projects/${j.project}/`}>See what I built</a></p>}
-            </div>
-          </details>
-        ))}
+      <div class="text">
+        <h2>About me</h2>
+        <p>I started out making games. <a href="/projects/sw1ft-shot/">Sw1ft Shot</a>, a target shooter in Unreal Engine 5, is how I learned C++.</p>
+        <p>Since then I've done six co-op terms, all in software. I've worked on training tools, a company-wide notification system, data pipelines, tablet apps and forensic software.</p>
+        <p>School is where I got into hardware. I helped write <a href="/projects/kernel/">a kernel</a> and built <a href="/projects/bert/">part of a language model on an FPGA</a> in the same term. Now I lead the FPGA work on <a href="/projects/chrysalis/">Chrysalis</a>, my capstone.</p>
+        <p>I also led the power team at WATurbine, a student group that designs and builds a small wind turbine.</p>
       </div>
+      <figure>
+        <Image src={seated} alt="Joshwyn in a helmet and harness, sitting beside a green crane on top of a wind turbine" widths={[600, 1000, 1500]} sizes="(max-width: 860px) 92vw, 44vw" loading="lazy" />
+        <figcaption>On a turbine in Texas during my co-op at <a href="/jobs/liftwerx-vr/">LiftWerx</a>.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="tiles" aria-label="More projects">
-    {others.map((p) => (
-      <a class={p.data.surface} href={`/projects/${p.id}/`} data-ground={p.data.surface}>
-        {pictureOf(p) && <Image src={pictureOf(p)!} alt="" widths={[480, 960]} sizes="(max-width: 860px) 100vw, 34vw" loading="lazy" />}
-        <h3>{p.data.title}</h3>
-        <p>{p.data.summary}</p>
-      </a>
-    ))}
-    <a class="dusk all" href="/work/" data-ground="dusk"><strong>All my projects and jobs</strong></a>
+  <section class="sky river" data-ground="sky">
+    <div class="boat"><Image src={kayak} alt="Joshwyn paddling an orange kayak" widths={[600, 1020]} sizes="(max-width: 860px) 86vw, 52vw" loading="lazy" /></div>
   </section>
-
-  <Court />
 </Base>
 <style>
-  .journey { position: relative; }
-  .view { display: none; }
-  .stop { padding: 100px var(--gutter) 60px; }
-  .stop h1, .stop h2 { margin-bottom: 20px; font-size: clamp(40px, 6vw, 100px); }
-  .pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 30px var(--gutter); align-items: center; }
-  .say { max-width: 27em; font-size: clamp(18px, 1.35vw, 22px); line-height: 1.42; font-weight: 500; }
-  .stop:first-child .say { max-width: 31em; }
-  .lead { font-size: inherit; line-height: inherit; }
-  .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
-  .hint { display: none; margin-top: 14px; font-size: 16px; }
-  .touch { display: none; }
-  @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
-  .more-link { margin-top: 12px; font-weight: 700; }
-  .me { width: auto; height: 80vh; justify-self: center; }
+  .story .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(36px, 7vw, 130px); align-items: center; }
+  .text { display: grid; gap: 20px; font-size: clamp(18px, 1.4vw, 22px); }
+  .text p { max-width: 34em; }
+  .text h2 { margin-bottom: 14px; }
+  figure :global(img) { width: 100%; max-height: 88vh; object-fit: cover; border: var(--rule) solid #fff; }
+  figcaption { margin-top: 12px; font-size: 16px; }
 
-  /* With 3D: one fixed view, and tall sections that scroll past in front of it. */
-  :global(.live) .view { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--clay); }
-  :global(.live .running) .view { background: none; }
-  :global(.live) .track { margin-top: -100vh; margin-top: -100svh; position: relative; }
-  :global(.live) .stop { background: none; padding: 0; height: 230vh; height: 230svh; }
-  :global(.live) .stop:first-child { height: 135vh; height: 135svh; }
-  :global(.live) .out { height: 45vh; }
-  :global(.live) .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: flex-end; padding: 0 var(--gutter) clamp(28px, 9vh, 96px); }
-  :global(.live) .stop h1, :global(.live) .stop h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :global(.live) .hint { display: block; }
-  :global(.live) .pin :global(.fallback) { display: none; }
-
-  .stops { position: absolute; right: var(--gutter); bottom: 22px; display: flex; gap: 22px; font-size: 15px; font-weight: 600; color: var(--on); transition: opacity 0.3s; }
-  /* The text sits over the view, so let clicks through to the court and the project links. */
-  :global(.live) .track { pointer-events: none; }
-  :global(.live) .say > * { pointer-events: auto; }
-  :global(.leaving) .stops, :global(.travelling) .stops:not(:hover, :focus-within) { opacity: 0; pointer-events: none; }
-  .stops a { position: relative; min-height: 32px; display: inline-flex; align-items: center; text-decoration: none; }
-  .stops a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
-  .stops a::before {
-    content: ''; position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
-    background: var(--ball); box-shadow: inset -2px -2px 0 rgb(26 16 35 / 0.25); transform: translateY(-14px) scale(0); transition: transform 0.35s;
+  .river { overflow: hidden; padding-block: clamp(50px, 8vw, 120px) clamp(60px, 9vw, 140px); position: relative; }
+  .boat { width: min(86vw, 860px); margin-inline: auto; filter: drop-shadow(26px 26px 0 rgb(42 6 56 / 0.3)); }
+  .boat :global(img) { width: 100%; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .boat { animation: paddle linear both; animation-timeline: view(); }
+      @keyframes paddle { from { transform: translateX(46vw); } to { transform: translateX(-46vw); } }
+    }
   }
-  .stops a[data-on]::before { transform: none; }
-
-  .jobs h2 { font-size: clamp(38px, 7vw, 128px); margin-bottom: clamp(24px, 4vw, 60px); }
-  .list { border-top: var(--rule) solid #fff; }
-  details { background: none; color: #fff; border-bottom: var(--rule) solid #fff; }
-  details.sky { --mine: var(--sky); } details.pink { --mine: var(--pink); } details.grass { --mine: var(--grass); } details.lilac { --mine: var(--lilac); } details.clay { --mine: var(--clay); }
-  summary { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 4px 30px; align-items: baseline; padding: clamp(16px, 1.8vw, 28px) clamp(0px, 1.6vw, 28px); cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary h3 { font: 400 clamp(28px, 4.6vw, 80px)/1 var(--display); letter-spacing: -0.015em; }
-  .word { white-space: nowrap; }
-  summary > span:last-child { font-weight: 700; text-align: right; }
-  summary:hover { color: var(--mine); }
-  details[open] { background: var(--mine); color: var(--dark); }
-  details .button { background: var(--dark); color: #fff; }
-  details .button:hover { background: var(--ball); color: var(--dark); }
-  details[open] summary:hover { color: inherit; }
-  .more { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: end; padding: 4px clamp(0px, 1.6vw, 28px) clamp(22px, 2.6vw, 40px); }
-  .more ul { list-style: none; display: grid; gap: 10px; max-width: 44em; }
-  @supports (interpolate-size: allow-keywords) {
-    details { interpolate-size: allow-keywords; }
-    details::details-content { height: 0; overflow: clip; transition: height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.4s allow-discrete; }
-    details[open]::details-content { height: auto; }
-  }
-
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rule); background: #fff; border-block: var(--rule) solid #fff; }
-  .tiles a { display: flex; flex-direction: column; text-decoration: none; overflow: hidden; padding-bottom: 34px; }
-  .tiles :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .tiles a:hover :global(img) { transform: scale(1.05); }
-  .tiles h3 { font: 400 clamp(24px, 2.3vw, 40px)/1 var(--display); letter-spacing: -0.01em; padding: 10px var(--gutter) 0 clamp(20px, 2.4vw, 40px); }
-  .tiles p { padding: 12px clamp(20px, 2.4vw, 40px) 0; max-width: 30em; }
-  .tiles a:hover h3, .all:hover strong { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.14em; }
-  .all { grid-column: 1 / -1; padding: clamp(28px, 4vw, 64px) var(--gutter) !important; }
-  .all strong { font: 400 clamp(26px, 4vw, 68px)/1 var(--display); }
-
-  @media (max-width: 1100px) { .stops { display: none; } }
-  @media (max-width: 860px) {
-    .pin { grid-template-columns: minmax(0, 1fr); }
-    .tiles { grid-template-columns: minmax(0, 1fr); }
-    summary { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
-    summary > span:last-child { text-align: left; }
-    .more { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
-  }
-  @media (max-width: 760px) { :global(.live) .pin { padding-bottom: 34px; } }
+  @media (max-width: 860px) { .story .wrap { grid-template-columns: minmax(0, 1fr); } }
 </style>

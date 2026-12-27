@@ -20,12 +20,37 @@ export interface Moment {
   /** 0 when the visitor arrives at this stop, 1 when they leave. */
   p: number;
   dt: number;
+  /** True while the view is resting at this stop. */
+  here: boolean;
+  /** Where the tennis ball is, in the piece's own space. */
+  spot: THREE.Vector3;
 }
+export interface Status { text: string; href?: string; label?: string }
+
+/** Everything that stands on one court, and what a visitor can do with it. */
 export interface Piece {
   group: THREE.Group;
   update?(m: Moment): void;
-  /** Where the ball waits, in the piece's own space. */
+  /** Where the ball waits, in the piece's own space. Leave it out and visitors can hit the ball around. */
   ball?: THREE.Vector3;
+  /** Things that can be clicked, and what happens then. */
+  targets?: THREE.Object3D[];
+  tap?(target: THREE.Object3D, hit: THREE.Intersection): void;
+  hover?(target: THREE.Object3D | null): void;
+  /** The buttons under the text, counted from 0. They do the same things as clicking. */
+  press?(button: number): void;
+  /** The line beside the buttons. */
+  status?(): string | Status;
+  /** True during a game that needs the pointer, with aim() and nudge() to steer. */
+  busy?(): boolean;
+  aim?(x: number, z: number): void;
+  nudge?(way: number): void;
+  /** Moves the visitor somewhere: a stop on this page or another page. Set by run.ts. */
+  go?(to: string): void;
+  /** Called when the window changes between wide and tall. */
+  arrange?(tall: boolean): void;
+  /** Called once every other piece on the page is built. */
+  gather?(others: { id: string; surface: string; group: THREE.Group }[]): void;
 }
 export interface Assets { [name: string]: string }
 
@@ -59,6 +84,8 @@ export class Crowd extends THREE.InstancedMesh {
     this.setMatrixAt(i, this.spot.matrix);
   }
   done() { this.instanceMatrix.needsUpdate = true; }
+  tint(i: number, c: THREE.Color) { this.setColorAt(i, c); this.instanceColor!.needsUpdate = true; }
+  clone(recursive?: boolean) { return new Crowd(this.geometry, this.material as THREE.Material, this.count).copy(this, recursive) as this; }
 }
 
 // Paint lies flat on the ground. It is drawn before anything else, in the order given.
@@ -114,4 +141,27 @@ export function roundedRect(w: number, h: number, r: number) {
   s.lineTo(-w / 2 + r, h / 2); s.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI);
   s.lineTo(-w / 2, -h / 2 + r); s.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5);
   return s;
+}
+
+/** A shape with thickness, lying flat with its face up. */
+export const slab = (shape: THREE.Shape, depth: number, bevel = 0.04) =>
+  new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 14 }).rotateX(-Math.PI / 2);
+
+/** Words standing up on a face that looks towards the viewer, centred on x = 0. */
+export function sign(l: Lettering, size: number, material: THREE.Material, widest = Infinity) {
+  const s = Math.min(size, (widest / l.width) * 100);
+  const m = new THREE.Mesh(letterGeometry(l).rotateX(Math.PI / 2).scale(s, s, 1).translate((-l.width / 200) * s, 0, 0), material);
+  m.userData.size = s;
+  return m;
+}
+/** Moves a value towards a goal at a steady pace that doesn't depend on the frame rate. */
+export const chase = (from: number, to: number, speed: number, dt: number) => from + (to - from) * (1 - Math.exp(-speed * dt));
+
+/** A copy that shares its shapes and colours with the original. */
+export function copyOf(group: THREE.Group) {
+  const c = group.clone(true), a: THREE.Object3D[] = [], b: THREE.Object3D[] = [];
+  group.traverse((o) => a.push(o));
+  c.traverse((o) => b.push(o));
+  a.forEach((o, i) => { if (o.customDepthMaterial) b[i].customDepthMaterial = o.customDepthMaterial; });
+  return c;
 }

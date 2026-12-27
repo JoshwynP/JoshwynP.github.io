@@ -1,14 +1,15 @@
-// The capstone board, and the inside of its FPGA laid out on the ground.
+// The capstone board, the inside of its FPGA laid out on the ground, and a chipping sparrow for it to listen to.
 import * as THREE from 'three';
 import { cells } from '../../scripts/tiles';
-import { Crowd, during, mesh, picture, solid, type Assets, type Piece } from '../kit';
+import { Crowd, chase, clamp, during, mesh, picture, solid, type Assets, type Piece } from '../kit';
+import { chirp, talking, traffic } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 42, w: 5.6, h: 5.2, lift: 0.8, sun: [-52, 36],
   wide: { x: 0.43, y: -0.07, fw: 0.52, fh: 0.8 },
   title: { wide: { x: -0.925, y: 0, w: 0.86 }, tall: { x: -0.9, y: -0.2, w: 1.5 } },
-  tall: { x: 0.02, y: 0.24, fw: 0.94, fh: 0.6 },
+  tall: { x: 0.02, y: 0.24, fw: 0.94, fh: 0.6, h: 6.3 },
 };
 
 // Parts on the board in millimetres: left, top, right, bottom, height.
@@ -57,6 +58,36 @@ export function makeBoard(url: string) {
   return g;
 }
 
+/** A chipping sparrow: rust cap, dark line through the eye, grey chest. */
+function sparrow() {
+  const g = new THREE.Group(), grey = solid('#c9c6c4'), brown = solid('#8a5a3c'), rust = solid('#b8431f'), dark = solid('#221a1c'), pale = solid('#f4efe8');
+  const part = (r: number, sx: number, sy: number, sz: number, x: number, y: number, z: number, m: THREE.Material, turn = 0) => {
+    const o = mesh(new THREE.SphereGeometry(r, 22, 16), m);
+    o.scale.set(sx, sy, sz);
+    o.position.set(x, y, z);
+    o.rotation.z = turn;
+    g.add(o);
+    return o;
+  };
+  part(0.5, 1.25, 0.95, 0.95, 0, 0.78, 0, grey, 0.28);
+  part(0.46, 1.25, 0.8, 0.9, -0.1, 0.9, 0, brown, 0.3);
+  part(0.33, 1, 0.98, 0.95, 0.5, 1.32, 0, pale);
+  part(0.325, 1, 0.62, 0.97, 0.46, 1.48, 0, rust, 0.1);
+  for (const z of [0.3, -0.3]) {
+    part(0.045, 1, 1, 1, 0.64, 1.37, z * 0.93, dark);
+    part(0.12, 1.9, 0.2, 0.3, 0.48, 1.37, z * 0.98, dark);
+    part(0.4, 1.15, 0.6, 0.24, -0.16, 0.92, z * 1.36, brown, 0.42);
+    const leg = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 6).translate(0.05, 0.21, z * 0.5), solid('#d08a5a'));
+    g.add(leg);
+  }
+  const beak = mesh(new THREE.ConeGeometry(0.09, 0.26, 10).rotateZ(-Math.PI / 2).translate(0.93, 1.3, 0), dark);
+  const tail = mesh(new THREE.BoxGeometry(0.85, 0.07, 0.28).translate(-0.4, 0, 0), brown);
+  tail.position.set(-0.45, 0.72, 0);
+  tail.rotation.z = 0.24;
+  g.add(beak, tail);
+  return g;
+}
+
 export function build(assets: Assets): Piece {
   const group = new THREE.Group();
   const board = makeBoard(assets.board);
@@ -70,22 +101,66 @@ export function build(assets: Assets): Piece {
     n[c.owner] += c.slot === 8 ? 8 : 1;
     tiles.set(k, n);
   }
-  const colours = ['#ffffff', '#0f3d2e', '#e2ff3d', '#e4502e', '#e4502e'].map((c) => new THREE.Color(c));
+  const colours = ['#ffffff', '#0f3d2e', '#e2ff3d', '#e4502e', '#e4502e'].map((c) => new THREE.Color(c)), hot = new THREE.Color('#e4502e'), c = new THREE.Color();
   const list = [...tiles].map(([k, n]) => {
     const used = Math.min(8, n.reduce((a, b) => a + b)), owner = n.indexOf(Math.max(...n));
-    return { x: ((k % 32) - 12.5) * 0.27, z: (15.5 - Math.floor(k / 32)) * 0.155, used, owner, wait: Math.hypot((k % 32) - 12.5, Math.floor(k / 32) - 15.5) / 21 };
+    return { x: ((k % 32) - 12.5) * 0.27, z: (15.5 - Math.floor(k / 32)) * 0.155, u: (k % 32) / 25, used, owner, wait: Math.hypot((k % 32) - 12.5, Math.floor(k / 32) - 15.5) / 21 };
   });
   const field = new Crowd(new THREE.BoxGeometry(0.235, 1, 0.13).translate(0, 0.5, 0), solid('#ffffff', { roughness: 0.6 }), list.length);
   list.forEach((t, i) => field.setColorAt(i, colours[t.owner]));
   field.position.set(-0.4, 0, 2.6);
   group.add(field);
 
+  const bird = sparrow();
+  bird.scale.setScalar(1.05);
+  bird.position.set(4.35, 0, 1.5);
+  bird.rotation.y = Math.PI * 0.86;
+  group.add(bird);
+  // The recorder it wakes up, with a light on the front.
+  const recorder = new THREE.Group(), lamp = solid('#e4502e', { emissive: '#ff3010', emissiveIntensity: 0 });
+  recorder.add(mesh(new THREE.BoxGeometry(1.25, 1.5, 0.5).translate(0, 0.75, 0), solid('#0f3d2e')));
+  recorder.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 20).rotateX(Math.PI / 2).translate(0, 1.05, 0.27), solid('#1a1023')));
+  const light = mesh(new THREE.SphereGeometry(0.13, 16, 12).translate(0, 0.42, 0.26), lamp);
+  recorder.add(light);
+  recorder.position.set(4.35, 0, 3.75);
+  recorder.rotation.y = -0.25;
+  group.add(recorder);
+
+  // A sound runs through the audio blocks first, then the neural network, and then there's an answer.
+  const sounds = [{ play: chirp, long: 1.3, yes: true }, { play: talking, long: 1.3, yes: false }, { play: traffic, long: 1.8, yes: false }];
+  let heard = -1, since = 99, wake = 0, met = false;
+  const listen = (k: number, loud = true) => { heard = k; since = 0; if (loud) sounds[k].play(); };
+  const DONE = 2.1;
   return {
     group,
-    update({ p, time }) {
-      const grow = p * 1.5;
-      list.forEach((t, i) => field.put(i, t.x, 0, t.z, 1, 0.03 + (t.used / 8) * (t.owner === 2 ? 1.15 : 0.62) * during(grow, t.wait * 0.7, t.wait * 0.7 + 0.35), 1));
+    targets: [bird, recorder],
+    tap(m) { if (m === bird) listen(0); },
+    press: (k) => listen(k),
+    status: () => (heard < 0 || !met ? '' : since < DONE ? 'Listening...' : sounds[heard].yes ? "That's the sparrow. Recorder on." : 'Not the sparrow. Back to sleep.'),
+    update({ p, time, dt, here }) {
+      if (here && !met) met = true;
+      since += dt;
+      const grow = 0.45 + p * 1.1, on = heard >= 0 && since < DONE + 0.4;
+      list.forEach((t, i) => {
+        let h = 0.03 + (t.used / 8) * (t.owner === 2 ? 1.15 : 0.62) * during(grow, t.wait * 0.7, t.wait * 0.7 + 0.35), glow = 0;
+        if (on) {
+          const audio = t.owner === 0, start = audio ? 0.1 : 0.9, sweep = (since - start) * 1.1 - t.u;
+          const wave = Math.exp(-((sweep / 0.13) ** 2)), jitter = 0.5 + 0.5 * Math.sin(t.z * (heard === 0 ? 9 : 3) + since * (heard === 0 ? 42 : 16));
+          h += wave * (audio ? 1.3 * jitter : 0.9) * (t.used / 8);
+          glow = wave;
+        }
+        field.put(i, t.x, 0, t.z, 1, h, 1);
+        field.setColorAt(i, c.copy(colours[t.owner]).lerp(hot, glow * 0.75));
+      });
       field.done();
+      field.instanceColor!.needsUpdate = true;
+      const yes = heard >= 0 && sounds[heard].yes && since > DONE && since < DONE + 6;
+      wake = chase(wake, yes ? 1 : 0, 9, dt);
+      lamp.emissiveIntensity = wake * (1.3 + 0.7 * Math.sin(time * 7));
+      recorder.position.y = yes ? Math.abs(Math.sin(clamp((since - DONE) * 1.4) * Math.PI)) * 0.5 : 0;
+      const sing = heard === 0 && since < 1.3;
+      bird.position.y = sing ? Math.abs(Math.sin(since * 14)) * 0.1 : Math.max(0, Math.sin(time * 1.3) - 0.93) * 3;
+      bird.rotation.z = sing ? 0.12 : 0;
       board.rotation.set(0.5 - p * 0.18, -0.3 + p * 0.34, 0.03 * Math.sin(time * 0.7));
       board.position.y = 2.1 + 0.08 * Math.sin(time * 0.9);
     },

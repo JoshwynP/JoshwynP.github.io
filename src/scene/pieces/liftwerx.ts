@@ -1,15 +1,16 @@
-// A wind turbine that starts as a VR wireframe and turns solid as you scroll.
+// A wind turbine and the crane that goes on top of it. The parts wait on the ground until someone puts them up.
 import * as THREE from 'three';
-import { box, cutout, during, mesh, mix, solid, type Assets, type Piece } from '../kit';
+import { box, chase, clamp, cutout, ease, mesh, mix, solid, type Assets, type Piece } from '../kit';
+import { tick } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
-  pitch: 25, w: 5.4, h: 7.1, lift: 5.7, sun: [112, 43],
-  wide: { x: 0.42, y: -0.03, fw: 0.6, fh: 0.86 },
-  tall: { x: 0.08, y: 0.3, fw: 0.96, fh: 0.66 },
+  pitch: 24, w: 5.6, h: 6.5, lift: 5.2, sun: [-122, 43],
+  wide: { x: 0.42, y: 0.02, fw: 0.56, fh: 0.82 },
+  tall: { x: 0.02, y: 0.3, fw: 0.96, fh: 0.66 },
 };
 
-function blade(L: number) {
+export function blade(L: number) {
   // Stations from root to tip: distance, chord, thickness, twist.
   const st = [[0, 0.3, 0.3, 0], [0.08, 0.34, 0.28, 0.2], [0.22, 0.68, 0.16, 0.35], [0.5, 0.46, 0.09, 0.18], [0.8, 0.28, 0.05, 0.06], [0.97, 0.13, 0.03, 0], [1, 0.03, 0.01, 0]];
   const N = 16, pos: number[] = [], idx: number[] = [];
@@ -30,75 +31,109 @@ function blade(L: number) {
   return g;
 }
 
+interface Part { name: string; m: THREE.Group; ghost: THREE.Group; ground: THREE.Vector3; lie: THREE.Euler; t: number; up: boolean }
+
 export function build(assets: Assets): Piece {
-  const group = new THREE.Group(), H = 8.2;
-  const above = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), below = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const white = solid('#ffffff', { clippingPlanes: [above], clipShadows: true, side: THREE.DoubleSide, roughness: 0.5 });
-  const green = solid('#1f9d4d', { clippingPlanes: [above], clipShadows: true });
-  const black = solid('#1c1c22', { clippingPlanes: [above], clipShadows: true });
-  const wire = new THREE.LineBasicMaterial({ color: '#ffffff', clippingPlanes: [below] });
-  const add = (parent: THREE.Object3D, m: THREE.Mesh, edges = 24) => {
-    parent.add(m);
-    const l = new THREE.LineSegments(edges ? new THREE.EdgesGeometry(m.geometry, edges) : new THREE.WireframeGeometry(m.geometry), wire);
-    l.position.copy(m.position); l.rotation.copy(m.rotation);
-    parent.add(l);
-    return m;
-  };
+  const group = new THREE.Group(), H = 7.2;
+  const white = solid('#ffffff', { side: THREE.DoubleSide, roughness: 0.5 }), green = solid('#0f8f43'), black = solid('#1c1c22');
+  const wire = new THREE.LineBasicMaterial({ color: '#ffffff' });
+  const lit = solid('#e2ff3d', { emissive: '#a8c000', emissiveIntensity: 0.35 });
 
-  add(group, mesh(new THREE.CylinderGeometry(0.3, 0.56, H, 18, 10, true).translate(0, H / 2, 0), white), 0);
-  add(group, box(1.7, 0.16, 1.7, white));
-
+  group.add(mesh(new THREE.CylinderGeometry(0.34, 0.6, H, 28).translate(0, H / 2, 0), white), box(1.8, 0.16, 1.8, white));
   const head = new THREE.Group();
   head.position.y = H;
   head.rotation.y = 0.42;
   group.add(head);
-  const nacelle = new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0.55, 0.75); s.lineTo(0.42, 0.95); s.lineTo(-0.42, 0.95); s.lineTo(-0.55, 0.75); return s; })(), { depth: 3, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.08, bevelSegments: 2 }).translate(0, -0.1, -2.1);
-  add(head, mesh(nacelle, white));
-
-  // The crane that sits on top of the turbine.
-  const crane = new THREE.Group();
-  crane.position.set(0, 0.86, -1.1);
-  head.add(crane);
-  add(crane, box(0.95, 0.3, 1.1, green));
-  add(crane, mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.9, 18).translate(0, 0.75, -0.2), black));
-  add(crane, mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.16, 18).translate(0, 1.2, -0.2), green));
-  const boom = add(crane, mesh(new THREE.BoxGeometry(0.2, 0.26, 2.9).translate(0, 0, 1.1), black));
-  boom.position.set(0, 1.45, -0.2);
-  const drum = add(crane, mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.34, 22).rotateZ(Math.PI / 2), green));
-  drum.position.set(0, 1.72, -0.55);
-  crane.rotation.y = 1.9;
+  const side = new THREE.Shape([[-0.62, 0], [0.62, 0], [0.68, 0.85], [0.52, 1.08], [-0.52, 1.08], [-0.68, 0.85]].map(([x, y]) => new THREE.Vector2(x, y)));
+  head.add(mesh(new THREE.ExtrudeGeometry(side, { depth: 4.2, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.08, bevelSegments: 2 }).translate(0, -0.1, -3.2), white));
 
   const rotor = new THREE.Group();
-  rotor.position.set(0, 0.38, 1.28);
+  rotor.position.set(0, 0.42, 1.4);
   head.add(rotor);
-  add(rotor, mesh(new THREE.SphereGeometry(0.42, 20, 14).scale(1, 1, 1.15), white), 0);
-  const geo = blade(4.1);
+  rotor.add(mesh(new THREE.SphereGeometry(0.46, 24, 16).scale(1, 1, 1.15), white));
+  const geo = blade(3.9);
   for (let i = 0; i < 3; i++) {
-    const arm = new THREE.Group();
+    const arm = new THREE.Group(), b = mesh(geo, white);
     arm.rotation.z = (i * Math.PI * 2) / 3;
-    const b = add(arm, mesh(geo, white), 0);
-    b.position.y = 0.25;
-    (arm.children[1] as THREE.Object3D).position.y = 0.25;
+    b.position.y = 0.28;
+    arm.add(b);
     rotor.add(arm);
   }
 
-  const me = cutout(assets.me, 2.3 * (546 / 1616), 2.3);
-  me.position.set(0.02, H + 0.82, 0.25);
+  // The crane, in the order it goes together. Each part has a white outline marking its place.
+  const crane = new THREE.Group();
+  crane.position.set(0, 1.02, -1.75);
+  crane.rotation.y = 1.75;
+  head.add(crane);
+  const shapes: [string, [THREE.BufferGeometry, THREE.Material][], [number, number, number], [number, number, number]][] = [
+    ['base', [[new THREE.BoxGeometry(1.35, 0.36, 1.5).translate(0, 0.18, 0), green], [new THREE.CylinderGeometry(0.5, 0.5, 0.12, 26).translate(0, 0.42, 0), black]], [-3.5, 0.1, 1.5], [0, 0.4, 0]],
+    ['mast', [[new THREE.CylinderGeometry(0.34, 0.4, 1.35, 24).translate(0, 1.15, 0), black], [new THREE.CylinderGeometry(0.44, 0.44, 0.2, 24).translate(0, 1.85, 0), green]], [-1.9, -0.45, 2.5], [0, 0, 0]],
+    ['winch', [[new THREE.BoxGeometry(0.95, 0.5, 0.95).translate(0, 2.2, -0.35), green], [new THREE.CylinderGeometry(0.36, 0.36, 0.7, 24).rotateZ(Math.PI / 2).translate(0, 2.65, -0.6), black]], [1.7, -1.9, 2.6], [0, -0.5, 0]],
+    ['boom', [[new THREE.BoxGeometry(0.34, 0.4, 3.9).translate(0, 2.25, 1.9), black], [new THREE.BoxGeometry(0.42, 0.5, 0.5).translate(0, 2.25, 3.8), green]], [2.9, -2, 0.7], [0, 0.9, 0]],
+  ];
+  const parts: Part[] = shapes.map(([name, bits, at, turn]) => {
+    const m = new THREE.Group(), ghost = new THREE.Group();
+    for (const [g, mat] of bits) { m.add(mesh(g, mat)); ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 24), wire)); }
+    m.children.forEach((c) => { c.userData.own = (c as THREE.Mesh).material; });
+    crane.add(ghost);
+    group.add(m);
+    return { name, m, ghost, ground: new THREE.Vector3(...at), lie: new THREE.Euler(...turn), t: 0, up: false };
+  });
+  // Rope and hook, once there is a boom to hang them from.
+  const hook = new THREE.Group();
+  hook.position.set(0, 2.05, 3.85);
+  hook.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6).translate(0, -0.5, 0), black));
+  const claw = mesh(new THREE.TorusGeometry(0.2, 0.07, 10, 20, 4.4), solid('#ffc93c'));
+  hook.add(claw);
+  crane.add(hook);
+
+  const me = cutout(assets.me, 2.5 * (546 / 1616), 2.5);
+  me.position.set(0.12, H + 0.95, 0.35);
   me.rotation.x = -0.2;
   group.add(me);
 
-  const world = new THREE.Vector3();
+  // Where each part ends up, in the group's own space.
+  group.updateMatrixWorld(true);
+  const place = new THREE.Vector3(), turnTo = new THREE.Quaternion(), lying = new THREE.Quaternion();
+  group.worldToLocal(crane.getWorldPosition(place));
+  crane.getWorldQuaternion(turnTo);
+
+  const next = () => parts.find((q) => !q.up);
+  const raise = () => { const q = next(); if (q) { q.up = true; tick(); } return q; };
+  let touched = false, jump = 0;
   return {
     group,
-    update({ p, time, dt }) {
-      void time;
-      const cut = mix(-0.2, H + 6, during(p, 0.08, 0.72));
-      group.getWorldPosition(world);
-      above.constant = world.y + cut;
-      below.constant = -(world.y + cut);
-      rotor.rotation.z -= dt * mix(0.25, 0.8, p);
-      me.visible = cut > H + 0.9;
-      me.scale.setScalar(during(cut, H + 0.9, H + 2.2) || 0.001);
+    targets: [...parts.map((q) => q.m), me],
+    tap(m) {
+      if (m === me) { jump = 1; return; }
+      if (next()?.m === m) { raise(); touched = true; }
+    },
+    press() { if (raise()) touched = true; },
+    status() {
+      const q = next(), n = parts.filter((x) => x.up).length;
+      return q ? (touched ? `${n} of 4 parts up. Next is the ${q.name}.` : '') : touched ? "The crane's ready." : '';
+    },
+    update({ p, dt, time }) {
+      if (!touched) parts.forEach((q, i) => { q.up = p > 0.5 + i * 0.1; });
+      const wait = next();
+      parts.forEach((q) => {
+        q.t = clamp(q.t + (q.up ? dt / 1.3 : -dt / 0.7));
+        const t = ease(q.t), rise = ease(clamp(q.t * 1.5)), over = ease(clamp(q.t * 2 - 1));
+        q.m.position.set(mix(q.ground.x, place.x, over), mix(q.ground.y, place.y, rise) + Math.sin(Math.PI * t) * 1.6, mix(q.ground.z, place.z, over));
+        q.m.quaternion.slerpQuaternions(lying.setFromEuler(q.lie), turnTo, rise);
+        q.ghost.visible = q.t < 1;
+        const mine = q === wait;
+        q.m.scale.setScalar(mine ? 1 + 0.05 * Math.sin(time * 5) : 1);
+        q.m.children.forEach((c) => { (c as THREE.Mesh).material = mine ? lit : c.userData.own; });
+      });
+      const ready = parts[3].t >= 1;
+      hook.visible = ready;
+      const drop = 1.1 + 0.5 * Math.sin(time * 0.8);
+      hook.children[0].scale.y = drop;
+      claw.position.y = -drop - 0.18;
+      rotor.rotation.z -= dt * mix(0.3, 0.7, p);
+      jump = chase(jump, 0, 5, dt);
+      me.position.y = H + 0.95 + Math.sin(Math.PI * clamp(jump)) * 0.9;
     },
   };
 }
