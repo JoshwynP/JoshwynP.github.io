@@ -17,13 +17,13 @@ export const shot: Shot = {
   wide: { x: 0, y: 0.16, fw: 0.94, fh: 0.74 },
   tall: { x: 0, y: 0.2, fw: 0.94, fh: 0.74, w: 4.7, h: 7.4 },
   title: { wide: { x: -0.93, y: 0, w: 0.4 }, tall: { x: -0.9, y: -0.42, w: 0.4 } },
-  ball: { wide: [0.33, -0.83], tall: [0.8, -0.04] },
+  ball: { wide: [0.22, -0.8], tall: [0.8, -0.04] },
 };
 export function build(assets: Assets, letters: Record<string, Lettering>): Piece {
   const group = new THREE.Group(), white = paintMaterial('#ffffff');
   const spot = new THREE.Vector3(-3, 0, 3), done = (m: { build(a: Assets, l: Record<string, Lettering>): Piece }) => {
     const p = m.build(assets, letters);
-    for (let i = 0; i < 40; i++) p.update?.({ time: i / 20, dt: 0.05, p: 1, here: false, spot });
+    for (let i = 0; i < 40; i++) p.update?.({ time: i / 20, dt: 0.05, p: 1, here: false, spot, hits: 0 });
     return p.group;
   };
   const courts = ([

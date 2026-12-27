@@ -24,8 +24,22 @@ export interface Moment {
   here: boolean;
   /** Where the tennis ball is, in the piece's own space. */
   spot: THREE.Vector3;
+  /** How many times the ball has been hit since the visitor arrived. */
+  hits: number;
 }
 export interface Status { text: string; href?: string; label?: string }
+
+/** A small yellow button pinned to something in the scene. Yellow always means it can be played with. */
+export interface Tag {
+  /** One or two words. An empty label hides the tag. */
+  label: string | (() => string);
+  /** A fuller name for screen readers, when the label only makes sense beside the thing it's on. */
+  name?: string;
+  /** What it's pinned to, and how far above that it floats. */
+  on: THREE.Object3D | (() => THREE.Object3D);
+  up?: number;
+  press(): void;
+}
 
 /** Everything that stands on one court, and what a visitor can do with it. */
 export interface Piece {
@@ -33,24 +47,32 @@ export interface Piece {
   update?(m: Moment): void;
   /** Where the ball waits, in the piece's own space. Leave it out and visitors can hit the ball around. */
   ball?: THREE.Vector3;
+  /** True puts a tag on the ball too. `yard` keeps it from landing outside [left, right, back, front]. */
+  serve?: boolean;
+  yard?: [number, number, number, number];
   /** Things that can be clicked, and what happens then. */
   targets?: THREE.Object3D[];
+  /** False while a target has nothing to do, so the pointer doesn't suggest it does. */
+  can?(target: THREE.Object3D): boolean;
   tap?(target: THREE.Object3D, hit: THREE.Intersection): void;
-  hover?(target: THREE.Object3D | null): void;
-  /** The buttons under the text, counted from 0. They do the same things as clicking. */
-  press?(button: number): void;
-  /** The line beside the buttons. */
+  hover?(target: THREE.Object3D | null, hit?: THREE.Intersection): void;
+  /** Tags do the same things as clicking, and can be reached from the keyboard. */
+  tags?: Tag[];
+  /** The scoreboard in the corner. Nothing shows while it's empty. */
   status?(): string | Status;
   /** True during a game that needs the pointer, with aim() and nudge() to steer. */
   busy?(): boolean;
-  aim?(x: number, z: number): void;
+  aim?(ray: THREE.Ray, origin: THREE.Vector3): void;
+  /** Which way an arrow key is held: -1, 0 or 1. */
   nudge?(way: number): void;
+  /** Ends the game early. */
+  stop?(): void;
   /** Moves the visitor somewhere: a stop on this page or another page. Set by run.ts. */
   go?(to: string): void;
   /** Called when the window changes between wide and tall. */
   arrange?(tall: boolean): void;
   /** Called once every other piece on the page is built. */
-  gather?(others: { id: string; surface: string; group: THREE.Group }[]): void;
+  gather?(others: { id: string; name: string; surface: string; group: THREE.Group }[]): void;
 }
 export interface Assets { [name: string]: string }
 
@@ -61,6 +83,13 @@ export function mesh(geometry: THREE.BufferGeometry, material: THREE.Material | 
   const m = new THREE.Mesh(geometry, material);
   m.castShadow = m.receiveShadow = true;
   return m;
+}
+/** An invisible point to pin a tag to. */
+export function peg(parent: THREE.Object3D, x: number, y: number, z: number) {
+  const o = new THREE.Object3D();
+  o.position.set(x, y, z);
+  parent.add(o);
+  return o;
 }
 /** A box standing on the ground. */
 export function box(w: number, h: number, d: number, material: THREE.Material) {
@@ -83,7 +112,7 @@ export class Crowd extends THREE.InstancedMesh {
     this.spot.updateMatrix();
     this.setMatrixAt(i, this.spot.matrix);
   }
-  done() { this.instanceMatrix.needsUpdate = true; }
+  done() { this.instanceMatrix.needsUpdate = true; this.boundingSphere = null; }
   tint(i: number, c: THREE.Color) { this.setColorAt(i, c); this.instanceColor!.needsUpdate = true; }
   clone(recursive?: boolean) { return new Crowd(this.geometry, this.material as THREE.Material, this.count).copy(this, recursive) as this; }
 }

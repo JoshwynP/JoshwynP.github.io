@@ -1,7 +1,7 @@
 // A desk that nobody is sitting at yet. The lamp, laptop and chair all do something.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { box, chase, flat, mesh, solid, type Piece } from '../kit';
+import { box, chase, flat, mesh, peg, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -33,10 +33,9 @@ export function build(): Piece {
   lid.position.set(0, 0.07, -0.27);
   lid.add(mesh(new RoundedBoxGeometry(1.75, 1.15, 0.07, 2, 0.03).translate(0, 0.57, 0), ink));
   // What's on the screen: a few of the courts from this site.
-  const bright = ['#e4502e', '#ffa3c0', '#8cc0ff', '#ad95fc', '#57b877', '#e2ff3d'], tiles: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
+  const bright = ['#e4502e', '#ffa3c0', '#8cc0ff', '#ad95fc', '#57b877', '#e2ff3d'];
   for (let i = 0; i < 6; i++) {
     const t = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.46).translate(-0.53 + (i % 3) * 0.53, 0.82 - Math.floor(i / 3) * 0.5, 0.045), new THREE.MeshBasicMaterial({ color: bright[i] }));
-    tiles.push(t);
     lid.add(t);
   }
   laptop.add(lid);
@@ -85,27 +84,32 @@ export function build(): Piece {
   chair.add(seat);
   group.add(chair);
 
-  let on = true, open = 1, wide = 1, shift = 0, spin = 0, light = 1;
-  return {
+  let on = false, open = 1, wide = 1, spin = 0, light = 0;
+  const flick = () => { on = !on; tick(); }, turn = () => { spin += 15; tick(); };
+  const piece: Piece = {
     group,
     targets: [lamp, laptop, chair, mug],
     tap(m) {
-      if (m === lamp) { on = !on; tick(); } else if (m === laptop) { if (open) shift++; tick(); } else if (m === mug) mug.position.y = 0.6; else spin += 15;
+      if (m === lamp) flick(); else if (m === laptop) piece.go?.('/resume/'); else if (m === mug) mug.position.y = 0.6; else turn();
     },
-    press() { spin += 15; },
+    tags: [
+      { label: 'Light', on: peg(lamp, 0, 1.95, 0), press: flick },
+      { label: 'Resume', on: peg(laptop, 0, 1.25, -0.3), press: () => piece.go?.('/resume/') },
+      { label: 'Spin', on: peg(chair, 0.5, 1.4, 0.6), press: turn },
+    ],
     update({ dt, p, here }) {
       group.rotation.y = -0.34 + p * 0.16;
       open = p > 0.02 || here ? 1 : 0;
       wide = chase(wide, open, 4, dt);
       lid.rotation.x = 1.5 * (1 - wide) - 0.24 * wide;
-      tiles.forEach((t, i) => t.material.color.set(bright[(i + shift) % 6]));
       seat.rotation.y += spin * dt;
       spin = chase(spin, 0, 1.3, dt);
       light = chase(light, on ? 1 : 0, 12, dt);
-      (shade.material as THREE.MeshStandardMaterial).emissiveIntensity = light * 0.55;
-      glow.material.opacity = light * 0.2;
+      (shade.material as THREE.MeshStandardMaterial).emissiveIntensity = light * 0.9;
+      glow.material.opacity = light * 0.42;
       mug.position.y = chase(mug.position.y, 0, 7, dt);
       handle.position.y = mug.position.y;
     },
   };
+  return piece;
 }

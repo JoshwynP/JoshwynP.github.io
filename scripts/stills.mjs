@@ -19,8 +19,8 @@ for (const path of ['/', '/jobs/', '/projects/', '/school/']) {
     await page.waitForTimeout(3500);
     if (id === 'bert') {
       // Caught with a wave part way across.
-      await page.evaluate(() => window.world.stops.find((s) => s.id === 'bert').piece.press(0));
-      await page.waitForTimeout(700);
+      await page.evaluate(() => window.world.stops.find((s) => s.id === 'bert').piece.tags[0].press());
+      await page.waitForTimeout(1800);
     }
     const picture = await page.evaluate(() => {
       const { stage } = window.world;

@@ -1,7 +1,7 @@
 // A truck to inspect, with the checklist on a tablet beside it. One of the headlights is out.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, clamp, chase, flat, mesh, noise, paint, slab, solid, type Piece } from '../kit';
+import { Crowd, clamp, chase, flat, mesh, noise, paint, peg, slab, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -96,7 +96,7 @@ export function build(): Piece {
     tablet.add(dot, bar);
     return dot.material;
   });
-  tablet.position.set(-4.1, 0.12, 2.75);
+  tablet.position.set(-3.75, 0.12, 2.75);
   tablet.rotation.set(-0.42, 0.28, 0, 'YXZ');
   group.add(tablet);
 
@@ -115,15 +115,22 @@ export function build(): Piece {
     s.t = 0;
   };
   const left = () => spots.filter((s) => !s.done);
+  const again = () => { spots.forEach((s) => { s.done = false; s.t = 9; }); fault = 0; tick(); };
+  const roof = peg(truck, 2.7, 3.35, 0);
   return {
     group,
     targets: spots.map((s) => s.g),
     tap(m) { check(spots.find((s) => s.g === m)); },
-    press() { check(left()[0]); },
-    status: () => (!touched ? '' : fault === 1 ? 'The headlight is out. Press it again to fix it.' : left().length ? `${5 - left().length} of 5 checked` : 'All good. The truck can go.'),
+    can: (m) => !spots.find((s) => s.g === m)!.done,
+    tags: [{
+      label: () => (!left().length ? 'Again' : left()[0].name === 'Headlight' && fault === 1 ? 'Fix' : 'Check'),
+      on: () => left()[0]?.g ?? roof, up: 0.42,
+      press() { if (left().length) check(left()[0]); else { touched = true; again(); } },
+    }],
+    status: () => (!touched ? '' : fault === 1 ? 'Headlight out' : left().length ? `${5 - left().length} of 5 checked` : 'Inspection passed'),
     update({ p, dt, time }) {
       if (!touched) spots.forEach((s, i) => {
-        const done = p > 0.5 + i * 0.08;
+        const done = p > 0.6 + i * 0.07;
         if (done !== s.done) s.t = 0;
         s.done = done;
         if (s.name === 'Headlight') fault = done ? 2 : 0;

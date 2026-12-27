@@ -1,16 +1,16 @@
 ---
 // The Chrysalis FPGA as it was placed. Buttons pick out one part of the design.
 import { cells } from '../scripts/tiles';
-const count = (o: number) => cells.filter((c) => c.owner === o).length.toLocaleString('en');
+const count = (o: number) => cells.filter((c) => c.owner === o && (c.slot === 8) === (o === 2)).length.toLocaleString('en');
 const parts = [
-  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip. White is audio, green is the neural network, yellow is memory.'],
+  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip. White is audio, green is the neural network, yellow is memory and red is everything else.'],
   ['0', 'Audio', `${count(0)} cells turn the microphone signal into a spectrogram with 40 pitch bands.`],
   ['1', 'Neural network', `${count(1)} cells run the network, which shares the eight multipliers.`],
   ['2', 'Memory', `${count(2)} memory blocks. They come in fixed columns, so the logic is placed around them.`],
   ['path', 'Slowest path', 'The slowest route a signal takes in one clock cycle. It limits how fast the chip can run.'],
 ];
 ---
-<figure class="wide plan">
+<figure class="wide plan needs-js">
   <canvas role="img" aria-label="Floorplan of the Chrysalis FPGA. Audio logic fills the left side, the neural network fills the centre and right, and memory sits in two columns."></canvas>
   <div class="side">
     <div class="buttons" role="group" aria-label="Highlight part of the chip">

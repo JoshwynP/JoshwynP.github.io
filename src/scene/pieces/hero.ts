@@ -17,5 +17,5 @@ export function build(assets: Assets): Piece {
   const me = cutout(assets.me, 6.4 * (477 / 1547), 6.4);
   me.rotation.x = -0.26;
   group.add(me);
-  return { group };
+  return { group, serve: true };
 }

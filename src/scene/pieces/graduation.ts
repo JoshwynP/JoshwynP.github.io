@@ -1,7 +1,7 @@
 // Graduation caps. They go up when somebody throws them, with confetti.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, clamp, mesh, noise, solid, type Piece } from '../kit';
+import { Crowd, clamp, mesh, noise, solid, peg, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -34,21 +34,21 @@ export function build(): Piece {
     g.position.set(x, 0, z);
     g.rotation.y = turn;
     group.add(g);
-    return { g, x, z, turn, t: 9, wait: i * 0.07, high: 4.4 - i * 0.35 };
+    return { g, x, z, turn, t: 9, wait: i * 0.07, high: 3.3 - i * 0.25 };
   });
   const N = 140, bits = new Crowd(new THREE.BoxGeometry(0.2, 0.02, 0.13), solid('#ffffff'), N), colours = ['#ffffff', '#e2ff3d', '#ffa3c0', '#e4502e', '#8cc0ff'].map((c) => new THREE.Color(c));
   for (let i = 0; i < N; i++) { bits.setColorAt(i, colours[i % 5]); bits.put(i, 0, -5, 0, 0); }
   bits.done();
   group.add(bits);
-  let fall = 99, met = false;
-  const up = (k = -1) => { caps.forEach((c, i) => { if (k < 0 || k === i) c.t = -c.wait * (k < 0 ? 1 : 0); }); if (k < 1) fall = 0; };
+  let fall = 99;
+  // A cap that's still in the air finishes its throw first.
+  const up = (k = -1) => { caps.forEach((c, i) => { if ((k < 0 || k === i) && c.t >= 1) c.t = k < 0 ? -c.wait : 0; }); if (k < 1 && fall > 2) fall = 0; tick(); };
   return {
     group,
     targets: caps.map((c) => c.g),
-    tap(m) { up(caps.findIndex((c) => c.g === m)); tick(); },
-    press() { up(); tick(); },
-    update({ dt, here }) {
-      if (here && !met) { met = true; up(); }
+    tap(m) { up(caps.findIndex((c) => c.g === m)); },
+    tags: [{ label: 'Throw', on: peg(group, 0.2, 1.75, 0.2), press: () => up() }],
+    update({ dt }) {
       fall += dt;
       for (const c of caps) {
         c.t += dt / 1.9;

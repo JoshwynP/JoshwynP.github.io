@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { awards } from '../../data/experience';
 import { stands } from '../../data/props';
 import type { Lettering } from '../../lib/lettering';
-import { chase, clamp, mesh, sign, solid, type Assets, type Piece } from '../kit';
+import { chase, clamp, mesh, sign, solid, peg, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import { makeBall, type Shot } from '../stage';
 
@@ -51,15 +51,15 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
     prize.scale.setScalar(1.12);
     g.add(prize);
     group.add(g);
-    return { g, prize, h, spin: 0, up: 0, still: i === 0 ? 0 : -0.1 * Math.sign(x) };
+    return { g, prize, h, mark: peg(g, 0, h + (i ? 2.15 : 2.75), 0), spin: 0, up: 0, still: i === 0 ? 0 : -0.1 * Math.sign(x) };
   });
   let shown = -1, turn = 0;
-  const pick = (i: number) => { shown = i; list[i].spin = Math.PI * 2; list[i].up = 1; tick(); };
+  const pick = (i: number) => { const a = list[i]; shown = i; turn = i + 1; a.spin += Math.PI * 2; if (a.up <= 0) a.up = 1; tick(); };
   return {
     group,
     targets: list.map((a) => a.g),
     tap(m) { pick(list.findIndex((a) => a.g === m)); },
-    press() { pick(turn++ % list.length); },
+    tags: [{ label: 'Details', on: () => list[turn % list.length].mark, press: () => pick(turn % list.length) }],
     status: () => { if (shown < 0) return ''; const a = awards[shown]; return `${a.name}, ${a.when}. ${a.note}.`; },
     update({ dt, time }) {
       list.forEach((a, i) => {

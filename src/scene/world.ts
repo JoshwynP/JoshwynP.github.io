@@ -2,18 +2,20 @@
 import * as THREE from 'three';
 import { surfaces, type SurfaceId } from '../data/surfaces';
 import type { Lettering } from '../lib/lettering';
-import { clamp, ease, flat, letterGeometry, mix, paint, paintMaterial, type Assets, type Piece } from './kit';
+import { chase, clamp, ease, flat, letterGeometry, mix, paint, paintMaterial, type Assets, type Piece } from './kit';
 import { pieceFor, type PieceModule } from './pieces';
 import { Stage, blend, makeBall, type View } from './stage';
 
 export interface StopData {
-  id: string; surface: SurfaceId; title: Lettering[]; assets: Assets;
+  id: string; name: string; surface: SurfaceId; title: Lettering[]; assets: Assets;
   /** Words the scene puts on its objects, by the text they say. */
   letters?: Record<string, Lettering>;
 }
 interface Stop extends StopData {
   module: PieceModule; piece: Piece; view: View; court: THREE.Group; words: THREE.Group;
   ground: THREE.Color; origin: THREE.Vector3; rest: THREE.Vector3;
+  /** Where a visitor's last shot left the ball, until it moves on to another court. */
+  left: THREE.Vector3 | null;
 }
 
 const RAD = Math.PI / 180;
@@ -33,6 +35,9 @@ export class World {
   opening = 0;
   /** Set while something else moves the ball, such as a visitor hitting it. */
   hit: THREE.Vector3 | null = null;
+  hits = 0;
+  /** Shows where a click would send the ball. */
+  mark = paint(new THREE.RingGeometry(0.42, 0.54, 40).rotateX(-Math.PI / 2), '#e2ff3d', 9);
   private view!: View;
   private last = new THREE.Vector3();
   private mixed = new THREE.Color();
@@ -45,15 +50,16 @@ export class World {
       const module = pieceFor(d.id), piece = module.build(d.assets, d.letters ?? {}), words = new THREE.Group();
       for (const line of d.title) words.add(paint(letterGeometry(line), white, 4));
       this.stage.scene.add(piece.group, words);
-      return { ...d, module, piece, words, court: new THREE.Group(), view: null!, origin: new THREE.Vector3(), rest: new THREE.Vector3(), ground: new THREE.Color(surfaces[d.surface].ground) };
+      return { ...d, module, piece, words, court: new THREE.Group(), view: null!, origin: new THREE.Vector3(), rest: new THREE.Vector3(), ground: new THREE.Color(surfaces[d.surface].ground), left: null };
     });
     // An opening court shows small copies of everything that comes after it.
     const done = this.stops.filter((s) => !s.piece.gather);
     this.stops.forEach((s) => s.piece.gather?.(done.map((o) => {
-      for (let i = 0; i < 40; i++) o.piece.update?.({ time: i / 20, dt: 0.05, p: 1, here: false, spot: this.spot.set(-3, 0, 3) });
-      return { id: o.id, surface: surfaces[o.surface].ground, group: o.piece.group };
+      for (let i = 0; i < 40; i++) o.piece.update?.({ time: i / 20, dt: 0.05, p: 1, here: false, spot: this.spot.set(-3, 0, 3), hits: 0 });
+      return { id: o.id, name: o.name, surface: surfaces[o.surface].ground, group: o.piece.group };
     })));
-    this.stage.scene.add(this.ball);
+    this.mark.visible = false;
+    this.stage.scene.add(this.ball, this.mark);
     if (still) this.stops.forEach((s) => { s.words.visible = false; });
   }
 
@@ -65,27 +71,34 @@ export class World {
     this.stops.forEach((s, i) => {
       let { shot } = s.module;
       s.piece.arrange?.(tall);
+      s.left = null;
       if (this.still) shot = { ...shot, wide: { x: 0, y: 0, fw: 0.9, fh: 0.92 }, title: undefined, ball: { wide: [-0.8, -0.74], tall: [-0.8, -0.74] } };
       const place = { ...(shot.title ?? defaultTitle)[tall ? 'tall' : 'wide'] };
       const em = Math.max(...s.title.map((l) => l.width), 1) / 100, top = tops[i];
       if (top !== undefined) place.y = tall ? top + 0.06 : Math.max(place.y, top + 0.13);
+      // The menu covers more of a short screen.
+      const menu = 1 - 136 / stage.renderer.domElement.clientHeight;
       if (tall) {
         // On a phone the scene takes whatever is left between the menu and the name.
         const name = place.y + (s.title.length && ((place.w * stage.aspect) / em) * (s.title.length * 0.86 - 0.12)), overlap = shot.overlap ?? 0;
         if (shot.ball) shot = { ...shot, ball: { ...shot.ball, tall: [shot.ball.tall[0], name + shot.ball.tall[1]] } };
-        const low = name - overlap, high = 0.84;
+        const low = name - overlap, high = Math.min(0.84, menu);
         shot = { ...shot, tall: { ...shot.tall, y: (low + high) / 2, fh: Math.max(0.2, (high - low) / 2) } };
       }
       else if (!s.title.length && top !== undefined && !this.still) {
         // Nothing painted, so the scene gets the full width above the text.
-        const low = top + 0.1, high = 0.86;
+        const low = top + 0.1, high = Math.min(0.86, menu);
         shot = { ...shot, wide: { ...shot.wide, y: (low + high) / 2, fh: Math.min(shot.wide.fh, (high - low) / 2) } };
+      }
+      else if (!this.still && shot.wide.y + shot.wide.fh > menu) {
+        const low = shot.wide.y - shot.wide.fh;
+        shot = { ...shot, wide: { ...shot.wide, y: (low + menu) / 2, fh: (menu - low) / 2 } };
       }
       const rest = stage.view(shot);
       // What the camera can see of the ground decides how big the court is.
       const near = stage.ground(rest, 1, -1), nearL = stage.ground(rest, -1, -1), far = stage.ground(rest, 0, 1.12);
-      const sideR = stage.ground(rest, tall ? 1.12 : 1.05, 0.93).x, sideL = stage.ground(rest, -1, 0.88).x, lane = stage.ground(rest, 0.985, 0.93).x;
-      const L = Math.min(sideL, nearL.x * 1.02), R = Math.max(sideR, near.x * 1.02), F = far.z, N = near.z + 1.2;
+      const sideR = stage.ground(rest, tall ? 1.12 : 1.05, 0.93).x, sideL = stage.ground(rest, -1.2, 0.88).x, lane = stage.ground(rest, 0.985, 0.93).x;
+      const L = Math.min(sideL, nearL.x * 1.06), R = Math.max(sideR, near.x * 1.02), F = far.z - (R - L) * 0.06, N = near.z + 1.2;
       const x = i % 2 ? (R - L) * 0.16 : 0;
       const z = i === 0 ? 0 : front + 5 - F;
       s.origin.set(x, 0, z);
@@ -176,21 +189,24 @@ export class World {
     stops.forEach((s, k) => {
       const near = Math.abs(at - k) < (this.still ? 0.5 : 1.02);
       s.piece.group.visible = near;
-      if (near) s.piece.update?.({ time, dt, p: k < i ? 1 : k === i ? p : 0, here: Math.abs(at - k) < 0.06, spot: this.spot.copy(this.ball.position).sub(s.origin) });
+      if (near) s.piece.update?.({ time, dt, p: k < i ? 1 : k === i ? p : 0, here: Math.abs(at - k) < 0.06, spot: this.spot.copy(this.ball.position).sub(s.origin), hits: k === Math.round(at) ? this.hits : 0 });
     });
 
     // The ball waits at each stop and bounces across to the next one.
-    const from = this.last.copy(a.origin).add(a.piece.ball ?? a.rest);
+    const place = (s: Stop) => s.left ?? s.piece.ball ?? s.rest;
+    // A ball caught in the air falls while it travels, and once it lands on another court it has moved on.
+    for (const s of stops) if (s.left) { if (Math.abs(at - stops.indexOf(s)) >= 1) s.left = null; else if (!this.hit) s.left.y = chase(s.left.y, 0, 5, dt); }
+    const from = this.last.copy(a.origin).add(place(a));
     const r = this.ball.userData.r as number;
-    if (t > 0 && (next || this.travelOut)) {
-      const goal = next ? next.origin.clone().add(next.piece.ball ?? next.rest) : new THREE.Vector3(this.exit.x, 0, this.exit.z - 1);
+    if (this.hit) this.ball.position.copy(this.hit);
+    else if (t > 0 && (next || this.travelOut)) {
+      const goal = next ? next.origin.clone().add(place(next)) : new THREE.Vector3(this.exit.x, 0, this.exit.z - 1);
       const hops = [[0, 0.52, 5.4], [0.52, 0.84, 2.6], [0.84, 1, 0.9]];
       const [s0, s1, high] = hops.find(([, b]) => e <= b) ?? hops[2];
       const u = (e - s0) / (s1 - s0);
       this.ball.position.set(mix(from.x, goal.x, e), mix(from.y, goal.y, e) + r + 4 * high * u * (1 - u), mix(from.z, goal.z, e));
       this.ball.rotation.set(e * 16, e * 5, 0);
-    } else if (this.hit) this.ball.position.copy(this.hit);
-    else this.ball.position.set(from.x, from.y + r, from.z);
+    } else this.ball.position.set(from.x, from.y + r, from.z);
 
     stage.bounce(this.mixed.copy(a.ground).lerp(next?.ground ?? a.ground, e));
     stage.look(v);

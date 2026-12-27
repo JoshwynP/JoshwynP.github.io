@@ -1,12 +1,12 @@
 // A wind turbine and the crane that goes on top of it. The parts wait on the ground until someone puts them up.
 import * as THREE from 'three';
-import { box, chase, clamp, cutout, ease, mesh, mix, solid, type Assets, type Piece } from '../kit';
+import { box, chase, clamp, cutout, ease, mesh, mix, peg, solid, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 24, w: 5.6, h: 6.5, lift: 5.2, sun: [-122, 43],
-  wide: { x: 0.42, y: 0.02, fw: 0.56, fh: 0.82 },
+  wide: { x: 0.42, y: -0.02, fw: 0.56, fh: 0.76 },
   tall: { x: 0.02, y: 0.3, fw: 0.96, fh: 0.66 },
 };
 
@@ -31,7 +31,7 @@ export function blade(L: number) {
   return g;
 }
 
-interface Part { name: string; m: THREE.Group; ghost: THREE.Group; ground: THREE.Vector3; lie: THREE.Euler; t: number; up: boolean }
+interface Part { top: THREE.Object3D; m: THREE.Group; ghost: THREE.Group; ground: THREE.Vector3; lie: THREE.Euler; t: number; up: boolean }
 
 export function build(assets: Assets): Piece {
   const group = new THREE.Group(), H = 7.2;
@@ -71,13 +71,14 @@ export function build(assets: Assets): Piece {
     ['winch', [[new THREE.BoxGeometry(0.95, 0.5, 0.95).translate(0, 2.2, -0.35), green], [new THREE.CylinderGeometry(0.36, 0.36, 0.7, 24).rotateZ(Math.PI / 2).translate(0, 2.65, -0.6), black]], [1.7, -1.9, 2.6], [0, -0.5, 0]],
     ['boom', [[new THREE.BoxGeometry(0.34, 0.4, 3.9).translate(0, 2.25, 1.9), black], [new THREE.BoxGeometry(0.42, 0.5, 0.5).translate(0, 2.25, 3.8), green]], [2.9, -2, 0.7], [0, 0.9, 0]],
   ];
-  const parts: Part[] = shapes.map(([name, bits, at, turn]) => {
+  const parts: Part[] = shapes.map(([, bits, at, turn]) => {
     const m = new THREE.Group(), ghost = new THREE.Group();
     for (const [g, mat] of bits) { m.add(mesh(g, mat)); ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 24), wire)); }
     m.children.forEach((c) => { c.userData.own = (c as THREE.Mesh).material; });
     crane.add(ghost);
+    const b = new THREE.Box3().setFromObject(m), mid = b.getCenter(new THREE.Vector3()), top = peg(m, mid.x, b.max.y + 0.15, mid.z);
     group.add(m);
-    return { name, m, ghost, ground: new THREE.Vector3(...at), lie: new THREE.Euler(...turn), t: 0, up: false };
+    return { top, m, ghost, ground: new THREE.Vector3(...at), lie: new THREE.Euler(...turn), t: 0, up: false };
   });
   // Rope and hook, once there is a boom to hang them from.
   const hook = new THREE.Group();
@@ -99,22 +100,22 @@ export function build(assets: Assets): Piece {
   crane.getWorldQuaternion(turnTo);
 
   const next = () => parts.find((q) => !q.up);
-  const raise = () => { const q = next(); if (q) { q.up = true; tick(); } return q; };
   let touched = false, jump = 0;
+  // Once it's all up, the same button takes it down again.
+  const raise = () => { const q = next(); touched = true; if (q) q.up = true; else parts.forEach((x) => { x.up = false; }); tick(); };
+  const above = peg(group, 0.4, H + 4.2, 0);
   return {
     group,
     targets: [...parts.map((q) => q.m), me],
     tap(m) {
       if (m === me) { jump = 1; return; }
-      if (next()?.m === m) { raise(); touched = true; }
+      if (next()?.m === m) raise();
     },
-    press() { if (raise()) touched = true; },
-    status() {
-      const q = next(), n = parts.filter((x) => x.up).length;
-      return q ? (touched ? `${n} of 4 parts up. Next is the ${q.name}.` : '') : touched ? "The crane's ready." : '';
-    },
+    can: (m) => m === me || next()?.m === m,
+    tags: [{ label: () => (next() ? 'Lift' : 'Again'), on: () => next()?.top ?? above, press: raise }],
+    status: () => (!touched ? '' : next() ? `${parts.filter((x) => x.up).length} of 4 parts up` : 'Crane ready'),
     update({ p, dt, time }) {
-      if (!touched) parts.forEach((q, i) => { q.up = p > 0.5 + i * 0.1; });
+      if (!touched) parts.forEach((q, i) => { q.up = p > 0.6 + i * 0.09; });
       const wait = next();
       parts.forEach((q) => {
         q.t = clamp(q.t + (q.up ? dt / 1.3 : -dt / 0.7));

@@ -34,25 +34,3 @@ export const words: Record<string, readonly string[]> = {
   tellme: weights,
   fork: ['Jobs', 'Projects', 'School'],
 };
-
-/** The buttons under a scene's text. They do the same things as clicking in the scene. */
-export const buttons: Record<string, string[]> = {
-  dematic: ['Push a parcel'],
-  cooperators: ['Ring the bell'],
-  'liftwerx-vr': ['Add the next part'],
-  geotab: ['Check the next part'],
-  'magnet-forensics': ['Find one'],
-  next: ['Spin the chair'],
-  'sw1ft-shot': ['Play'],
-  kernel: ['Give it more work', 'Reset'],
-  bert: ['Send a wave'],
-  tellme: ['Change a weight', 'New inputs'],
-  clearcourse: ['Flip a card'],
-  chrysalis: ['Sparrow', 'Talking', 'Traffic'],
-  waterloo: ['Honk'],
-  classes: ['Next book'],
-  tennis: ['Play'],
-  waturbine: ['Make some wind'],
-  awards: ['Next award'],
-  graduation: ['Throw the caps'],
-};

@@ -25,7 +25,7 @@ Each story builds itself from its data: the courts, the timeline along the botto
 | Projects | One file per project in `src/content/projects/`, sorted by `order`, oldest first |
 | School | `school` in `src/data/story.ts`, in order |
 
-Every stop has an `id`, a court colour (`surface`: `clay`, `pink`, `sky`, `lilac`, `grass`, `dusk` or `bottle`), the name painted on the court (`painted`, one entry per line), a short name and year for the timeline, a few sentences of text and a `hint` about what to try.
+Every stop has an `id`, a court colour (`surface`: `clay`, `pink`, `sky`, `lilac`, `grass`, `dusk` or `bottle`), the name painted on the court (`painted`, one entry per line), a short name and year for the timeline, and two or three sentences of text.
 
 A new project only needs its `.mdx` file. Copy one and change it, and its page and card appear too. Its `cover` picture is shown on a big screen until you make something of its own for it.
 
@@ -33,11 +33,17 @@ A job can have a page as well. Give its `.mdx` file `job: true`, name the file a
 
 ## Make something for a stop
 
-1. Add a file to `src/scene/pieces/` and list it by the stop's `id` in `src/scene/pieces/index.ts`. The `Piece` type in `src/scene/kit.ts` explains what a piece can do: react to scrolling, be clicked, show a line of text or run a small game.
-2. Add its buttons, and any words that appear on it, to `src/data/props.ts`.
-3. Take a picture of it with `scripts/stills.mjs` for the cards and the version without 3D. Instructions are at the top of that file.
+1. Add a file to `src/scene/pieces/` and list it by the stop's `id` in `src/scene/pieces/index.ts`. The `Piece` type in `src/scene/kit.ts` explains what a piece can do: react to scrolling, be clicked, show a line on the scoreboard or run a small game.
+2. Pin a tag to whatever can be played with (`tags`). Tags are the small yellow buttons in the scene. One word is usually enough, like Ring or Flip.
+3. Add any words that appear on its objects to `src/data/props.ts`.
+4. Take a picture of it with `scripts/stills.mjs` for the cards and the version without 3D. Instructions are at the top of that file.
 
-Two rules keep the stops consistent. Everything a visitor can click also has a button, for keyboards and screen readers. If they scroll past without touching anything, the scene finishes on its own.
+A few rules keep the stops consistent:
+
+- Yellow means it can be played with, so the text never has to explain what to click.
+- Everything a visitor can click also has a tag, for keyboards and screen readers.
+- If they scroll past without touching anything, the scene finishes on its own. After that its tag says Again.
+- `update` gets called with `p` going both ways, so a scene has to be able to run backwards.
 
 ## Other updates
 

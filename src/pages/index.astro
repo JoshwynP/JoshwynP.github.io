@@ -9,13 +9,12 @@ import type { Stop } from '../data/story';
 const stops: Stop[] = [
   {
     id: 'hero', surface: 'clay', painted: ['Joshwyn', 'Parekh'], short: '', title: 'Joshwyn Parekh',
-    text: "I'm a computer engineering student at the University of Waterloo. I design hardware, write software and play on the varsity tennis team. I graduate in April 2027.",
-    hint: 'Click the court to hit the ball.',
-    links: [{ label: 'Look around', href: '#fork' }, { label: 'Resume', href: '/resume/' }],
+    text: "I'm a computer engineering student at the University of Waterloo. I design hardware and write software, and I play on the varsity tennis team. I graduate in April 2027 and I'm looking for full-time work.",
+    links: [{ label: 'See my work', href: '#fork' }, { label: 'Resume', href: '/resume/' }],
   },
   {
-    id: 'fork', surface: 'bottle', painted: [], short: '', title: 'Pick a court',
-    text: "There's one for my jobs, one for my projects, and one for school, tennis and awards. Each goes in the order it happened.",
+    id: 'fork', surface: 'bottle', painted: [], short: '', title: 'Jobs, projects and school',
+    text: "Each court has its own page, in the order things happened. Tennis and awards are under School.",
     links: [{ label: 'Jobs', href: '/jobs/' }, { label: 'Projects', href: '/projects/' }, { label: 'School', href: '/school/' }],
   },
 ];
@@ -51,8 +50,8 @@ const stops: Stop[] = [
   figure :global(img) { width: 100%; max-height: 88vh; object-fit: cover; border: var(--rule) solid #fff; }
   figcaption { margin-top: 12px; font-size: 16px; }
 
-  .river { overflow: hidden; padding-block: clamp(50px, 8vw, 120px) clamp(60px, 9vw, 140px); position: relative; }
-  .boat { width: min(86vw, 860px); margin-inline: auto; filter: drop-shadow(26px 26px 0 rgb(42 6 56 / 0.3)); }
+  .river { overflow: hidden; padding-block: clamp(36px, 5vw, 70px) clamp(44px, 6vw, 90px); position: relative; }
+  .boat { width: min(74vw, 560px); margin-inline: auto; filter: drop-shadow(26px 26px 0 rgb(42 6 56 / 0.3)); }
   .boat :global(img) { width: 100%; }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {

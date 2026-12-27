@@ -5,8 +5,7 @@ surface: sky
 order: 2
 short: Kernel
 year: '2025'
-story: "The next year I went a level lower. My lab group wrote the part of an operating system that decides what runs next, in C and assembly."
-hint: "Each row is a task. Click one to give it more work and see if everything still finishes on time."
+story: "My lab group wrote a real-time kernel in C and ARM assembly. It decides which task runs next, so that each one finishes before its deadline."
 summary: The part of an operating system that decides what runs next. We wrote ours in C and assembly for a small board.
 when: January to April 2025
 role: Task creation, task exit and memory
@@ -23,7 +22,7 @@ Our lab group wrote one from scratch for an STM32 board.
 
 ## Who goes next
 
-The kernel always runs the ready task with the closest deadline. If there's a tie, the task with the lower number goes first. Move the sliders to give it more work than it can handle:
+The kernel always runs the ready task with the closest deadline. If there's a tie, the task with the lower number goes first. Here are three made-up tasks sharing one processor:
 
 <Scheduler />
 

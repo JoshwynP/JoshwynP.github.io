@@ -5,7 +5,7 @@ import { jobPages } from '../../data/projects';
 
 export async function getStaticPaths() {
   const all = await jobPages();
-  return all.map((project, i) => ({ params: { id: project.id }, props: { project, next: all[(i + 1) % all.length] } }));
+  return all.map((project, i) => ({ params: { id: project.id }, props: { project, next: all[(i + all.length - 1) % all.length] } }));
 }
 const { project, next } = Astro.props;
 const { Content } = await render(project);

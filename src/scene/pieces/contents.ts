@@ -1,6 +1,6 @@
 // The opening court of a story: a small court for every stop, with a small copy of what's on it.
 import * as THREE from 'three';
-import { chase, copyOf, flat, paint, paintMaterial, type Piece } from '../kit';
+import { chase, copyOf, flat, paint, paintMaterial, peg, type Piece } from '../kit';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
@@ -39,11 +39,13 @@ export function build(): Piece {
   const piece: Piece = {
     group,
     targets: [],
+    tags: [],
     gather(others) {
+      piece.tags!.length = 0;
       // Two rows, however many there are.
       const cols = Math.max(3, Math.ceil(others.length / 2)), rows = Math.ceil(others.length / cols);
       group.scale.setScalar(3 / cols);
-      list = others.map(({ id, surface, group: g }, i) => {
+      list = others.map(({ id, name, surface, group: g }, i) => {
         const x = ((i % cols) - (cols - 1) / 2) * (W + 0.32), z = (Math.floor(i / cols) - (rows - 1) / 2) * (D + 0.4);
         group.add(paint(flat(W, D, x, z), white, 3), paint(flat(W - 0.24, D - 0.24, x, z), surface, 4));
         const holder = new THREE.Group(), pad = new THREE.Mesh(flat(W, D), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
@@ -52,6 +54,7 @@ export function build(): Piece {
         const m = mini(g, W - 0.75, D - 0.75, 3);
         m.position.z = 0.1;
         holder.add(pad, m);
+        piece.tags!.push({ label: name, on: peg(holder, 0, 0, D / 2 + 0.2), press: () => piece.go?.(id) });
         group.add(holder);
         return { id, g: holder, up: 0 };
       });

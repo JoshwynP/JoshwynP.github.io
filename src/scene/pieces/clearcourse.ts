@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { cards } from '../../data/props';
 import type { Lettering } from '../../lib/lettering';
-import { box, chase, letterGeometry, mesh, picture, solid, type Assets, type Piece } from '../kit';
+import { box, chase, letterGeometry, mesh, peg, picture, solid, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 42, w: 5.7, h: 5, lift: 0.8, sun: [-52, 38],
-  wide: { x: 0.42, y: 0, fw: 0.54, fh: 0.84 },
+  wide: { x: 0.45, y: 0, fw: 0.52, fh: 0.84 },
+  title: { wide: { x: -0.925, y: 0.04, w: 0.84 }, tall: { x: -0.9, y: -0.2, w: 1.5 } },
   ball: { wide: [-0.08, -0.7], tall: [0.84, 0.1] },
   tall: { x: 0, y: 0.26, fw: 0.95, fh: 0.62 },
 };
@@ -40,7 +41,7 @@ export function build(assets: Assets, letters: Record<string, Lettering>): Piece
     g.add(body, cover, word(c.label, 0.52, ink, false), word(c.rule, 0.56, c.rule === 'Not allowed' ? white : ink, true));
     g.position.set(((i % 3) - 1) * 3.75, 0.1, i < 3 ? 0.35 : 2.75);
     group.add(g);
-    return { g, c, over: false, a: 0, hop: 0 };
+    return { g, c, mark: peg(group, g.position.x, 0.25, g.position.z - 0.5), over: false, a: 0 };
   });
   let last = -1, auto = true;
   const flip = (i: number) => { list[i].over = !list[i].over; last = i; tick(); };
@@ -48,10 +49,14 @@ export function build(assets: Assets, letters: Record<string, Lettering>): Piece
     group,
     targets: list.map((q) => q.g),
     tap(m) { auto = false; flip(list.findIndex((q) => q.g === m)); },
-    press() { auto = false; const i = list.findIndex((q) => !q.over); if (i >= 0) flip(i); else { list.forEach((q) => { q.over = false; }); last = -1; } },
+    tags: [{
+      label: () => (list.some((q) => !q.over) ? 'Flip' : 'Again'),
+      on: () => (list.find((q) => !q.over) ?? list[0]).mark,
+      press() { auto = false; const i = list.findIndex((q) => !q.over); if (i >= 0) flip(i); else { list.forEach((q) => { q.over = false; }); last = -1; tick(); } },
+    }],
     status: () => (last < 0 ? '' : list[last].over ? `${list[last].c.label}: ${list[last].c.rule.toLowerCase()}` : ''),
     update({ p, dt }) {
-      if (auto) list.forEach((q, i) => { q.over = p > 0.45 + ((i * 2) % 5) * 0.08 && i % 2 === 0; });
+      if (auto) list.forEach((q, i) => { q.over = p > 0.6 + ((i * 2) % 5) * 0.06 && i % 2 === 0; });
       for (const q of list) {
         const goal = q.over ? Math.PI : 0;
         q.a = chase(q.a, goal, 9, dt);

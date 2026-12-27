@@ -1,6 +1,6 @@
 // A small, playable piece of Sw1ft Shot: six targets and a clock.
 import * as THREE from 'three';
-import { clamp, mesh, solid, type Piece } from '../kit';
+import { clamp, mesh, peg, solid, type Piece } from '../kit';
 import { pock } from '../sound';
 import type { Shot } from '../stage';
 
@@ -15,12 +15,12 @@ export function build(): Piece {
   const group = new THREE.Group();
   const rings: [number, string][] = [[1, '#ffffff'], [0.8, '#2f7fe0'], [0.58, '#e4502e'], [0.34, '#ffd23f']];
   const post = solid('#8d6b52');
-  const layout = [[-4.6, 2.5, -1.4, 0.95], [-2.3, 1.5, 1.3, 0.8], [-0.7, 3.4, -2.6, 1.05], [1.4, 1.7, 0.6, 0.85], [3.1, 3.1, -1.9, 0.95], [5, 1.8, 0.9, 0.8]];
+  const layout = [[-4.6, 2.5, -1.4, 0.95], [-2.3, 1.5, 1.3, 0.8], [-0.7, 3.4, -2.6, 1.05], [1.4, 1.7, 0.6, 0.85], [3.1, 3.1, -1.9, 0.95], [4.5, 1.8, 1.2, 0.8]];
   const targets: THREE.Mesh[] = [];
   const state = layout.map(() => ({ down: 0, goal: 0 }));
   const hinges: THREE.Group[] = [];
   layout.forEach(([x, y, z, r], i) => {
-    const pole = mesh(new THREE.CylinderGeometry(0.07, 0.09, y, 10).translate(0, y / 2, 0), post);
+    const pole = mesh(new THREE.CylinderGeometry(0.07, 0.09, y - r * 0.8, 10).translate(0, (y - r * 0.8) / 2, 0), post);
     pole.position.set(x, 0, z - 0.14);
     const hinge = new THREE.Group();
     hinge.position.set(x, y - r * 0.8, z);
@@ -57,31 +57,34 @@ export function build(): Piece {
 
   const left = () => state.filter((s) => !s.goal).length;
   const read = () => { try { return Number(localStorage.getItem('best')) || 0; } catch { return 0; } };
-  let begun = -1, took = 0, best = 0, clock = 0, up = 9;
+  const now = () => performance.now() / 1000, sky = peg(group, layout[2][0], layout[2][1] + 1.15, layout[2][2]);
+  let playing = false, begun = 0, took = 0, best = 0, up = 9;
   return {
     group,
     targets,
-    busy: () => begun >= 0,
-    // Targets can be shot down any time. The clock only runs after pressing Play.
+    busy: () => playing,
+    can: (m) => !state[m.userData.i as number].goal,
+    // Targets can be shot down any time. After pressing Play, the clock starts with the first hit.
     tap(m) {
       const s = state[m.userData.i as number];
       if (!s || s.goal) return;
       s.goal = 1;
       pock();
+      if (playing && !begun) begun = now();
       if (left()) return;
-      if (begun >= 0) {
-        took = clock - begun;
+      if (playing) {
+        took = now() - begun;
         best = read();
         if (!best || took < best) try { localStorage.setItem('best', took.toFixed(2)); } catch { /* private window */ }
-        begun = -1;
+        playing = false;
       }
       up = -1.4;
     },
-    press() { begun = clock; took = 0; up = 9; state.forEach((s) => { s.goal = 0; }); },
-    status: () => (begun >= 0 ? `${(clock - begun).toFixed(1)} s, ${left()} to go` : !took ? '' : !best || took < best ? `${took.toFixed(2)} s. That's your best so far.` : `${took.toFixed(2)} s. Your best is ${best.toFixed(2)} s.`),
+    stop() { playing = false; took = 0; },
+    tags: [{ label: () => (playing ? '' : took ? 'Again' : 'Play'), on: sky, press() { playing = true; begun = took = 0; up = 9; state.forEach((s) => { s.goal = 0; }); } }],
+    status: () => (playing ? `${(begun ? now() - begun : 0).toFixed(1)} s, ${left()} left` : !took ? '' : `${took.toFixed(2)} s. ${!best || took < best ? 'New best' : `Best ${best.toFixed(2)} s`}`),
     update({ dt, time, here }) {
-      clock += dt;
-      if (!here) begun = -1;
+      if (!here && (playing || left() < state.length)) { playing = false; state.forEach((s) => { s.goal = 0; }); }
       // Stand them back up a moment after the last one falls.
       if (up < 0 && (up += dt) >= 0) { state.forEach((s) => { s.goal = 0; }); up = 9; }
       slabs.forEach((g, i) => { g.position.y = g.userData.y + Math.sin(time * 0.9 + i * 2) * 0.25; });

@@ -23,7 +23,7 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
         <div class="say">
           <h1>{title}</h1>
           <p class="lead">{summary}</p>
-          <Play id={project.id} hint={stop.hint} />
+          <Play />
           {link && <p class="link"><a class="button" href={link.href}>{link.label}</a></p>}
         </div>
       </div>
@@ -40,7 +40,7 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
     </div>
   </article>
   <a class:list={['next', onward.surface]} data-ground={onward.surface} href={`/${folder}/${next.id}/`}>
-    <span class="words"><span>{job ? 'Another job' : 'Next project'}</span><strong>{job ? onward.title : next.data.title}</strong></span>
+    <span class="words"><span>{job ? 'Next job' : 'Next project'}</span><strong>{job ? onward.title : next.data.title}</strong></span>
     {after && <Image src={after} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 60vw" loading="lazy" />}
   </a>
 </Base>
@@ -58,6 +58,7 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
   :global(.live) .scene :global(.fallback) { display: none; }
   :global(.live) .pin { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 var(--gutter) clamp(34px, 8vh, 84px); }
   :global(.live) .say { max-width: min(100%, 25em); }
+  @media (min-aspect-ratio: 95/100) { :global(.live) .say { max-width: min(25em, 39vw); } }
   /* The scene paints the name on the ground, so the heading is only needed by screen readers. */
   :global(.live) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   :global(.live) .lead { margin-top: 0; font-weight: 500; font-size: clamp(19px, 1.6vw, 25px); }
@@ -75,9 +76,8 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
   .prose :global(> ul), .prose :global(> ol) { padding: 0; list-style: none; border-top: var(--rule) solid #fff; }
   .prose :global(> ul > li), .prose :global(> ol > li) { padding: 14px 0; border-bottom: var(--rule) solid #fff; }
   .prose :global(> ol) { counter-reset: step; }
-  .prose :global(> ol > li) { counter-increment: step; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); align-items: baseline; }
-  .prose :global(> ol > li)::before { content: counter(step); font-family: var(--display); font-size: 1.35em; }
-  .prose :global(li > *) { grid-column: 2; }
+  .prose :global(> ol > li) { counter-increment: step; position: relative; padding-left: 2.4em; }
+  .prose :global(> ol > li)::before { content: counter(step); position: absolute; left: 0; top: 10px; font-family: var(--display); font-size: 1.35em; }
   .prose :global(> blockquote) { font-size: 1.25em; line-height: 1.35; font-weight: 600; border-left: var(--rule) solid #fff; padding-left: 20px; }
   .prose :global(> .wide) { grid-column: 1 / -1; max-width: none; width: 100%; margin-block: clamp(24px, 4vw, 56px); }
   .prose :global(> .picture) { max-width: 1100px; justify-self: center; }

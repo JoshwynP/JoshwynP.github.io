@@ -19,5 +19,7 @@ export function schedule(tasks: Task[], length: number) {
     if (next >= 0) left[next]--;
     slots.push(next);
   }
+  // Work that was due right at the end counts too.
+  left.forEach((n, i) => { if (n > 0 && due[i] <= length) misses.push({ task: i, at: due[i] }); });
   return { slots, misses };
 }

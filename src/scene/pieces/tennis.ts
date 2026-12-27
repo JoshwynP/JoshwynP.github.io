@@ -1,6 +1,6 @@
 // A rally across the net. The rackets play each other until the visitor presses Play and takes the near one.
 import * as THREE from 'three';
-import { box, chase, clamp, flat, mesh, mix, noise, paint, solid, type Piece } from '../kit';
+import { box, chase, clamp, flat, mesh, mix, noise, paint, peg, solid, type Piece } from '../kit';
 import { pock } from '../sound';
 import type { Shot } from '../stage';
 
@@ -47,7 +47,7 @@ export function build(): Piece {
 
   const ball = new THREE.Vector3(0, HIT, FAR);
   const from = new THREE.Vector3(0, HIT, FAR), to = new THREE.Vector3(1.4, HIT, NEAR);
-  let t = 0, long = 1.35, inbound = true, count = 0, best = 0, last = -1, playing = false, aim = 0, mineX = 0, theirX = 0, swing = 0, reply = 0, rest = 0, shots = 0;
+  let t = 0, long = 1.35, inbound = true, count = 0, best = 0, last = -1, playing = false, way = 0, aim = 0, mineX = 0, theirX = 0, swing = 0, reply = 0, rest = 0, shots = 0;
   const read = () => { try { return Number(localStorage.getItem('rally')) || 0; } catch { return 0; } };
   const shoot = (z: number, x: number) => {
     from.copy(ball); from.y = HIT;
@@ -55,17 +55,32 @@ export function build(): Piece {
     t = 0; inbound = z === NEAR; shots++;
     long = playing ? Math.max(0.72, 1.4 - count * 0.045) : 1.35;
   };
+  const finish = (missed: boolean) => {
+    playing = false;
+    way = 0;
+    last = count || missed ? count : -1;
+    best = read();
+    if (count > best) try { localStorage.setItem('rally', String(count)); } catch { /* private window */ }
+  };
+  const start = () => { if (playing) return finish(false); playing = true; count = 0; last = -1; aim = mineX; rest = 0; ball.set(0, HIT, FAR); shoot(NEAR, 0.8); long = 1.7; };
+  const middle = peg(group, 0, 1.1, NET), post = peg(group, 5.3, 1.15, NET);
   const somewhere = () => clamp(from.x + (noise(shots, 3) - 0.5) * 8, -REACH, REACH);
   return {
     group,
     ball,
     busy: () => playing,
-    aim(x) { aim = clamp(x, -REACH - 0.8, REACH + 0.8); },
-    nudge(way) { aim = clamp(aim + way * 1.1, -REACH - 0.8, REACH + 0.8); },
-    press() { playing = true; count = 0; last = -1; aim = mineX; rest = 0; ball.set(0, HIT, FAR); shoot(NEAR, 0.8); long = 1.7; },
-    status: () => (playing ? (count ? `${count} in a row` : 'Move the racket to the ball') : last < 0 ? '' : !last ? 'Missed it. Press Play to go again.' : last >= best ? `${last} in a row. That's your best so far.` : `${last} in a row. Your best is ${best}.`),
+    // The racket goes under the pointer: where its line of sight crosses the baseline.
+    aim(ray, origin) {
+      const d = ray.direction.z ? (origin.z + NEAR - ray.origin.z) / ray.direction.z : -1;
+      if (d > 0) aim = clamp(ray.origin.x + ray.direction.x * d - origin.x, -REACH - 0.8, REACH + 0.8);
+    },
+    nudge(to) { way = to; },
+    stop() { if (playing) finish(false); },
+    tags: [{ label: () => (playing ? 'Stop' : last < 0 ? 'Play' : 'Again'), on: () => (playing ? post : middle), press: start }],
+    status: () => (playing ? `${count}` : last < 0 ? '' : !last ? 'Missed' : `${last} in a row. ${last > best ? 'New best' : `Best ${best}`}`),
     update({ dt, here, time }) {
-      if (!here && playing) { playing = false; last = count; best = Math.max(best, read()); }
+      if (!here && playing) finish(false);
+      if (way) aim = clamp(aim + way * 9 * dt, -REACH - 0.8, REACH + 0.8);
       if (rest > 0) {
         // The ball got past. Let it run out, then go back to the usual rally.
         rest -= dt;
@@ -76,15 +91,12 @@ export function build(): Piece {
         t += dt / long;
         // Up over the net, down to a bounce, then up again to the other racket.
         const land = 0.66, z = mix(from.z, to.z, t), x = mix(from.x, to.x, t);
-        const y = t < land ? mix(from.y, 0, t / land) + 4 * 1.25 * (t / land) * (1 - t / land) : mix(0, HIT, (t - land) / (1 - land)) + 4 * 0.3 * ((t - land) / (1 - land)) * (1 - (t - land) / (1 - land));
+        const y = t < land ? mix(from.y, 0, t / land) + 4 * 1.55 * (t / land) * (1 - t / land) : mix(0, HIT, (t - land) / (1 - land)) + 4 * 0.3 * ((t - land) / (1 - land)) * (1 - (t - land) / (1 - land));
         ball.set(x, Math.max(0, y), z);
         if (t >= 1) {
           if (inbound) {
             if (playing && Math.abs(mineX - to.x) > 1.1) {
-              playing = false;
-              last = count;
-              best = read();
-              if (count > best) try { localStorage.setItem('rally', String(count)); } catch { /* private window */ }
+              finish(true);
               rest = 1.3;
             } else {
               if (playing) { count++; pock(); }
@@ -99,9 +111,10 @@ export function build(): Piece {
       theirX = chase(theirX, inbound ? 0 : to.x, 5, dt);
       swing = Math.max(0, swing - dt * 3.4);
       reply = Math.max(0, reply - dt * 3.4);
-      mine.position.set(mineX, 0.55 + Math.sin(time * 3) * 0.04 - 0.35, NEAR + 0.35 - Math.sin(swing * Math.PI) * 0.7);
+      // The rackets lean, so their heads sit to one side of the handles.
+      mine.position.set(mineX + 0.36, 0.55 + Math.sin(time * 3) * 0.04 - 0.35, NEAR + 0.35 - Math.sin(swing * Math.PI) * 0.7);
       mine.rotation.set(-0.15 - Math.sin(swing * Math.PI) * 0.75, 0, 0.24);
-      theirs.position.set(theirX, 0.2, FAR - 0.3 + Math.sin(reply * Math.PI) * 0.7);
+      theirs.position.set(theirX - 0.36, 0.2, FAR - 0.3 + Math.sin(reply * Math.PI) * 0.7);
       theirs.rotation.set(0.15 + Math.sin(reply * Math.PI) * 0.75, 0, -0.24);
     },
   };

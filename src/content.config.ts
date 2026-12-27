@@ -18,11 +18,10 @@ const projects = defineCollection({
       surface: z.enum(surfaceIds).default('sky'),
       // Place in the story, oldest first. Lists run the other way.
       order: z.number(),
-      // Name and year on the timeline, the text for its stop, and what to try in the scene.
+      // Name and year on the timeline, and the text for its stop.
       short: z.string().optional(),
       year: z.string().optional(),
       story: z.string().optional(),
-      hint: z.string().optional(),
       when: z.string(),
       role: z.string(),
       team: z.string().optional(),

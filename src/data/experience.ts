@@ -16,7 +16,6 @@ export interface Job {
   /** Dates in full, and the text for its stop in the story. */
   dates: string;
   story: string;
-  hint: string;
   /** True when src/content/projects has a page with the same id. */
   page?: boolean;
   /** From my manager's end of term review. */
@@ -38,8 +37,7 @@ export const jobs: Job[] = [
     ],
     surface: 'sky', painted: ['Magnet', 'Forensics'], short: 'Magnet', year: '2026',
     dates: 'September to December 2026',
-    story: 'On my latest co-op I moved chat evidence to a new forensic engine. A lot of records went missing at first, so I tracked down why, one cause at a time.',
-    hint: 'The white outlines are missing records. Click them to bring them back.',
+    story: 'Magnet makes software that investigators use to recover evidence from phones and computers. I moved a chat app over to their new engine, and tracked down why records were going missing.',
     page: true,
   },
   {
@@ -55,8 +53,7 @@ export const jobs: Job[] = [
     ],
     surface: 'pink', painted: ['Geotab'], short: 'Geotab', year: '2026',
     dates: 'January to April 2026',
-    story: "In January I joined Geotab, which tracks trucks and other fleet vehicles. I rebuilt the tablet screens drivers use to inspect their truck, and built pipelines that check live truck data against California's emissions rules.",
-    hint: 'Inspect the truck by clicking the yellow rings.',
+    story: "Geotab tracks trucks and other fleet vehicles. I rebuilt the tablet screens drivers use to inspect their trucks, and built the pipelines that check live truck data against California's emissions rules.",
   },
   {
     id: 'liftwerx-vr',
@@ -71,8 +68,7 @@ export const jobs: Job[] = [
     ],
     surface: 'grass', painted: ['LiftWerx'], short: 'LiftWerx', year: '2025',
     dates: 'May to August 2025',
-    story: "Then I was back to making training, this time in VR. I built lessons that teach crews to put a crane on top of a wind turbine, and went up a real one in Texas. That's me on top.",
-    hint: 'Build the crane by clicking the yellow part.',
+    story: "I built VR lessons that teach crews how to put a crane on top of a wind turbine. I also went to Texas to meet the crews, and got to climb a real one.",
     page: true,
     quote: { text: 'Your critical insights and the reliability of your word are invaluable to any workplace.', from: 'Andre Larocque, LiftWerx' },
   },
@@ -88,8 +84,7 @@ export const jobs: Job[] = [
     ],
     surface: 'lilac', painted: ['The Co-', 'operators'], short: 'Co-operators', year: '2024',
     dates: 'September to December 2024',
-    story: 'Next was The Co-operators, an insurance company. I led a notification system that reaches the whole company, from the first design to keeping it running.',
-    hint: 'Ring the bell to send one out.',
+    story: 'At The Co-operators, an insurance company, I led a notification system that goes out to the whole company. I designed it, deployed it and kept it running.',
     quote: { text: "Overall, Joshwyn was great to work with and it makes me very open to considering hiring another student in the future if they're anywhere near Joshwyn's dedication.", from: 'Linda Nguyen, The Co-operators' },
   },
   {
@@ -104,8 +99,7 @@ export const jobs: Job[] = [
     ],
     surface: 'clay', painted: ['Dematic'], short: 'Dematic', year: '2023',
     dates: 'May to August 2023 and January to April 2024',
-    story: 'Dematic builds the conveyors and sorters inside warehouses. For my first two co-op terms I worked with its engineers to turn complicated procedures into interactive 2D and 3D lessons.',
-    hint: 'Click a parcel and it takes the next chute. Match the colours.',
+    story: 'Dematic builds the conveyors and sorters inside warehouses. I spent my first two co-op terms there, working with engineers to turn complicated procedures into interactive 2D and 3D lessons.',
     quote: { text: 'Joshwyn is a terrific employee. I would rehire him in a heartbeat.', from: 'Maureen Barrow, Dematic' },
   },
 ];

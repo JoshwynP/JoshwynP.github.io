@@ -51,6 +51,7 @@ const here = (href: string) => Astro.url.pathname.startsWith(href);
         try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('live'); } catch { /* pictures instead */ }
       }
     </script>
+    <noscript><style is:inline>.needs-js { display: none !important; }</style></noscript>
   </head>
   <body class={surface}>
     <a class="skip" href="#main">Skip to content</a>
@@ -71,10 +72,10 @@ const here = (href: string) => Astro.url.pathname.startsWith(href);
   let last = scrollY;
   const place = () => {
     const y = scrollY, up = y < last - 2, down = y > last + 2;
-    const scene = document.querySelector<HTMLElement>('[data-scene].running');
+    const scene = root.classList.contains('live') ? document.querySelector<HTMLElement>('[data-scene]') : null;
     const over = !!scene && scene.getBoundingClientRect().bottom > innerHeight * 0.4;
     header.classList.toggle('over', over);
-    header.classList.toggle('stuck', !over && y > 160);
+    header.classList.toggle('stuck', !over && (y > 160 || (y > 0 && header.classList.contains('stuck'))));
     if (up) header.classList.add('shown');
     else if (down) header.classList.remove('shown');
     last = y;
@@ -83,6 +84,9 @@ const here = (href: string) => Astro.url.pathname.startsWith(href);
     if (under && !over) root.dataset.surface = under.dataset.ground!;
   };
   addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
+  addEventListener('pageshow', place);
+  new MutationObserver(place).observe(root, { attributeFilter: ['class'] });
   place();
 </script>
 <style>
@@ -94,7 +98,7 @@ const here = (href: string) => Astro.url.pathname.startsWith(href);
   header a:hover, header a[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; }
   /* After the first screen the menu tucks away, and comes back on a scene or when you scroll up. */
   :global(header.site.stuck) { position: fixed; background: var(--ground); transform: translateY(-101%); }
-  :global(header.site.stuck.shown) { transform: none; transition: transform 0.25s, color 0.3s; }
+  :global(header.site.stuck:is(.shown, :focus-within)) { transform: none; transition: transform 0.25s, color 0.3s; }
   :global(header.site.over) { position: fixed; background: none; }
   :global(.travelling header.site.over:not(:hover, :focus-within)) { opacity: 0; }
   .name { font-family: var(--display); font-weight: 400; font-size: 17px; }

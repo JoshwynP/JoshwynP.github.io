@@ -1,7 +1,7 @@
 // A conveyor with three chutes. The sorter is switched off, so the visitor decides where each parcel goes.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, box, clamp, ease, mesh, mix, solid, type Piece } from '../kit';
+import { Crowd, box, chase, clamp, ease, mesh, mix, peg, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -41,10 +41,11 @@ export function build(): Piece {
     const g = new THREE.BoxGeometry(1.5, 0.1, 2.9).rotateX(0.27);
     return g.translate(0, 0.86, Z + 2.2);
   })();
-  const slots: THREE.Mesh[][] = [], bins: THREE.Group[] = [];
+  const slots: THREE.Mesh[][] = [], bins: THREE.Group[] = [], slides: THREE.MeshStandardMaterial[] = [];
   const parcel = new RoundedBoxGeometry(0.95, 0.8, 0.95, 3, 0.06), strap = new THREE.BoxGeometry(0.2, 0.82, 0.97);
   LANES.forEach((x, k) => {
-    const c = mesh(chute, paints[k]);
+    slides.push(solid(COLOURS[k], { roughness: 0.65, emissive: '#e2ff3d', emissiveIntensity: 0 }));
+    const c = mesh(chute, slides[k]);
     c.position.x = x;
     group.add(c);
     for (const s of [-0.8, 0.8]) { const r = mesh(new THREE.BoxGeometry(0.1, 0.3, 2.9).rotateX(0.27).translate(0, 0.98, Z + 2.2), ink); r.position.x = x + s; group.add(r); }
@@ -75,11 +76,24 @@ export function build(): Piece {
   });
   const paintParcel = (p: Parcel, c: number) => { p.colour = c; (p.m.children[0] as THREE.Mesh).material = paints[c]; };
 
-  let right = 0, wrong = 0, shake = 0, shakeLane = 0, touched = false;
-  const tag = (p: Parcel) => { if (p.lane < 0 && p.x < LANES[2] - 0.1) { p.tagged = true; p.hop = 1; touched = true; tick(); } };
+  let right = 0, wrong = 0, shake = 0, shakeLane = 0, touched = false, over: Parcel | undefined, wanted = false;
+  /** The chute a parcel would take if it were pushed now. */
+  const chuteFor = (p: Parcel) => LANES.findIndex((x) => p.x < x - 0.1);
+  const loose = (p?: Parcel) => !!p && p.lane < 0 && !p.tagged && p.x > -5.2 && chuteFor(p) >= 0;
+  const tag = (p: Parcel) => {
+    if (!loose(p)) return;
+    // The first push starts the count, with empty bins.
+    if (!touched) { touched = true; right = wrong = 0; slots.flat().forEach((m) => { m.visible = false; }); }
+    p.tagged = true; p.hop = 1;
+    tick();
+  };
+  /** The parcel that's about to pass the chute of its own colour. */
+  const best = () => parcels.filter((p) => loose(p) && chuteFor(p) === p.colour).sort((a, b) => LANES[a.colour] - a.x - (LANES[b.colour] - b.x))[0];
+  const hand = peg(group, -2.7, TOP + 0.85, Z);
   const land = (p: Parcel) => {
     const k = p.lane;
-    if (k === p.colour) right++; else { wrong++; shake = 1; shakeLane = k; }
+    if (k !== p.colour) { shake = 1; shakeLane = k; }
+    if (p.tagged) { if (k === p.colour) right++; else wrong++; }
     const free = slots[k].find((m) => !m.visible) ?? (slots[k].forEach((m) => { m.visible = false; }), slots[k][0]);
     free.material = paints[p.colour];
     free.visible = true;
@@ -92,14 +106,18 @@ export function build(): Piece {
     group,
     targets: parcels.map((p) => p.m),
     tap(m) { const p = parcels.find((q) => q.m === m); if (p) tag(p); },
-    press() {
-      // The parcel closest to its own chute.
-      const next = parcels.filter((p) => p.lane < 0 && !p.tagged && p.x > -5.2 && p.x < LANES[p.colour]).sort((a, b) => LANES[a.colour] - a.x - (LANES[b.colour] - b.x))[0];
-      if (next) tag(next);
-    },
-    status: () => (!touched ? '' : right + wrong === 0 ? 'On its way.' : wrong ? `${right} sorted, ${wrong} in the wrong bin` : `${right} sorted`),
+    can: (m) => loose(parcels.find((q) => q.m === m)),
+    hover(m) { over = parcels.find((q) => q.m === m); },
+    tags: [{ label: 'Push', on: hand, press() { const p = best(); if (p) tag(p); else wanted = true; } }],
+    status: () => (!touched || right + wrong === 0 ? '' : wrong ? `${right} right, ${wrong} wrong` : `${right} right`),
     update({ dt, p: scroll, time }) {
-      const auto = scroll > 0.5 && !touched;
+      const auto = scroll > 0.55 && !touched, next = best();
+      if (next) {
+        hand.position.x = chase(hand.position.x, next.x, 9, dt);
+        if (wanted) { wanted = false; tag(next); }
+      }
+      const lit = loose(over) ? chuteFor(over!) : -1;
+      slides.forEach((m, k) => { m.emissiveIntensity = chase(m.emissiveIntensity, k === lit ? 0.55 : 0, 14, dt); });
       for (let i = 0; i < 16; i++) stripes.put(i, ((i * 0.8 + time * SPEED) % 12.8) - 6.2, TOP - 0.005, Z);
       stripes.done();
       for (const p of parcels) {
@@ -110,7 +128,7 @@ export function build(): Piece {
           const k = LANES.findIndex((x) => before < x && p.x >= x);
           if (k >= 0 && (p.tagged || (auto && k === p.colour))) { p.lane = k; p.t = 0; }
           if (p.x > 6.6) p.x = Math.min(...parcels.filter((q) => q.lane < 0).map((q) => q.x)) - GAP;
-          p.m.position.set(p.x, TOP + 0.4 + Math.sin(Math.PI * p.hop) * 0.5, Z);
+          p.m.position.set(p.x, TOP + 0.4 + Math.sin(Math.PI * p.hop) * 0.5 + (p === over && loose(p) ? 0.12 : 0), Z);
           p.m.rotation.set(0, 0, 0);
           p.m.visible = p.x > -6.2;
         } else {

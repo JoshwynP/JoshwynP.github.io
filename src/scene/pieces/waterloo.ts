@@ -90,33 +90,44 @@ export function build(): Piece {
     b.g.position.y = Math.abs(Math.sin(b.step)) * 0.07 * s * b.g.scale.x;
     return far - stop;
   };
-  let mad = 0, honks = 0, moved = false, closing = false;
-  const ball = new THREE.Vector3(NaN);
-  const shout = () => { mad = 1; honks++; honk(); };
+  // Keeps two birds from standing in the same place.
+  const apart = (a: THREE.Vector3, b: THREE.Vector3, far: number, share: number) => {
+    const d = Math.hypot(b.x - a.x, b.z - a.z) || 0.01, push = Math.max(0, far - d) / d;
+    a.x -= (b.x - a.x) * push * share; a.z -= (b.z - a.z) * push * share;
+    b.x += (b.x - a.x) * push * (1 - share); b.z += (b.z - a.z) * push * (1 - share);
+  };
+  let mad = 0, seen = 0, after = false;
+  const shout = () => { mad = 1; honk(); };
   return {
     group,
+    serve: true,
+    yard: [-6, 6.5, -5, 4.5],
     targets: [big.g, ...small.map((b) => b.g)],
     tap() { shout(); },
-    press() { shout(); },
-    status: () => (honks > 5 ? 'It has had enough of you.' : ''),
-    update({ dt, time, here, spot }) {
-      // Follow the ball once somebody has hit it.
-      if (here) {
-        if (Number.isNaN(ball.x)) ball.copy(spot);
-        if (ball.distanceTo(spot) > 0.4) moved = true;
-      } else { ball.set(NaN, 0, 0); moved = false; }
-      if (moved) { to.set(clamp(spot.x, -9, 6.5), 0, clamp(spot.z, -5, 4.5)); }
-      else to.copy(big.g.position);
-      const left = walk(big, to, 2.1, 2.7, dt);
-      if (moved && left > 1) closing = true;
-      if (closing && left < 0.1) { closing = false; if (here) shout(); }
-      small.forEach((b, i) => walk(b, i ? small[i - 1].g.position : big.g.position, i ? 1.05 : 2.5, 3.3, dt));
+    tags: [{ label: 'Honk', on: big.g, up: 3.75, press: shout }],
+    update({ dt, time, here, spot, hits }) {
+      // It only cares about the ball once somebody has hit it, and it honks once when it gets there.
+      if (!here) { after = false; seen = 0; }
+      if (hits > seen) { seen = hits; after = true; }
+      const near = Math.hypot(spot.x - big.g.position.x, spot.z - big.g.position.z);
+      if (here && seen) to.copy(spot).setY(0); else to.copy(big.g.position);
+      const left = walk(big, to, 2.1, 2.9, dt);
+      if (here && seen && near < 2) {
+        // Too close: turn to look at it and back away.
+        way.subVectors(to, big.g.position).setY(0).normalize();
+        const want = Math.atan2(-way.z, way.x), off = Math.atan2(Math.sin(want - big.g.rotation.y), Math.cos(want - big.g.rotation.y));
+        big.g.rotation.y += off * (1 - Math.exp(-dt * 6));
+        big.g.position.addScaledVector(way, -Math.min(2 - near, 1) * 2 * dt);
+      }
+      if (after && left < 0.15 && spot.y < 1) { after = false; shout(); }
+      small.forEach((b, i) => walk(b, i ? small[i - 1].g.position : big.g.position, i ? 1.05 : 2.5, 3.5, dt));
+      small.forEach((b, i) => { apart(big.g.position, b.g.position, 1.7, 0); small.slice(i + 1).forEach((c) => apart(b.g.position, c.g.position, 0.85, 0.5)); });
 
       mad = Math.max(0, mad - dt * 0.9);
       const flap = Math.sin(time * 26) * clamp(mad * 2);
       big.wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * (clamp(mad * 3) * 0.95 + flap * 0.4); });
       const calm = 1 - clamp(mad * 3);
-      big.neck.rotation.z = chase(big.neck.rotation.z, mad > 0 ? -0.5 : 0.05 * Math.sin(time * 1.1) - (moved && left < 0.1 ? 0.1 : 0), 10, dt);
+      big.neck.rotation.z = chase(big.neck.rotation.z, mad > 0 ? -0.5 : 0.05 * Math.sin(time * 1.1) - (seen && left < 0.1 ? 0.1 : 0), 10, dt);
       big.neck.rotation.y = calm * Math.sin(time * 0.7) * 0.45;
       small.forEach((b, i) => { b.neck.rotation.y = Math.sin(time * 1.4 + i * 2) * 0.5; });
     },

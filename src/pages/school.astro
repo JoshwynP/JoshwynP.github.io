@@ -14,7 +14,7 @@ import { school } from '../data/story';
       <ol class="rows">
         <li>
           <div><h2>{education.school}</h2><p>{education.degree}</p><p>{education.when}</p></div>
-          <p>Courses include {education.courses}.</p>
+          <div><p>Courses include {education.courses}.</p><p>I started with a President's Scholarship of Distinction.</p></div>
         </li>
         {leadership.map((j) => (
           <li>
@@ -25,12 +25,14 @@ import { school } from '../data/story';
       </ol>
     </div>
   </section>
-  <Onward href="/jobs/" surface="sky" label="What I did between terms" title="Jobs" />
+  <Onward href="/jobs/" surface="sky" label="Six co-op terms" title="Jobs" />
 </Base>
 <style>
   .rows { list-style: none; border-top: var(--rule) solid #fff; }
   .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px clamp(28px, 6vw, 110px); padding-block: clamp(24px, 2.8vw, 46px); border-bottom: var(--rule) solid #fff; }
   .rows h2 { font-size: clamp(26px, 3vw, 52px); margin-bottom: 12px; }
+  .rows p + p { margin-top: 12px; }
+  .rows h2 + p { margin-top: 0; }
   .rows ul { list-style: none; display: grid; gap: 14px; align-content: start; }
   @media (max-width: 860px) { .rows > li { grid-template-columns: minmax(0, 1fr); } }
 </style>

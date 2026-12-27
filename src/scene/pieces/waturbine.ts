@@ -1,7 +1,7 @@
 // A small turbine charging a battery through a controller, which cuts the charge once the battery is full.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, box, chase, clamp, during, mesh, mix, noise, solid, type Piece } from '../kit';
+import { Crowd, box, chase, clamp, during, mesh, mix, noise, peg, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 import { blade } from './liftwerx';
@@ -69,22 +69,30 @@ export function build(): Piece {
   streaks.castShadow = false;
   group.add(streaks);
 
-  let wind = 0.25, speed = 0.3, charge = 0.12, flow = 0, blow = 0, touched = false, held = false;
-  const gust = () => { wind = Math.min(1.6, wind + 0.75); touched = true; tick(); };
+  let wind = 0.25, speed = 0.3, charge = 0.12, level = 0.12, flow = 0, blow = 0, touched = false, held = false;
+  const gust = () => {
+    // The first gust starts from a nearly empty battery, and a full one drains so it can go again.
+    if (!touched || held) charge = 0.1;
+    held = false;
+    wind = Math.min(1.7, wind + 0.85);
+    touched = true;
+    tick();
+  };
   return {
     group,
     targets: [mill, pack, unit],
-    tap(m) { if (m === pack) { charge = 0; held = false; touched = true; tick(); } else gust(); },
-    press() { gust(); },
-    status: () => (!touched ? '' : held ? 'Battery full, so the controller stopped charging.' : `Battery at ${Math.round(charge * 100)}%`),
+    tap() { gust(); },
+    tags: [{ label: () => (held && touched ? 'Again' : 'Wind'), on: peg(mill, 0, 6.75, 0), press: gust }],
+    status: () => (!touched ? '' : held ? 'Battery full, charging stopped' : `Battery ${Math.round(level * 100)}%`),
     update({ dt, p }) {
       wind = chase(wind, 0.25 + (touched ? 0 : p * 0.5), 0.55, dt);
       speed = chase(speed, wind, 2.2, dt);
       rotor.rotation.z -= dt * speed * 9;
       if (!touched) charge = mix(0.12, 1, during(p, 0.35, 0.95));
-      else if (!held) charge = Math.min(1, charge + dt * speed * 0.085);
+      else if (!held) charge = Math.min(1, charge + dt * speed * 0.17);
+      level = chase(level, charge, 6, dt);
       held = charge >= 1;
-      for (let i = 0; i < CELLS; i++) cells.setColorAt(i, c.copy(empty).lerp(full, clamp(charge * CELLS - i)));
+      for (let i = 0; i < CELLS; i++) cells.setColorAt(i, c.copy(empty).lerp(full, clamp(level * CELLS - i)));
       cells.instanceColor!.needsUpdate = true;
       led.color.set(held ? '#e4502e' : '#e2ff3d');
       led.emissive.set(held ? '#e4502e' : '#e2ff3d');

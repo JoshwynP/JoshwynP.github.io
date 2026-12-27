@@ -1,13 +1,13 @@
 // The capstone board, the inside of its FPGA laid out on the ground, and a chipping sparrow for it to listen to.
 import * as THREE from 'three';
 import { cells } from '../../scripts/tiles';
-import { Crowd, chase, clamp, during, mesh, picture, solid, type Assets, type Piece } from '../kit';
+import { Crowd, box, chase, clamp, during, mesh, peg, picture, solid, type Assets, type Piece } from '../kit';
 import { chirp, talking, traffic } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
-  pitch: 42, w: 5.6, h: 5.2, lift: 0.8, sun: [-52, 36],
-  wide: { x: 0.43, y: -0.07, fw: 0.52, fh: 0.8 },
+  pitch: 42, w: 5.6, h: 5.6, lift: 0.95, sun: [-52, 36],
+  wide: { x: 0.43, y: -0.01, fw: 0.52, fh: 0.76 },
   title: { wide: { x: -0.925, y: 0, w: 0.86 }, tall: { x: -0.9, y: -0.2, w: 1.5 } },
   tall: { x: 0.02, y: 0.24, fw: 0.94, fh: 0.6, h: 6.3 },
 };
@@ -91,7 +91,7 @@ function sparrow() {
 export function build(assets: Assets): Piece {
   const group = new THREE.Group();
   const board = makeBoard(assets.board);
-  board.position.set(0.5, 1.7, -2.5);
+  board.position.set(0.2, 1.7, -3.1);
   group.add(board);
 
   // One block for each group of eight logic cells. Its height is how many of them are used.
@@ -108,38 +108,58 @@ export function build(assets: Assets): Piece {
   });
   const field = new Crowd(new THREE.BoxGeometry(0.235, 1, 0.13).translate(0, 0.5, 0), solid('#ffffff', { roughness: 0.6 }), list.length);
   list.forEach((t, i) => field.setColorAt(i, colours[t.owner]));
-  field.position.set(-0.4, 0, 2.6);
+  field.position.set(-0.2, 0, 1.7);
+  field.scale.z = 0.82;
   group.add(field);
 
   const bird = sparrow();
   bird.scale.setScalar(1.05);
-  bird.position.set(4.35, 0, 1.5);
-  bird.rotation.y = Math.PI * 0.86;
+  bird.position.set(-3, 0, 5);
+  bird.rotation.y = -0.45;
   group.add(bird);
+  // The other two sounds to play it: somebody talking, and a car.
+  const ink = solid('#1a1023'), talk = new THREE.Group(), car = new THREE.Group();
+  const says = new THREE.Shape([[-0.75, -0.42], [-0.3, -0.42], [-0.5, -0.85], [0.15, -0.42], [0.75, -0.42], [0.75, 0.5], [-0.75, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)));
+  talk.add(mesh(new THREE.ExtrudeGeometry(says, { depth: 0.22, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.05, bevelSegments: 3 }).translate(0, 0.95, -0.11), solid('#ffffff')));
+  for (const x of [-0.36, 0, 0.36]) talk.add(mesh(new THREE.SphereGeometry(0.11, 14, 10).translate(x, 1, 0.17), ink));
+  const paintwork = solid('#8cc0ff', { roughness: 0.4 });
+  const low = box(1.75, 0.42, 0.85, paintwork), top = box(0.95, 0.4, 0.75, solid('#22304a', { roughness: 0.25 }));
+  low.position.y = 0.2; top.position.set(-0.08, 0.6, 0);
+  car.add(low, top);
+  for (const x of [-0.52, 0.52]) for (const z of [-0.42, 0.42]) car.add(mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 20).rotateX(Math.PI / 2).translate(x, 0.22, z), ink));
+  talk.position.set(-0.1, 0, 5.1);
+  talk.rotation.y = -0.2;
+  car.position.set(2.9, 0, 5.1);
+  car.rotation.y = 0.35;
+  group.add(talk, car);
   // The recorder it wakes up, with a light on the front.
   const recorder = new THREE.Group(), lamp = solid('#e4502e', { emissive: '#ff3010', emissiveIntensity: 0 });
   recorder.add(mesh(new THREE.BoxGeometry(1.25, 1.5, 0.5).translate(0, 0.75, 0), solid('#0f3d2e')));
   recorder.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 20).rotateX(Math.PI / 2).translate(0, 1.05, 0.27), solid('#1a1023')));
   const light = mesh(new THREE.SphereGeometry(0.13, 16, 12).translate(0, 0.42, 0.26), lamp);
   recorder.add(light);
-  recorder.position.set(4.35, 0, 3.75);
+  recorder.position.set(4.35, 0, 2.6);
   recorder.rotation.y = -0.25;
   group.add(recorder);
 
   // A sound runs through the audio blocks first, then the neural network, and then there's an answer.
   const sounds = [{ play: chirp, long: 1.3, yes: true }, { play: talking, long: 1.3, yes: false }, { play: traffic, long: 1.8, yes: false }];
-  let heard = -1, since = 99, wake = 0, met = false;
-  const listen = (k: number, loud = true) => { heard = k; since = 0; if (loud) sounds[k].play(); };
+  const now = () => performance.now() / 1000, things = [bird, talk, car];
+  let heard = -1, from = -99, wake = 0;
+  const listen = (k: number) => { heard = k; from = now(); sounds[k].play(); };
   const DONE = 2.1;
   return {
     group,
-    targets: [bird, recorder],
-    tap(m) { if (m === bird) listen(0); },
-    press: (k) => listen(k),
-    status: () => (heard < 0 || !met ? '' : since < DONE ? 'Listening...' : sounds[heard].yes ? "That's the sparrow. Recorder on." : 'Not the sparrow. Back to sleep.'),
-    update({ p, time, dt, here }) {
-      if (here && !met) met = true;
-      since += dt;
+    targets: things,
+    tap(m) { listen(things.indexOf(m as THREE.Group)); },
+    tags: [
+      { label: 'Sparrow', on: peg(bird, 0, 1.75, 0), press: () => listen(0) },
+      { label: 'Talking', on: peg(talk, 0, 1.5, 0), press: () => listen(1) },
+      { label: 'Traffic', on: peg(car, 0, 1, 0), press: () => listen(2) },
+    ],
+    status: () => (heard < 0 ? '' : now() - from < DONE ? 'Listening' : sounds[heard].yes ? 'Sparrow detected, recorder on' : 'No sparrow, recorder off'),
+    update({ p, time, dt }) {
+      const since = now() - from;
       const grow = 0.45 + p * 1.1, on = heard >= 0 && since < DONE + 0.4;
       list.forEach((t, i) => {
         let h = 0.03 + (t.used / 8) * (t.owner === 2 ? 1.15 : 0.62) * during(grow, t.wait * 0.7, t.wait * 0.7 + 0.35), glow = 0;
@@ -161,6 +181,8 @@ export function build(assets: Assets): Piece {
       const sing = heard === 0 && since < 1.3;
       bird.position.y = sing ? Math.abs(Math.sin(since * 14)) * 0.1 : Math.max(0, Math.sin(time * 1.3) - 0.93) * 3;
       bird.rotation.z = sing ? 0.12 : 0;
+      talk.position.y = heard === 1 && since < 1.3 ? Math.abs(Math.sin(since * 12)) * 0.12 : 0;
+      car.position.y = heard === 2 && since < 1.8 ? Math.abs(Math.sin(since * 20)) * 0.04 : 0;
       board.rotation.set(0.5 - p * 0.18, -0.3 + p * 0.34, 0.03 * Math.sin(time * 0.7));
       board.position.y = 2.1 + 0.08 * Math.sin(time * 0.9);
     },

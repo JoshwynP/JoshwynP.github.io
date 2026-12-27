@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Lettering } from '../../lib/lettering';
-import { Crowd, chase, clamp, ease, flat, letterGeometry, mesh, mix, paint, solid, type Assets, type Piece } from '../kit';
+import { Crowd, chase, clamp, ease, flat, letterGeometry, mesh, mix, paint, solid, type Assets, peg, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -47,24 +47,28 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
 
   const w = [1, -1, 0], v = [7, -4, 5];
   const ball = new THREE.Vector3(), index = () => (w[0] + 1) * 9 + (w[1] + 1) * 3 + w[2] + 1;
+  const start = new THREE.Vector3(), a0 = spot(index()), side = peg(group, 4.2, 0.6, 3.4);
+  ball.set(a0[0], 1, a0[1]);
+  start.copy(ball);
   let from = index(), to = from, hop = 1, touched = false, wait = 2.4, last = 0;
   const set = (i: number) => {
     w[i] = w[i] === 1 ? -1 : w[i] + 1;
     dials[i].turn = 1;
+    // It hops from wherever it is, even halfway through the last hop.
+    start.copy(ball);
     from = to; to = index(); hop = 0;
   };
-  const show = (n: number) => (n < 0 ? `(${n})` : `${n}`);
+  const show = (n: number) => (n < 0 ? `(−${-n})` : `${n}`);
   return {
     group,
     ball,
     targets: dials.map((d) => d.g),
     tap(m) { set(dials.findIndex((d) => d.g === m)); touched = true; tick(); },
-    press(k) {
-      touched = true;
-      tick();
-      if (k) v.forEach((_, i) => { v[i] = Math.floor(Math.random() * 19) - 9; }); else set(last++ % 3);
-    },
-    status: () => (touched ? `${v.map((n, i) => `${show(n)} × ${show(w[i])}`).join(' + ')} = ${v.reduce((a, n, i) => a + n * w[i], 0)}` : ''),
+    tags: [
+      { label: 'Change', on: () => dials[last % 3].g, up: 1.15, press() { touched = true; tick(); set(last++ % 3); } },
+      { label: 'New inputs', on: side, press() { touched = true; tick(); v.forEach((_, i) => { v[i] = Math.floor(Math.random() * 19) - 9; }); } },
+    ],
+    status: () => `${v.map((n, i) => `${show(n)} × ${show(w[i])}`).join(' + ')} = ${String(v.reduce((a, n, i) => a + n * w[i], 0)).replace('-', '−')}`,
     update({ dt }) {
       wait -= dt;
       if (!touched && wait < 0) { wait = 2.4; set(last++ % 3); }
@@ -85,8 +89,8 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
         d.body.material = faces[w[i] + 1];
         d.marks.forEach((m, k) => { m.visible = k === w[i] + 1; });
       });
-      const a = spot(from), b = spot(to), t = ease(hop);
-      ball.set(mix(a[0], b[0], t), mix(height[from], height[to], t) + Math.sin(Math.PI * hop) * 2.2, mix(a[1], b[1], t));
+      const b = spot(to), t = ease(hop);
+      ball.set(mix(start.x, b[0], t), mix(start.y, height[to], t) + Math.sin(Math.PI * hop) * 2.2, mix(start.z, b[1], t));
     },
   };
 }
