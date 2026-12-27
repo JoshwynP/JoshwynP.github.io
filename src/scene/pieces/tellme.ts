@@ -47,7 +47,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
 
   const w = [1, -1, 0], v = [7, -4, 5];
   const ball = new THREE.Vector3(), index = () => (w[0] + 1) * 9 + (w[1] + 1) * 3 + w[2] + 1;
-  const start = new THREE.Vector3(), a0 = spot(index()), side = peg(group, 4.2, 0.6, 3.4);
+  const start = new THREE.Vector3(), a0 = spot(index()), side = peg(group, 4.1, 0.1, 6.1);
   ball.set(a0[0], 1, a0[1]);
   start.copy(ball);
   let from = index(), to = from, hop = 1, touched = false, wait = 2.4, last = 0;

@@ -73,7 +73,7 @@ const here = (href: string) => Astro.url.pathname.startsWith(href);
   const place = () => {
     const y = scrollY, up = y < last - 2, down = y > last + 2;
     const scene = root.classList.contains('live') ? document.querySelector<HTMLElement>('[data-scene]') : null;
-    const over = !!scene && scene.getBoundingClientRect().bottom > innerHeight * 0.4;
+    const over = !!scene && scene.getBoundingClientRect().bottom > innerHeight * 0.4 && (scene.classList.contains('journey') || y < 60);
     header.classList.toggle('over', over);
     header.classList.toggle('stuck', !over && (y > 160 || (y > 0 && header.classList.contains('stuck'))));
     if (up) header.classList.add('shown');

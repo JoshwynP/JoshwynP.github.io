@@ -61,6 +61,7 @@ export function build(): Piece {
       }
       flags[k].visible = true;
       flags[k].scale.y = 0.01;
+      flags[k].scale.x = q.at === LENGTH ? -1 : 1; // the last one would point off the edge
       flags[k].position.set(X + q.at * U, 0, (q.task - 1) * GAP + 0.68);
     });
   };
@@ -74,14 +75,14 @@ export function build(): Piece {
   let touched = false, now = 0;
   const room = (i: number) => run[i] < EASY[i] + MOST;
   const more = (i: number) => { if (room(i)) { run[i]++; touched = true; tick(); lay(); } };
-  const ends = run.map((_, r) => peg(group, X + 0.25, 0.85, (r - 1) * GAP - 0.2)), corner = peg(group, -X - 0.4, 1.1, -GAP - 0.6);
+  const ends = run.map((_, r) => peg(group, X - 0.1, 0.1, (r - 1) * GAP + 0.6)), corner = peg(group, -X - 0.4, 1.1, -GAP - 0.6);
   return {
     group,
     targets,
     can: (m) => room(m.userData.task),
     tap(m) { more(m.userData.task); },
     tags: [
-      ...ends.map((on, i) => ({ label: () => (room(i) ? '+1 ms' : ''), name: `+1 ms for task ${i + 1}`, on, press: () => more(i) })),
+      ...ends.map((on, i) => ({ label: () => (room(i) ? '+1 ms' : 'Max'), name: `+1 ms for task ${i + 1}`, on, press: () => more(i) })),
       { label: () => (touched ? 'Reset' : ''), on: corner, press() { EASY.forEach((n, i) => { run[i] = n; }); touched = false; tick(); lay(); } },
     ],
     status: () => (!touched ? '' : misses.length ? `${misses.length} missed deadline${misses.length > 1 ? 's' : ''}` : 'All deadlines met'),

@@ -96,7 +96,7 @@ export function build(): Piece {
     a.x -= (b.x - a.x) * push * share; a.z -= (b.z - a.z) * push * share;
     b.x += (b.x - a.x) * push * (1 - share); b.z += (b.z - a.z) * push * (1 - share);
   };
-  let mad = 0, seen = 0, after = false;
+  let mad = 0, seen = 0, after = false, since = 0;
   const shout = () => { mad = 1; honk(); };
   return {
     group,
@@ -108,7 +108,8 @@ export function build(): Piece {
     update({ dt, time, here, spot, hits }) {
       // It only cares about the ball once somebody has hit it, and it honks once when it gets there.
       if (!here) { after = false; seen = 0; }
-      if (hits > seen) { seen = hits; after = true; }
+      since += dt;
+      if (hits > seen) { seen = hits; after = true; since = 0; }
       const near = Math.hypot(spot.x - big.g.position.x, spot.z - big.g.position.z);
       if (here && seen) to.copy(spot).setY(0); else to.copy(big.g.position);
       const left = walk(big, to, 2.1, 2.9, dt);
@@ -119,9 +120,9 @@ export function build(): Piece {
         big.g.rotation.y += off * (1 - Math.exp(-dt * 6));
         big.g.position.addScaledVector(way, -Math.min(2 - near, 1) * 2 * dt);
       }
-      if (after && left < 0.15 && spot.y < 1) { after = false; shout(); }
-      small.forEach((b, i) => walk(b, i ? small[i - 1].g.position : big.g.position, i ? 1.05 : 2.5, 3.5, dt));
-      small.forEach((b, i) => { apart(big.g.position, b.g.position, 1.7, 0); small.slice(i + 1).forEach((c) => apart(b.g.position, c.g.position, 0.85, 0.5)); });
+      if (after && left < 0.15 && since > 1.45) { after = false; shout(); }
+      small.forEach((b, i) => walk(b, i ? small[i - 1].g.position : big.g.position, i ? 1.45 : 2.5, 3.5, dt));
+      small.forEach((b, i) => { apart(big.g.position, b.g.position, 1.7, 0); small.slice(i + 1).forEach((c) => apart(b.g.position, c.g.position, 1.2, 0.5)); });
 
       mad = Math.max(0, mad - dt * 0.9);
       const flap = Math.sin(time * 26) * clamp(mad * 2);

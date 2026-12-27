@@ -11,7 +11,7 @@ export const shot: Shot = {
   pitch: 42, w: 5.7, h: 5, lift: 0.8, sun: [-52, 38],
   wide: { x: 0.45, y: 0, fw: 0.52, fh: 0.84 },
   title: { wide: { x: -0.925, y: 0.04, w: 0.84 }, tall: { x: -0.9, y: -0.2, w: 1.5 } },
-  ball: { wide: [-0.08, -0.7], tall: [0.84, 0.1] },
+  ball: { wide: [-0.03, -0.74], tall: [0.84, 0.1] },
   tall: { x: 0, y: 0.26, fw: 0.95, fh: 0.62 },
 };
 export function build(assets: Assets, letters: Record<string, Lettering>): Piece {

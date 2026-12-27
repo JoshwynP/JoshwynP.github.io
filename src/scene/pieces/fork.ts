@@ -17,7 +17,7 @@ export const shot: Shot = {
   wide: { x: 0, y: 0.16, fw: 0.94, fh: 0.74 },
   tall: { x: 0, y: 0.2, fw: 0.94, fh: 0.74, w: 4.7, h: 7.4 },
   title: { wide: { x: -0.93, y: 0, w: 0.4 }, tall: { x: -0.9, y: -0.42, w: 0.4 } },
-  ball: { wide: [0.22, -0.8], tall: [0.8, -0.04] },
+  ball: { wide: [0.62, 0], tall: [0.8, -0.04] },
 };
 export function build(assets: Assets, letters: Record<string, Lettering>): Piece {
   const group = new THREE.Group(), white = paintMaterial('#ffffff');

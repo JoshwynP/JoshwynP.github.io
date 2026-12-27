@@ -21,7 +21,7 @@ const weights = [-1, 0, 1];
 <script>
   const fig = document.querySelector<HTMLElement>('.tl')!;
   const spots = [...fig.querySelectorAll<HTMLElement>('.table span')], answer = fig.querySelector('.answer')!;
-  const w = [1, -1, 0], sign = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
+  const w = [1, -1, 0], sign = (n: number) => (n < 0 ? `−${-n}` : `${n}`), inBrackets = (n: number) => (n < 0 ? `(${sign(n)})` : `${n}`);
   function draw() {
     const v = [0, 1, 2].map((i) => {
       const n = Number((document.getElementById(`v${i}`) as HTMLInputElement).value);
@@ -33,7 +33,7 @@ const weights = [-1, 0, 1];
       const total = v[0] * (Math.floor(k / 9) - 1) + v[1] * ((Math.floor(k / 3) % 3) - 1) + v[2] * ((k % 3) - 1);
       s.textContent = sign(total);
       s.classList.toggle('on', k === pick);
-      if (k === pick) answer.textContent = `Slot ${pick + 1} of 27: ${v.map((n, i) => `${sign(n)} × ${w[i] > 0 ? '+1' : sign(w[i])}`).join(' + ')} = ${sign(total)}`;
+      if (k === pick) answer.textContent = `Slot ${pick + 1} of 27: ${v.map((n, i) => `${inBrackets(n)} × ${inBrackets(w[i])}`).join(' + ')} = ${sign(total)}`;
     });
   }
   fig.addEventListener('input', draw);

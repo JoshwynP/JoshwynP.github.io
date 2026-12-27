@@ -44,15 +44,15 @@ const tasks = [
       for (let x = 0; x < LENGTH; x += t.period) g.fillRect(x * u, y, 1, row - 12); // each new deadline
       g.fillStyle = colours[i];
       slots.forEach((s, x) => { if (s === i) g.fillRect(x * u, y + 8, u + 0.5, row - 22); });
-      misses.filter((m) => m.task === i).forEach((m) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(m.at * u, y + 10); g.lineTo(m.at * u - 7, y); g.lineTo(m.at * u + 7, y); g.fill(); });
+      misses.filter((m) => m.task === i).forEach((m) => { g.fillStyle = '#fff'; const x = Math.min(m.at * u, W - 7); g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x - 7, y); g.lineTo(x + 7, y); g.fill(); });
     });
     g.fillStyle = '#fff';
     g.font = '14px "Special Gothic Variable", sans-serif';
     [0, 30, 60, 90, 120].forEach((x) => { g.textAlign = x === 0 ? 'left' : x === LENGTH ? 'right' : 'center'; g.fillText(x === 0 ? '0' : `${x} ms`, x * u, H - 4); });
-    const load = Math.round(tasks.reduce((n, t) => n + t.run / t.period, 0) * 100);
+    const exact = tasks.reduce((n, t) => n + t.run / t.period, 0), full = exact > 1 + 1e-9, load = full ? Math.ceil(exact * 100 - 1e-6) : Math.round(exact * 100);
     result.textContent = misses.length
       ? `The tasks need ${load}% of the processor. ${misses.length} deadline${misses.length > 1 ? 's' : ''} missed in ${LENGTH} ms, marked in white.`
-      : `The tasks need ${load}% of the processor. ${load > 100 ? `No deadlines missed in the first ${LENGTH} ms, but it can't keep up for long.` : 'All deadlines met.'}`;
+      : `The tasks need ${load}% of the processor. ${full ? `No deadlines missed in the first ${LENGTH} ms, but it can't keep up for long.` : 'All deadlines met.'}`;
   }
   fig.addEventListener('input', draw);
   new ResizeObserver(draw).observe(canvas);

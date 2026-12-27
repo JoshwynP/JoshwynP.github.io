@@ -43,6 +43,8 @@ export function run(root: HTMLElement) {
     if (!go(a.hash.slice(1))) return;
     e.preventDefault();
     history.replaceState(null, '', a.hash);
+    // From the keyboard, carry on from the stop instead of the link.
+    if (e.detail === 0) sections.find((s) => `#${s.id}` === a.hash)?.focus({ preventScroll: true });
   }));
   world.stops.forEach((s) => { s.piece.go = (to) => { if (!go(to)) location.href = to; }; });
   // Tabbing into the text of another stop brings that stop into view.
@@ -51,7 +53,7 @@ export function run(root: HTMLElement) {
   function where(y: number) {
     // On a project page the scene plays itself in, and scrolling finishes it.
     if (still) return { at: data.findIndex((d) => d.id === still), p: 1 };
-    if (single) return { at: 0, p: clamp(0.35 * ease(clamp((time - 0.2) / 2.2)) + (y / Math.max(1, root.offsetHeight)) * 0.9) };
+    if (single) return { at: 0, p: 0.35 * ease(clamp((time - 0.2) / 2.2)) + 0.65 * clamp(y / (0.24 * Math.max(1, root.offsetHeight))) };
     const vh = frameHeight();
     let at = 0, p = 0;
     for (let i = 0; i < sections.length; i++) {
@@ -64,12 +66,15 @@ export function run(root: HTMLElement) {
     return { at, p };
   }
   // Turning a phone or resizing the window changes how tall everything is, so go back to the same moment.
-  let size = [innerWidth, frameHeight()];
+  let size = [innerWidth, frameHeight()], below = 0;
+  const bottom = () => root.offsetTop + root.offsetHeight;
+  addEventListener('scroll', () => { below = scrollY - bottom(); }, { passive: true });
   addEventListener('resize', () => {
     const next = [innerWidth, frameHeight()];
     if (next[0] === size[0] && next[1] === size[1]) return;
     size = next;
-    if (single || !started || !seen) return;
+    if (single || !started || over) return;
+    if (!seen) { if (below > -innerHeight) scrollTo({ top: bottom() + below, behavior: 'instant' }); return; }
     const k = Math.min(Math.floor(now.at), sections.length - 1), between = now.at - k;
     smooth = topOf(k, between ? 1 : now.p) + between * next[1];
     scrollTo({ top: smooth, behavior: 'instant' });
@@ -136,12 +141,14 @@ export function run(root: HTMLElement) {
     if (board.dataset.now === text) return;
     board.dataset.now = text;
     if (!text) return; // the old words stay while it fades out
-    board.setAttribute('aria-live', piece.busy?.() ? 'off' : 'polite');
+    board.setAttribute('aria-live', piece.busy?.() || !tags[world.stops.findIndex((x) => x.piece === piece)]?.box.classList.contains('used') ? 'off' : 'polite');
     board.textContent = text;
     if (href) board.append(' ', Object.assign(document.createElement('a'), { href, textContent: label }));
   }
 
   // ---- Tags ----
+  let flight: { from: THREE.Vector3; to: THREE.Vector3; t: number; at: number } | null = null;
+  const wordsOn = (t: Tag) => (typeof t.label === 'string' ? t.label : t.label());
   interface Pinned { tag: Tag; el: HTMLButtonElement; text: string; w: number; h: number }
   const tags = still ? [] : world.stops.map((s, k) => {
     const box = document.createElement('div'), list: Tag[] = [...(s.piece.tags ?? [])];
@@ -149,7 +156,7 @@ export function run(root: HTMLElement) {
     if (s.piece.serve) list.push({ label: () => (flight ? '' : 'Serve'), on: world.ball, up: 0.55, press: () => serve(s.piece) });
     sections[k].querySelector('.say')!.after(box);
     return { box, list: list.map((tag): Pinned => {
-      const el = Object.assign(document.createElement('button'), { type: 'button', className: 'tag', hidden: true });
+      const el = Object.assign(document.createElement('button'), { type: 'button', className: 'tag', textContent: wordsOn(tag), hidden: !wordsOn(tag) });
       if (tag.name) el.setAttribute('aria-label', tag.name);
       el.addEventListener('click', () => { box.classList.add('used'); tag.press(); });
       box.append(el);
@@ -160,9 +167,11 @@ export function run(root: HTMLElement) {
   function place(k: number) {
     const set = tags[k];
     if (!set?.list.length) return;
-    const W = canvas.clientWidth, H = canvas.clientHeight, floor = frameHeight() - 70, edge = 10, taken: number[][] = [];
+    const W = canvas.clientWidth, H = canvas.clientHeight, floor = frameHeight() - 70, edge = 10, taken: number[][] = [], say = says[k], board = boards[k];
+    const rect = (el: HTMLElement) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
+    taken.push(rect(say));
     for (const q of set.list) {
-      const text = typeof q.tag.label === 'string' ? q.tag.label : q.tag.label();
+      const text = wordsOn(q.tag);
       if (text !== q.text) {
         q.text = text;
         q.el.hidden = !text;
@@ -176,6 +185,10 @@ export function run(root: HTMLElement) {
       const px = ((anchor.x + 1) / 2) * W, py = ((1 - anchor.y) / 2) * H;
       let x = clamp(px - q.w / 2, edge, W - q.w - edge);
       let y = clamp(py - q.h - 12, 66, floor - q.h);
+      if (board?.classList.contains('on')) {
+        const [bx, by, bw, bh] = rect(board);
+        if (x < bx + bw + 4 && x + q.w + 4 > bx && y < by + bh + 4 && y + q.h + 4 > by) y = by + bh + 8;
+      }
       for (const [tx, ty, tw, th] of taken) if (x < tx + tw + 4 && x + q.w + 4 > tx && y < ty + th + 4 && y + q.h + 4 > ty) {
         // Move clear of the last one: above it, or beside it when that would run into the menu.
         if (ty - q.h - 6 >= 66) y = ty - q.h - 6; else x = px > tx + tw / 2 ? tx + tw + 5 : tx - q.w - 5;
@@ -235,7 +248,6 @@ export function run(root: HTMLElement) {
   }
 
   // Hitting the ball: it flies to where you click, takes two smaller bounces and stays there until you scroll on.
-  let flight: { from: THREE.Vector3; to: THREE.Vector3; t: number; at: number } | null = null;
   let drop = 0, dropping = !still && !world.stops[0].piece.ball;
   function moveBall(dt: number, at: number) {
     // On arrival the ball drops in and settles while the light swings round.
@@ -284,13 +296,16 @@ export function run(root: HTMLElement) {
     hit(to);
   }
 
+  let tapped = -1e4;
   root.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('a, button')) return;
     const piece = here(), [x, y] = spot(e);
     if (!piece) return;
     const got = pick(piece, x, y, matchMedia('(pointer: coarse)').matches ? 16 : 5);
+    if (got) tapped = e.timeStamp;
     if (got) { tags[Math.round(now.at)]?.box.classList.add('used'); return piece.tap?.(got.target, got.hit); }
-    if (piece.ball || piece.busy?.() || y > 0.94) return;
+    // The second half of a double click isn't meant for the ball.
+    if (piece.ball || piece.busy?.() || y > 0.94 || e.timeStamp - tapped < 450) return;
     hit(landing(piece, x, y));
   });
   addEventListener('pointermove', (e) => {
@@ -319,9 +334,9 @@ export function run(root: HTMLElement) {
   addEventListener('blur', () => { held.clear(); front?.nudge?.(0); });
 
   // ---- Sleeping while the scene is off screen or the tab is hidden ----
-  let ready = false, seen = true;
+  let ready = false, seen = true, over = false;
   const wake = () => {
-    const on = ready && seen && !document.hidden;
+    const on = ready && seen && !over && !document.hidden;
     if (on === awake && raf) return;
     awake = on;
     cancelAnimationFrame(raf);
@@ -331,8 +346,16 @@ export function run(root: HTMLElement) {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(root);
   document.addEventListener('visibilitychange', wake);
   // If the graphics card drops the page and doesn't come back, show the pictures.
+  const giveUp = () => {
+    over = true;
+    wake();
+    says.forEach((el) => { el.style.opacity = ''; el.classList.remove('away'); });
+    page.classList.remove('live', 'travelling');
+    root.classList.remove('running', 'playing', 'leaving');
+    if (seen) sections[Math.min(Math.round(now.at), sections.length - 1)].scrollIntoView({ behavior: 'instant' });
+  };
   let lost = 0;
-  canvas.addEventListener('webglcontextlost', () => { lost = window.setTimeout(() => page.classList.remove('live'), 2000); });
+  canvas.addEventListener('webglcontextlost', () => { lost = window.setTimeout(giveUp, 2000); });
   canvas.addEventListener('webglcontextrestored', () => clearTimeout(lost));
   if (still || location.search === '?debug') Object.assign(window, { world });
 

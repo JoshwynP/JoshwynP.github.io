@@ -174,7 +174,7 @@ export function build(assets: Assets): Piece {
       });
       field.done();
       field.instanceColor!.needsUpdate = true;
-      const yes = heard >= 0 && sounds[heard].yes && since > DONE && since < DONE + 6;
+      const yes = heard >= 0 && sounds[heard].yes && since > DONE;
       wake = chase(wake, yes ? 1 : 0, 9, dt);
       lamp.emissiveIntensity = wake * (1.3 + 0.7 * Math.sin(time * 7));
       recorder.position.y = yes ? Math.abs(Math.sin(clamp((since - DONE) * 1.4) * Math.PI)) * 0.5 : 0;

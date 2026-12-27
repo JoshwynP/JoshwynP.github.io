@@ -82,13 +82,14 @@ export class World {
         // On a phone the scene takes whatever is left between the menu and the name.
         const name = place.y + (s.title.length && ((place.w * stage.aspect) / em) * (s.title.length * 0.86 - 0.12)), overlap = shot.overlap ?? 0;
         if (shot.ball) shot = { ...shot, ball: { ...shot.ball, tall: [shot.ball.tall[0], name + shot.ball.tall[1]] } };
-        const low = name - overlap, high = Math.min(0.84, menu);
+        const low = name - overlap, high = Math.min(0.84, s.piece.status ? menu - 0.09 : menu);
         shot = { ...shot, tall: { ...shot.tall, y: (low + high) / 2, fh: Math.max(0.2, (high - low) / 2) } };
       }
       else if (!s.title.length && top !== undefined && !this.still) {
         // Nothing painted, so the scene gets the full width above the text.
         const low = top + 0.1, high = Math.min(0.86, menu);
-        shot = { ...shot, wide: { ...shot.wide, y: (low + high) / 2, fh: Math.min(shot.wide.fh, (high - low) / 2) } };
+        // The ball waits just above the text too.
+        shot = { ...shot, wide: { ...shot.wide, y: (low + high) / 2, fh: Math.min(shot.wide.fh, (high - low) / 2) }, ...(shot.ball && { ball: { ...shot.ball, wide: [shot.ball.wide[0], top + 0.05] as const } }) };
       }
       else if (!this.still && shot.wide.y + shot.wide.fh > menu) {
         const low = shot.wide.y - shot.wide.fh;

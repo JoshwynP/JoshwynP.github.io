@@ -19,6 +19,8 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--bottle); }
+/* A link to a stop has to land before anything starts to glide. */
+html:has([data-scene]:not(.running)) { scroll-behavior: auto; }
 body {
   margin: 0;
   font: 400 18px/1.5 'Special Gothic Variable', 'Helvetica Neue', Arial, sans-serif;

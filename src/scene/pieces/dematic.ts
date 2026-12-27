@@ -12,7 +12,7 @@ export const shot: Shot = {
 };
 const COLOURS = ['#ffffff', '#8cc0ff', '#ffa3c0'];
 const LANES = [-2.7, 0.2, 3.1], Z = -1.7, TOP = 1.3, SPEED = 1.15, START = -7.4, GAP = 2.05, COUNT = 7;
-interface Parcel { m: THREE.Group; colour: number; x: number; tagged: boolean; lane: number; t: number; hop: number }
+interface Parcel { m: THREE.Group; colour: number; x: number; tagged: boolean; goal: number; lane: number; t: number; hop: number }
 
 export function build(): Piece {
   const group = new THREE.Group();
@@ -72,23 +72,23 @@ export function build(): Piece {
     const m = new THREE.Group(), colour = [0, 2, 1, 0, 1, 2, 1][i];
     m.add(mesh(parcel, paints[colour]), mesh(strap, tape));
     group.add(m);
-    return { m, colour, x: START + i * GAP + 1.4, tagged: false, lane: -1, t: 0, hop: 0 };
+    return { m, colour, x: START + i * GAP + 1.4, tagged: false, goal: -1, lane: -1, t: 0, hop: 0 };
   });
   const paintParcel = (p: Parcel, c: number) => { p.colour = c; (p.m.children[0] as THREE.Mesh).material = paints[c]; };
 
-  let right = 0, wrong = 0, shake = 0, shakeLane = 0, touched = false, over: Parcel | undefined, wanted = false;
+  let right = 0, wrong = 0, shake = 0, shakeLane = 0, touched = false, over: Parcel | undefined;
   /** The chute a parcel would take if it were pushed now. */
-  const chuteFor = (p: Parcel) => LANES.findIndex((x) => p.x < x - 0.1);
+  const chuteFor = (p: Parcel) => LANES.findIndex((x) => p.x < x);
   const loose = (p?: Parcel) => !!p && p.lane < 0 && !p.tagged && p.x > -5.2 && chuteFor(p) >= 0;
-  const tag = (p: Parcel) => {
+  const tag = (p: Parcel, goal: number) => {
     if (!loose(p)) return;
     // The first push starts the count, with empty bins.
     if (!touched) { touched = true; right = wrong = 0; slots.flat().forEach((m) => { m.visible = false; }); }
-    p.tagged = true; p.hop = 1;
+    p.tagged = true; p.goal = goal; p.hop = 1;
     tick();
   };
-  /** The parcel that's about to pass the chute of its own colour. */
-  const best = () => parcels.filter((p) => loose(p) && chuteFor(p) === p.colour).sort((a, b) => LANES[a.colour] - a.x - (LANES[b.colour] - b.x))[0];
+  /** The parcel closest to the chute of its own colour. */
+  const best = () => parcels.filter((p) => loose(p) && p.x < LANES[p.colour]).sort((a, b) => LANES[a.colour] - a.x - (LANES[b.colour] - b.x))[0];
   const hand = peg(group, -2.7, TOP + 0.85, Z);
   const land = (p: Parcel) => {
     const k = p.lane;
@@ -105,17 +105,14 @@ export function build(): Piece {
   return {
     group,
     targets: parcels.map((p) => p.m),
-    tap(m) { const p = parcels.find((q) => q.m === m); if (p) tag(p); },
+    tap(m) { const p = parcels.find((q) => q.m === m); if (p) tag(p, chuteFor(p)); },
     can: (m) => loose(parcels.find((q) => q.m === m)),
     hover(m) { over = parcels.find((q) => q.m === m); },
-    tags: [{ label: 'Push', on: hand, press() { const p = best(); if (p) tag(p); else wanted = true; } }],
+    tags: [{ label: () => (best() ? 'Push' : ''), on: hand, press() { const p = best(); if (p) tag(p, p.colour); } }],
     status: () => (!touched || right + wrong === 0 ? '' : wrong ? `${right} right, ${wrong} wrong` : `${right} right`),
     update({ dt, p: scroll, time }) {
       const auto = scroll > 0.55 && !touched, next = best();
-      if (next) {
-        hand.position.x = chase(hand.position.x, next.x, 9, dt);
-        if (wanted) { wanted = false; tag(next); }
-      }
+      if (next) hand.position.x = chase(hand.position.x, next.x, 9, dt);
       const lit = loose(over) ? chuteFor(over!) : -1;
       slides.forEach((m, k) => { m.emissiveIntensity = chase(m.emissiveIntensity, k === lit ? 0.55 : 0, 14, dt); });
       for (let i = 0; i < 16; i++) stripes.put(i, ((i * 0.8 + time * SPEED) % 12.8) - 6.2, TOP - 0.005, Z);
@@ -126,7 +123,7 @@ export function build(): Piece {
           const before = p.x;
           p.x += SPEED * dt;
           const k = LANES.findIndex((x) => before < x && p.x >= x);
-          if (k >= 0 && (p.tagged || (auto && k === p.colour))) { p.lane = k; p.t = 0; }
+          if (k >= 0 && (p.tagged ? k === p.goal : auto && k === p.colour)) { p.lane = k; p.t = 0; }
           if (p.x > 6.6) p.x = Math.min(...parcels.filter((q) => q.lane < 0).map((q) => q.x)) - GAP;
           p.m.position.set(p.x, TOP + 0.4 + Math.sin(Math.PI * p.hop) * 0.5 + (p === over && loose(p) ? 0.12 : 0), Z);
           p.m.rotation.set(0, 0, 0);

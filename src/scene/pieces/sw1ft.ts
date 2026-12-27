@@ -57,7 +57,9 @@ export function build(): Piece {
 
   const left = () => state.filter((s) => !s.goal).length;
   const read = () => { try { return Number(localStorage.getItem('best')) || 0; } catch { return 0; } };
-  const now = () => performance.now() / 1000, sky = peg(group, layout[2][0], layout[2][1] + 1.15, layout[2][2]);
+  // Real time rather than frame time, so a slow computer doesn't get longer. It pauses while the scene is asleep.
+  let clock = 1, before = 0;
+  const now = () => clock, sky = peg(group, layout[2][0], layout[2][1] + 1.15, layout[2][2]);
   let playing = false, begun = 0, took = 0, best = 0, up = 9;
   return {
     group,
@@ -84,6 +86,9 @@ export function build(): Piece {
     tags: [{ label: () => (playing ? '' : took ? 'Again' : 'Play'), on: sky, press() { playing = true; begun = took = 0; up = 9; state.forEach((s) => { s.goal = 0; }); } }],
     status: () => (playing ? `${(begun ? now() - begun : 0).toFixed(1)} s, ${left()} left` : !took ? '' : `${took.toFixed(2)} s. ${!best || took < best ? 'New best' : `Best ${best.toFixed(2)} s`}`),
     update({ dt, time, here }) {
+      const t = performance.now() / 1000;
+      if (t - before < 0.5) clock += t - before;
+      before = t;
       if (!here && (playing || left() < state.length)) { playing = false; state.forEach((s) => { s.goal = 0; }); }
       // Stand them back up a moment after the last one falls.
       if (up < 0 && (up += dt) >= 0) { state.forEach((s) => { s.goal = 0; }); up = 9; }

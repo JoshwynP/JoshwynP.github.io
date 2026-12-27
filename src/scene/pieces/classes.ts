@@ -49,7 +49,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
       group.rotation.y = -0.2 + p * 0.22;
       list.forEach((b, i) => {
         b.out = chase(b.out, i === open ? 1 : i === over ? 0.16 : 0, 9, dt);
-        b.g.position.set(b.x, b.base + 0, b.out * 1.7);
+        b.g.position.set(b.x, b.base + 0, b.out * (i < 2 ? 0.8 : 1.7));
         b.g.rotation.y = b.turn * (1 - b.out);
       });
     },

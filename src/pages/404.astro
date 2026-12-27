@@ -12,9 +12,10 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 <style>
+  .wrap { width: 100%; }
   section { min-height: 100vh; display: grid; align-items: center; padding-block: 120px 60px; }
   h1 { font-size: clamp(56px, 11vw, 190px); max-width: 6em; }
   .line { display: block; height: calc(var(--rule) * 2); background: #fff; margin: 40px calc(-1 * var(--gutter)) 34px 0; min-height: 0; position: relative; }
-  .line i { position: absolute; right: calc(var(--gutter) + 4vw); top: 26px; width: 44px; aspect-ratio: 1; border-radius: 50%; background: var(--ball); box-shadow: 22px 24px 0 -5px rgb(42 6 56 / 0.4), inset -6px -6px 0 rgb(26 16 35 / 0.16); }
+  .line i { position: absolute; right: calc(var(--gutter) + 4vw); bottom: 100%; width: 44px; aspect-ratio: 1; border-radius: 50%; background: var(--ball); box-shadow: 22px 24px 0 -5px rgb(42 6 56 / 0.4), inset -6px -6px 0 rgb(26 16 35 / 0.16); }
   .button { margin-top: 24px; }
 </style>

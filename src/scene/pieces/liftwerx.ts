@@ -111,6 +111,8 @@ export function build(assets: Assets): Piece {
       if (m === me) { jump = 1; return; }
       if (next()?.m === m) raise();
     },
+    // On a phone the longest part would lie half off the screen.
+    arrange(tall) { parts[3].ground.x = tall ? 2.1 : 2.9; },
     can: (m) => m === me || next()?.m === m,
     tags: [{ label: () => (next() ? 'Lift' : 'Again'), on: () => next()?.top ?? above, press: raise }],
     status: () => (!touched ? '' : next() ? `${parts.filter((x) => x.up).length} of 4 parts up` : 'Crane ready'),

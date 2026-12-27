@@ -27,7 +27,7 @@ const line = stops.filter((s) => s.short);
     {stops.map((s, i) => {
       const H = i ? 'h2' : 'h1', picture = still(s.id);
       return (
-        <section class:list={['stop', s.surface, { first: !i, last: i === stops.length - 1, wide: !s.painted.length }]} id={s.id} data-stop data-ground={s.surface}>
+        <section class:list={['stop', s.surface, { first: !i, last: i === stops.length - 1, wide: !s.painted.length }]} id={s.id} tabindex="-1" data-stop data-ground={s.surface}>
           <div class="pin">
             <div class="say">
               <H class={s.painted.length ? 'name' : 'open'}>{s.title}</H>
@@ -60,6 +60,8 @@ const line = stops.filter((s) => s.short);
   .links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; font-weight: 700; }
   .links.big { gap: 10px; margin-top: 16px; }
 
+  .stop:focus { outline: none; }
+  .pin :global(.fallback) { width: calc(100% + var(--gutter)); max-width: none; }
   /* With 3D: one fixed view, and tall sections that scroll past in front of it. */
   :global(.live) .view { display: block; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--ground); }
   /* The view is as tall as the screen gets. The text keeps to the part an address bar never covers. */
