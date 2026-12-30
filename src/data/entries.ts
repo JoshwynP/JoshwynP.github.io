@@ -36,20 +36,20 @@ export interface Entry {
 
 type Label = Pick<Entry, 'label' | 'sub' | 'used'>;
 const work: Record<string, Label> = {
-  'magnet-forensics': { label: 'Magnet Forensics', sub: 'Software developer, 2026', used: { Software: 'C#, .NET, Blazor', Cloud: 'AWS, Terraform' } },
-  geotab: { label: 'Geotab', sub: 'Full stack developer, 2026', used: { Software: 'C#, TypeScript, React, SQL', Cloud: 'Google Cloud' } },
-  'liftwerx-vr': { label: 'LiftWerx', sub: 'VR developer, 2025', used: { Software: 'C#', '3D': 'Unity, Blender, SolidWorks' } },
-  cooperators: { label: 'The Co-operators', sub: 'Systems developer, 2024', used: { Software: 'REST APIs, databases', Cloud: 'AWS Lambda' } },
-  dematic: { label: 'Dematic', sub: 'Front-end developer, 2023 and 2024', used: { Software: 'HTML, CSS', '3D': '2D and 3D lessons' } },
+  'magnet-forensics': { label: 'Magnet Forensics', sub: 'Software developer', used: { Software: 'C#, .NET, Blazor', Cloud: 'AWS, Terraform' } },
+  geotab: { label: 'Geotab', sub: 'Full stack developer', used: { Software: 'C#, TypeScript, React, SQL', Cloud: 'Google Cloud' } },
+  'liftwerx-vr': { label: 'LiftWerx', sub: 'VR developer', used: { Software: 'C#', '3D': 'Unity, Blender, SolidWorks' } },
+  cooperators: { label: 'The Co-operators', sub: 'Systems developer', used: { Software: 'REST APIs, databases', Cloud: 'AWS Lambda' } },
+  dematic: { label: 'Dematic', sub: 'Front-end developer', used: { Software: 'HTML, CSS', '3D': '2D and 3D lessons' } },
 };
 /** In the order they run down the page, strongest hardware first. */
 const projectLabels: Record<string, Label> = {
-  chrysalis: { label: 'Chrysalis', sub: 'Neural network on a tiny FPGA, 2026', used: { Hardware: 'SystemVerilog, iCE40, nextpnr' } },
-  tellme: { label: 'TeLLMe', sub: 'Language model accelerator, 2026', used: { Hardware: 'SystemVerilog, cocotb, Vivado' } },
-  bert: { label: 'Integer-only BERT', sub: 'Transformer block in hardware, 2025', used: { Hardware: 'SystemVerilog, PYNQ, Vivado' } },
-  kernel: { label: 'Real-time kernel', sub: 'Written from scratch, 2025', used: { Systems: 'C, ARMv7 assembly' } },
-  clearcourse: { label: 'ClearCourse AI', sub: 'Course site, 2026', used: { Software: 'TypeScript, Next.js, SQL' } },
-  'sw1ft-shot': { label: 'Sw1ft Shot', sub: 'Unreal Engine game, 2024', used: { Software: 'C++', '3D': 'Unreal Engine 5' } },
+  chrysalis: { label: 'Chrysalis', sub: 'FPGA bird listener', used: { Hardware: 'SystemVerilog, iCE40, nextpnr' } },
+  tellme: { label: 'TeLLMe', sub: 'AI on an FPGA', used: { Hardware: 'SystemVerilog, cocotb, Vivado' } },
+  bert: { label: 'Integer BERT', sub: 'AI in hardware', used: { Hardware: 'SystemVerilog, PYNQ, Vivado' } },
+  kernel: { label: 'Real-time kernel', sub: 'C and assembly', used: { Systems: 'C, ARMv7 assembly' } },
+  clearcourse: { label: 'ClearCourse AI', sub: 'Course website', used: { Software: 'TypeScript, Next.js, SQL' } },
+  'sw1ft-shot': { label: 'Sw1ft Shot', sub: 'Unreal Engine game', used: { Software: 'C++', '3D': 'Unreal Engine 5' } },
 };
 
 const side = (id: string) => {
@@ -82,12 +82,12 @@ export async function entries(): Promise<Entry[]> {
     ...fromJobs,
     ...fromProjects,
     {
-      id: 'more', group: 'Projects', side: 'right', label: 'Seven more', sub: 'RISC-V, Tenstorrent, MPI and others',
-      used: { Hardware: 'Verilog, SystemVerilog, 7 nm flow', Systems: 'TT-Metal, C, MPI', Software: 'Python' },
+      id: 'more', group: 'Projects', side: 'right', label: 'Seven more', sub: 'RISC-V, MPI, others',
+      used: { Hardware: 'Verilog, 7 nm flow', Systems: 'TT-Metal, C, MPI', Software: 'Python' },
       title: 'Seven more projects', role: 'Mostly coursework', when: '', text: 'Smaller pieces of hardware and software. Ask me about any of them.', list: more,
     },
     {
-      id: 'waterloo', group: 'School', side: 'bottom', label: 'University of Waterloo', sub: 'Computer engineering, 2022 to 2027',
+      id: 'waterloo', group: 'School', side: 'bottom', label: 'Waterloo', sub: 'Class of 2027',
       used: { Hardware: 'Digital and AI hardware', Systems: 'Operating systems, compilers', Software: 'Deep learning, security' },
       title: education.school, role: education.degree, when: 'September 2022 to April 2027',
       text: "I'm in my last year of computer engineering. I've had Excellent Standing for five terms in a row and got Term Distinction in 4A.",
@@ -98,17 +98,17 @@ export async function entries(): Promise<Entry[]> {
       ],
     },
     {
-      id: 'awards', group: 'School', side: 'bottom', label: 'Awards', sub: 'Academic All-Canadian', used: {},
+      id: 'awards', group: 'School', side: 'bottom', label: 'Awards', sub: 'Academic awards', used: {},
       title: 'Awards', role: 'Academics and varsity athletics', when: '2022 to 2026',
       text: 'I was named a U SPORTS Academic All-Canadian for 2025–26, with a commendation from the Governor General.',
       list: awards.map((a) => ({ name: a.name, text: `${a.when}. ${a.note}.` })),
     },
     {
-      id: 'tennis', group: 'School', side: 'bottom', label: 'Varsity tennis', sub: 'Player and certified coach', used: {},
+      id: 'tennis', group: 'School', side: 'bottom', label: 'Varsity tennis', sub: 'Player and coach', used: {},
       title: tennis.company, role: tennis.title, when: tennis.when, text: "I play for the Waterloo men's team while taking a full engineering course load.", points: tennis.points,
     },
     {
-      id: 'waturbine', group: 'School', side: 'bottom', label: 'WATurbine', sub: 'Power team lead, 2025 to 2026', used: { Hardware: 'Circuit boards in Altium' },
+      id: 'waturbine', group: 'School', side: 'bottom', label: 'WATurbine', sub: 'Power team lead', used: { Hardware: 'Circuit boards in Altium' },
       title: 'WATurbine', role: waturbine.title, when: waturbine.when, text: 'A student team that designs and builds a small wind turbine. I led the group that made its power electronics.', points: waturbine.points, tools: ['Altium Designer'],
     },
   ];

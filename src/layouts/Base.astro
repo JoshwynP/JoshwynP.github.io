@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import Wire from '../components/Wire.astro';
 
 interface Props { title?: string; description?: string; image?: string; home?: boolean }
 const { title, description = site.description, image = '/og.jpg', home = false } = Astro.props;
@@ -33,7 +34,7 @@ const person = {
     <meta property="og:url" content={url} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#eceef0" />
+    <meta name="theme-color" content="#25104a" />
     {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
     <slot name="head" />
     <noscript><style is:inline>.needs-js { display: none !important; }</style></noscript>
@@ -42,26 +43,30 @@ const person = {
     <a class="skip" href={home ? '#work' : '#main'}>Skip to content</a>
     {!home && (
       <header class="bar no-print">
-        <a class="name" href="/">Joshwyn Parekh</a>
-        <nav aria-label="Main"><a href="/">Chip</a><a href="/resume/" aria-current={Astro.url.pathname.startsWith('/resume') ? 'page' : undefined}>Resume</a><a href={`mailto:${site.email}`}>Email</a></nav>
+        <a class="name" href="/"><Wire text="Joshwyn Parekh" lines={3} /></a>
+        <nav aria-label="Main"><a href="/">Board</a><a href="/resume/" aria-current={Astro.url.pathname.startsWith('/resume') ? 'page' : undefined}>Resume</a><a href={`mailto:${site.email}`}>Email</a></nav>
       </header>
     )}
     <main id="main"><slot /></main>
     {!home && (
       <footer class="no-print">
         <p>I'm looking for full-time work in hardware or software, starting after I graduate in April 2027.</p>
-        <p class="ways"><a href={`mailto:${site.email}`}>{site.email}</a><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a></p>
+        <p class="ways"><a class="part gold" href={`mailto:${site.email}`}>{site.email}</a><a class="part" href={site.linkedin}>LinkedIn</a><a class="part" href={site.github}>GitHub</a></p>
       </footer>
     )}
   </body>
 </html>
 <style>
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px var(--gutter); }
-  .bar a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-  .bar a[aria-current] { text-decoration: underline; }
-  .name { font-weight: 650; font-size: 19px; letter-spacing: -0.01em; }
-  nav { display: flex; gap: clamp(16px, 2.4vw, 32px); }
-  footer { display: grid; gap: 14px; padding: clamp(48px, 6vw, 88px) var(--gutter); font-size: 19px; }
+  .bar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 0 var(--gutter); }
+  .name { --behind: var(--deep); padding: 13px 18px 14px; margin-left: -18px; background: var(--deep); border-radius: 0 0 9px 9px; box-shadow: 0 8px 18px rgb(8 2 22 / 0.5); text-decoration: none; }
+  .name :global(.wire) { --cap: clamp(16px, 1.9vw, 26px); }
+  .name:hover :global(.wire) { color: var(--pale); }
+  /* The same gold fingers as the home page, hanging from the top edge. */
+  nav { flex: none; display: flex; gap: 4px; }
+  nav a { display: grid; place-items: center; height: 46px; padding: 0 clamp(11px, 1.6vw, 22px); background: var(--metal); color: #2a1205; font-weight: 700; text-decoration: none; border-radius: 0 0 7px 7px; box-shadow: 0 0 0 1px #7b4a14, 0 6px 14px rgb(8 2 22 / 0.5); transition: height 0.15s; }
+  nav a:hover, nav a[aria-current] { height: 56px; color: #2a1205; }
+  footer { display: grid; gap: 22px; max-width: 1320px; margin-inline: auto; padding: clamp(52px, 6vw, 88px) var(--gutter); font-size: 20px; }
   footer p { max-width: 34em; }
-  .ways { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  .ways { display: flex; flex-wrap: wrap; gap: 14px; font-size: 17px; }
+  @media (max-width: 560px) { .name :global(.wire) { flex-direction: column; gap: 6px; } .name { padding: 9px 12px 11px; margin-left: -12px; } .ways .part { padding-inline: 26px; } }
 </style>

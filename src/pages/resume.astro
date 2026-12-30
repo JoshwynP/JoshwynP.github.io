@@ -18,7 +18,7 @@ const projects = [
         <p>Computer engineer, University of Waterloo. Graduating April 2027 and looking for full‑time work.</p>
         <p class="links">{site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}<a href="https://joshwynp.github.io">joshwynp.github.io</a><a href={site.linkedin}>linkedin.com/in/joshwynparekh</a><a href={site.github}>github.com/JoshwynP</a></p>
       </div>
-      <a class="button no-print" href="/joshwyn-parekh-resume.pdf" download>Download PDF</a>
+      <a class="part gold no-print" href="/joshwyn-parekh-resume.pdf" download>Download PDF</a>
     </div>
     <h2>Experience</h2>
     {jobs.map((j) => (
@@ -40,12 +40,13 @@ const projects = [
   </div>
 </Base>
 <style>
-  .desk { padding: 12px var(--gutter) 0; }
-  .sheet { max-width: 940px; margin-inline: auto; padding: clamp(24px, 5vw, 72px); background: #fff; font-size: 17px; }
+  .desk { padding: 92px var(--gutter) 0; }
+  .sheet { max-width: 940px; margin-inline: auto; padding: clamp(24px, 5vw, 72px); background: #fff; color: #1d1230; font-size: 17px; border-radius: 6px; box-shadow: 0 24px 50px rgb(8 2 22 / 0.5); }
+  .sheet a:not(.part):hover { color: #5a2bd6; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 22px; }
   h1 { font-size: clamp(32px, 4.6vw, 56px); margin-bottom: 12px; }
   .links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 6px; }
-  h2 { font-size: 24px; margin: 42px 0 4px; padding-top: 16px; border-top: 1px solid var(--ink); }
+  h2 { font-size: 24px; margin: 42px 0 4px; padding-top: 16px; border-top: 2px solid #c58433; }
   h3 { font-size: 19px; }
   section { padding-block: 11px; }
   .line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; }
@@ -60,7 +61,7 @@ const projects = [
     @page { size: letter; margin: 9mm 13mm; }
     :global(html), :global(body) { background: #fff !important; }
     .no-print { display: none; }
-    .desk, .sheet { padding: 0; max-width: none; }
+    .desk, .sheet { padding: 0; max-width: none; box-shadow: none; border-radius: 0; color: #000; }
     .sheet { font-size: 8.6pt; line-height: 1.22; }
     .head { gap: 0; }
     h1 { font-size: 19pt; margin-bottom: 2pt; }

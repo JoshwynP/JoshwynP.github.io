@@ -2,44 +2,67 @@
 import { Image } from 'astro:assets';
 import type { Entry } from '../data/entries';
 import Video from './Video.astro';
+import Wire from './Wire.astro';
 interface Props { entry: Entry; prev: Entry; next: Entry }
 const { entry: e, prev, next } = Astro.props;
 ---
 <article id={e.id} class="panel" data-panel={e.id} tabindex="-1" aria-labelledby={`${e.id}-title`}>
-  <div class="tools"><a class="back" href="#">Back to the chip</a><span><a rel="prev" href={`#${prev.id}`}>Previous</a><a rel="next" href={`#${next.id}`}>Next</a></span></div>
+  <div class="tools">
+    <a class="part back" href="#">Back to the board</a>
+    <span>
+      {([['prev', prev], ['next', next]] as const).map(([rel, to]) => (
+        <a class="diode" rel={rel} href={`#${to.id}`} aria-label={`${rel === 'next' ? 'Next' : 'Previous'}: ${to.label}`}>
+          <svg viewBox="0 0 64 44" aria-hidden="true" style={rel === 'prev' ? 'transform:scaleX(-1)' : ''}><path class="lead" d="M0 22H64" /><path class="body" d="M20 8 44 22 20 36Z" /><path class="bar" d="M45 7V37" /></svg>
+        </a>
+      ))}
+    </span>
+  </div>
   <header>
-    <h3 id={`${e.id}-title`}>{e.title}</h3>
+    <h3 id={`${e.id}-title`}><Wire text={e.title} lines={3} /></h3>
     <p class="role">{e.role}</p>
     {e.when && <p class="when">{e.when}</p>}
   </header>
   <p class="text">{e.text}</p>
-  {e.links && <p class="links">{e.links.map((l, i) => <a class:list={['button', { plain: i > 0 }]} href={l.href}>{l.label}</a>)}</p>}
+  {e.links && <p class="links">{e.links.map((l, i) => <a class:list={['part', { gold: i === 0 }]} href={l.href}>{l.label}</a>)}</p>}
   {e.facts && <dl class="facts">{e.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
   {e.points && <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>}
-  {e.list && <dl class="list">{e.list.map((l) => <div><dt>{l.href ? <a href={l.href}>{l.name}</a> : l.name}</dt><dd>{l.text}</dd></div>)}</dl>}
+  {e.list && <dl class="points">{e.list.map((l) => <div><dt>{l.href ? <a href={l.href}>{l.name}</a> : l.name}</dt><dd>{l.text}</dd></div>)}</dl>}
   {e.video && e.picture ? <Video src={e.video} poster={e.picture.src} label={e.picture.alt} /> : e.picture && <Image src={e.picture.src} alt={e.picture.alt} widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" loading="lazy" />}
   {e.quote && <figure class="quote"><blockquote>“{e.quote.text}”</blockquote><figcaption>{e.quote.from}</figcaption></figure>}
-  {e.tools && <p class="used"><strong>Tools</strong> {e.tools.join(', ')}</p>}
+  {e.tools && <ul class="tags" aria-label="Tools">{e.tools.map((t) => <li>{t}</li>)}</ul>}
 </article>
 <style>
-  .panel { display: grid; gap: 22px; align-content: start; padding: 28px 0 40px; border-top: 1px solid var(--rule); max-width: 660px; }
+  .panel { --behind: var(--deep); position: relative; display: grid; gap: 26px; align-content: start; padding: 32px 26px 40px 40px; max-width: 760px; background: var(--deep); }
   .panel:focus { outline: none; }
+  /* Five wires run down the edge and turn off at the top. */
+  .panel::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 26px; background: repeating-linear-gradient(90deg, var(--gold) 0 2px, transparent 2px 6px); }
+  :global(.live) .panel::before { position: sticky; display: block; margin: 0 0 -100vh; height: 100vh; translate: calc(-1 * clamp(52px, 5vw, 84px) + 8px) 0; }
   .tools { display: none; }
-  h3 { font-size: clamp(30px, 2.7vw, 42px); font-stretch: 110%; }
-  .role { margin-top: 10px; font-size: 18px; font-weight: 550; }
+  :global(.live) .tools { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 14px; background: linear-gradient(var(--deep) 80%, transparent); }
+  .tools span { display: flex; gap: 6px; }
+  .diode { width: 64px; height: 44px; display: block; }
+  .diode path { fill: none; stroke: var(--gold); stroke-width: 2.5; transition: 0.15s; }
+  .diode .body { fill: var(--deep); stroke-linejoin: round; } .diode .bar { stroke-width: 4; }
+  .diode:hover .body { fill: var(--gold); } .diode:hover path { stroke: var(--pale); }
+  .diode:active { transform: translateY(1px); }
+  h3 :global(.wire) { --cap: clamp(38px, 3.7vw, 60px); }
+  .role { margin-top: 20px; font-size: 20px; font-weight: 700; line-height: 1.25; }
   .when { color: var(--soft); }
-  .text { font-size: 19px; line-height: 1.5; }
-  .links { display: flex; flex-wrap: wrap; gap: 10px; }
-  .points { padding: 0; list-style: none; border-top: 1px solid var(--ink); }
-  .points li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .list { border-top: 1px solid var(--ink); }
-  .list div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  .list dt { font-weight: 600; line-height: 1.35; }
-  .list dd { color: var(--soft); }
-  .panel :global(img), .panel :global(video) { width: 100%; border-radius: 3px; }
-  .quote { display: grid; gap: 8px; }
-  blockquote { font-size: 19px; line-height: 1.45; font-weight: 500; }
+  .text { font-size: 20px; line-height: 1.48; }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .points { padding: 0; list-style: none; display: grid; gap: 15px; }
+  /* Each point starts from a via. */
+  .points > * { position: relative; padding-left: 34px; }
+  .points > *::before { content: ''; position: absolute; left: 0; top: 0.33em; width: 15px; height: 15px; border-radius: 50%; background: var(--deep); border: 4px solid var(--gold); }
+  .points > *:not(:last-child)::after { content: ''; position: absolute; left: 6.5px; top: calc(0.33em + 15px); bottom: calc(-15px - 0.33em); width: 2px; background: var(--gold); opacity: 0.55; }
+  .points dt { font-weight: 700; line-height: 1.35; } .points dd { color: var(--soft); }
+  .panel :global(img), .panel :global(video) { width: 100%; border-radius: 6px; }
+  .quote { display: grid; gap: 8px; padding-left: 20px; border-left: 6px double var(--gold); }
+  blockquote { font-size: 20px; line-height: 1.42; font-weight: 500; }
   figcaption { color: var(--soft); }
-  .used { color: var(--soft); } .used strong { color: var(--ink); font-weight: 600; margin-right: 6px; }
-  @media (max-width: 560px) { .list div { grid-template-columns: minmax(0, 1fr); } }
+  /* Tools as small chips with a pin-one dot. */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+  .tags li { padding: 5px 13px 5px 24px; border-radius: 4px; background: radial-gradient(circle at 12px 50%, var(--soft) 0 2.5px, transparent 3px), linear-gradient(#2c2142, #150c26); box-shadow: 0 1px 0 #56467e inset, 0 3px 6px rgb(5 0 16 / 0.5); font-size: 15.5px; }
+  @media (max-width: 560px) { h3 :global(.wire) { --cap: 34px; } .panel { padding-left: 40px; } }
+  @media (max-width: 460px) { .tools .part { padding-inline: 26px; } .tools span { gap: 0; } }
 </style>

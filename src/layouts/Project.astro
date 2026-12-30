@@ -2,74 +2,86 @@
 import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
-import { closeUp } from '../data/closeups';
+import Wire from '../components/Wire.astro';
+import { closeUp, still } from '../data/closeups';
 
 interface Props { project: CollectionEntry<'projects'>; next: CollectionEntry<'projects'> }
 const { project, next } = Astro.props;
 const { title, summary, when, role, team, tools, facts, link, job } = project.data, folder = job ? 'work' : 'projects';
-const picture = closeUp(project.id), after = closeUp(next.id);
+const picture = closeUp(project.id), after = still(next.id), model = still(project.id);
 const card = picture && (await getImage({ src: picture, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 ---
 <Base title={title} description={summary} image={card}>
   <article>
-    <a class="top" href={`/#${project.id}`} aria-label="Back to this block on the chip">
-      {picture && <Image src={picture} alt="" widths={[800, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />}
-    </a>
+    <header>
+      {picture && <Image class="top" src={picture} alt="" widths={[800, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />}
+      <h1><Wire text={title} lines={title.length > 16 ? 3 : 5} /></h1>
+    </header>
     <div class="sheet">
-      <header>
-        <p class="back"><a href={`/#${project.id}`}>Back to the chip</a></p>
-        <h1>{title}</h1>
+      <div class="intro">
         <p class="lead">{summary}</p>
-        {link && <p><a class="button plain" href={link.href}>{link.label}</a></p>}
-      </header>
-      <dl class="about">
-        <div><dt>When</dt><dd>{when}</dd></div>
-        <div><dt>My part</dt><dd>{role}</dd></div>
-        {team && <div><dt>Team</dt><dd>{team}</dd></div>}
-        <div><dt>Tools</dt><dd>{tools.join(', ')}</dd></div>
-      </dl>
+        <p class="links"><a class="part" href={`/#${project.id}`}>Back to the board</a>{link && <a class="part gold" href={link.href}>{link.label}</a>}</p>
+        <dl class="about">
+          <div><dt>When</dt><dd>{when}</dd></div>
+          <div><dt>My part</dt><dd>{role}</dd></div>
+          {team && <div><dt>Team</dt><dd>{team}</dd></div>}
+          <div><dt>Tools</dt><dd>{tools.join(', ')}</dd></div>
+        </dl>
+      </div>
+      {model && <span class="module"><Image src={model} alt="" width={484} height={480} loading="eager" /></span>}
       {facts && <dl class="facts wide">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
       <div class="prose"><slot /></div>
     </div>
   </article>
   <a class="next" href={`/${folder}/${next.id}/`}>
-    <span><span class="kind">{job ? 'More work' : 'Next project'}</span><strong>{next.data.title}</strong><span class="kind">{next.data.summary}</span></span>
-    {after && <Image src={after} alt="" widths={[600, 1200]} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" />}
+    {after && <span class="module"><Image src={after} alt="" width={484} height={480} loading="lazy" /></span>}
+    <span class="to"><span class="kind">{job ? 'More work' : 'Next project'}</span><Wire text={next.data.title} lines={3} /><span class="kind">{next.data.summary}</span></span>
   </a>
 </Base>
 <style>
-  .top { display: block; }
-  .top :global(img) { width: 100%; height: clamp(220px, 46vh, 480px); object-fit: cover; }
-  .sheet { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 52px) clamp(32px, 6vw, 110px); max-width: 1320px; margin: 0 auto; padding: clamp(24px, 3.4vw, 52px) var(--gutter) clamp(48px, 6vw, 90px); background: var(--paper); }
-  .back a { display: inline-flex; align-items: center; min-height: 44px; }
-  header { display: grid; gap: 16px; justify-items: start; align-content: start; }
-  h1 { font-size: clamp(38px, 5vw, 72px); font-stretch: 112%; font-weight: 650; }
-  .lead { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.42; max-width: 30em; }
-  .about { align-self: end; border-top: 1px solid var(--ink); }
-  .about div { padding: 10px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; }
-  .about dt { font-weight: 600; }
-  .about dd { color: var(--soft); }
-  .wide { grid-column: 1 / -1; }
-  .prose { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.2fr) minmax(0, 0.25fr); column-gap: clamp(24px, 4vw, 70px); row-gap: 18px; font-size: 18.5px; line-height: 1.58; }
-  .prose :global(> *) { grid-column: 2; }
-  .prose :global(> h2) { grid-column: 1; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; padding-top: 14px; border-top: 1px solid var(--ink); margin-top: 26px; }
-  .prose :global(> h2 + *) { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  header { position: relative; display: grid; }
+  header > * { grid-area: 1 / 1; }
+  .top { width: 100%; height: clamp(300px, 62vh, 620px); object-fit: cover; mask-image: linear-gradient(#000 45%, transparent); }
+  h1 { align-self: end; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
+  h1 :global(.wire) { --cap: clamp(44px, 7vw, 104px); filter: drop-shadow(0 0 14px var(--mask)) drop-shadow(0 0 30px var(--mask)); }
+  h1 :global(.wire:has(svg:nth-of-type(3))) { --cap: clamp(34px, 4.8vw, 70px); }
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr) clamp(230px, 27vw, 370px); gap: clamp(32px, 4vw, 60px) clamp(32px, 6vw, 100px); max-width: 1320px; margin: 0 auto; padding: clamp(24px, 2.6vw, 38px) var(--gutter) clamp(48px, 6vw, 90px); }
+  .intro { display: grid; gap: 26px; align-content: start; }
+  .lead { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.4; max-width: 30em; text-wrap: pretty; }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .about { display: grid; gap: 9px; margin-top: 6px; }
+  .about div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; line-height: 1.4; }
+  .about dt { color: var(--gold); font-weight: 700; }
+  .module { align-self: start; }
+  .wide, .prose { grid-column: 1 / -1; }
+  /* The writing hangs off one long trace, with a via at every heading. */
+  .prose { position: relative; display: grid; grid-template-columns: minmax(0, 44em) minmax(0, 1fr); gap: 18px; padding-left: clamp(34px, 7vw, 120px); font-size: 18.5px; line-height: 1.6; }
+  .prose::before { content: ''; position: absolute; left: 9px; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--gold), var(--gold) 92%, transparent); }
+  .prose :global(> *) { grid-column: 1; }
+  .prose :global(> h2) { position: relative; font-size: clamp(25px, 2.3vw, 33px); line-height: 1.18; color: var(--pale); margin-top: 34px; }
+  .prose :global(> h2:first-child) { margin-top: 0; }
+  .prose :global(> h2)::before { content: ''; position: absolute; left: calc(-1 * clamp(34px, 7vw, 120px)); top: 0.16em; width: 21px; height: 21px; border-radius: 50%; border: 5px solid var(--gold); background: var(--mask); }
+  .prose :global(> h2)::after { content: ''; position: absolute; left: calc(-1 * clamp(34px, 7vw, 120px) + 21px); top: calc(0.16em + 9px); width: calc(clamp(34px, 7vw, 120px) - 40px); height: 3px; background: var(--gold); }
   .prose :global(> ul), .prose :global(> ol) { padding-left: 1.3em; display: grid; gap: 9px; }
-  .prose :global(> .wide) { grid-column: 1 / -1; margin-block: 22px; padding-top: 0; border-top: 0; }
-  .prose :global(figcaption) { margin-top: 10px; font-size: 16px; color: var(--soft); max-width: 44em; }
+  .prose :global(li)::marker { color: var(--gold); }
+  .prose :global(> .wide) { grid-column: 1 / -1; margin-block: 22px; }
+  .prose :global(figcaption) { margin-top: 12px; font-size: 16px; color: var(--soft); max-width: 44em; }
 
-  .next { display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: 1320px; margin: clamp(24px, 3vw, 44px) auto 0; background: var(--paper); text-decoration: none; }
-  .next > span { display: grid; gap: 10px; padding: 28px var(--gutter); }
-  .next strong { font-size: clamp(28px, 3vw, 44px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; font-stretch: 110%; }
-  .kind { color: var(--soft); }
-  .next:hover .kind { color: inherit; }
-  .next :global(img) { width: 100%; height: 100%; min-height: 240px; max-height: 340px; object-fit: cover; }
-  @media (max-width: 820px) {
+  .next { display: grid; grid-template-columns: clamp(130px, 20vw, 250px) minmax(0, 1fr); gap: clamp(22px, 4vw, 60px); align-items: center; max-width: calc(1320px - 2 * var(--gutter)); margin: 0 auto; padding: clamp(20px, 2.6vw, 36px); background: var(--deep); border-radius: 12px; text-decoration: none; box-shadow: inset 0 0 0 2px var(--lift); transition: box-shadow 0.2s; }
+  .next:hover { box-shadow: inset 0 0 0 2px var(--gold); color: inherit; }
+  .to { --behind: var(--deep); display: grid; gap: 14px; }
+  .to :global(.wire) { --cap: clamp(26px, 3.4vw, 50px); }
+  .to :global(.wire:has(svg:nth-of-type(3))) { --cap: clamp(22px, 2.6vw, 38px); }
+  .next:hover :global(.wire) { color: var(--pale); }
+  .kind { color: var(--soft); max-width: 34em; }
+  @media (max-width: 1396px) { .next { margin-inline: var(--gutter); } }
+  @media (max-width: 760px) {
+    .top { height: 300px; }
     .sheet { grid-template-columns: minmax(0, 1fr); }
-    .prose { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
-    .prose :global(> *), .prose :global(> h2) { grid-column: 1; }
-    .prose :global(> h2 + *) { margin-top: 0; padding-top: 0; border-top: 0; }
-    .next { grid-template-columns: minmax(0, 1fr); }
-    .next :global(img) { order: -1; }
+    .sheet > .module { max-width: 260px; }
+    .prose { grid-template-columns: minmax(0, 1fr); padding-left: 30px; } .prose::before { left: 4px; }
+    .prose :global(> h2)::before { left: -34px; width: 18px; height: 18px; border-width: 4px; } .prose :global(> h2)::after { display: none; }
+    .prose :global(> .wide) { margin-left: -30px; }
+    .next { grid-template-columns: minmax(0, 1fr); } .next .module { max-width: 200px; }
   }
 </style>

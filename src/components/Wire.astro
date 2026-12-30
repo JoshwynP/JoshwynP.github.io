@@ -1,0 +1,14 @@
+---
+// A title set in the site's own lettering: bundles of wires that turn in 45 degree steps.
+// Screen readers and search engines get the plain text.
+import { wire } from '../chip/letters';
+interface Props { text: string; /** Wires in each stroke. */ lines?: number; class?: string }
+const { text, lines = 3, class: name } = Astro.props;
+const n = (v: number) => +v.toFixed(2), d = (q: [number, number][]) => 'M' + q.map((p) => p.map(n).join(' ')).join('L');
+const words = text.split(' ').map((t) => wire(t, lines));
+---
+<span class:list={['wire', name]}><span class="sr">{text}</span>{words.map((w) => (
+  <svg aria-hidden="true" viewBox={`0 0 ${n(w.width)} 5`} style={`--w:${n(w.width / 5)}`} fill="none">
+    {w.strokes.map((s) => <><path class="under" d={d(s.path)} stroke-width="1.24" /><path d={s.wires.map(d).join('')} stroke-width={n(0.68 / lines)} /></>)}
+  </svg>
+))}</span>

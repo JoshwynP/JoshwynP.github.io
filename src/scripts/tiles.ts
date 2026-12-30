@@ -20,11 +20,11 @@ export function cellRect(c: Cell) {
   return { x: place(c.x, 0).x, y: 0.95 - ((c.y + (c.slot + 0.5) / 8) * 0.9) / 32, w: 0.0235, h: 0.0027 };
 }
 export function drawPackage(g: CanvasRenderingContext2D, X: number, Y: number, S: number) {
-  g.fillStyle = '#05070c';
+  g.fillStyle = '#0c0618';
   g.beginPath();
   g.roundRect(X + S * 0.09, Y, S * 0.82, S, S * 0.02);
   g.fill();
-  g.fillStyle = '#c9a565';
+  g.fillStyle = '#eeb95c';
   for (let i = 0; i < 12; i++) {
     const q = 0.09 + i * 0.0745;
     g.fillRect(X + S * 0.055, Y + S * (q - 0.012), S * 0.035, S * 0.024);
