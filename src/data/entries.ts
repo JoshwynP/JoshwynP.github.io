@@ -48,7 +48,7 @@ const projectLabels: Record<string, Label> = {
   tellme: { label: 'TeLLMe', sub: 'AI on an FPGA', used: { Hardware: 'SystemVerilog, cocotb, Vivado' } },
   bert: { label: 'Integer BERT', sub: 'AI in hardware', used: { Hardware: 'SystemVerilog, PYNQ, Vivado' } },
   kernel: { label: 'Real-time kernel', sub: 'C and assembly', used: { Systems: 'C, ARMv7 assembly' } },
-  clearcourse: { label: 'ClearCourse AI', sub: 'Course website', used: { Software: 'TypeScript, Next.js, SQL' } },
+  clearcourse: { label: 'ClearCourse AI', sub: 'Course website', used: { Software: 'Next.js, SQL' } },
   'sw1ft-shot': { label: 'Sw1ft Shot', sub: 'Unreal Engine game', used: { Software: 'C++', '3D': 'Unreal Engine 5' } },
 };
 
