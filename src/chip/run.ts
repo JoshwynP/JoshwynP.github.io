@@ -27,7 +27,7 @@ let W = 1, H = 1, tall = 1;
 
 // ---- Fitting the page -------------------------------------------------------------------------
 function measure() {
-  W = innerWidth; H = innerHeight; tall = Math.max(stage.offsetHeight, H);
+  W = root.clientWidth; H = innerHeight; tall = Math.max(stage.offsetHeight, H);
   const o = stage.getBoundingClientRect(), box = slot.getBoundingClientRect(), wide = wideView.matches;
   at.size = box.width; at.x = box.left - o.left + box.width / 2; at.y = box.top - o.top + box.height / 2;
   chip.scale.setScalar(at.size);
@@ -49,7 +49,7 @@ function measure() {
 }
 function size() {
   const h = pose.focus > 0 || open >= 0 ? H : tall;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 2 : 2, 2600 / Math.max(W, 1)));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2, 2600 / Math.max(W, 1)) * (h === H && open >= 0 ? quality : 1));
   renderer.setSize(W, h);
   const s = renderer.getPixelRatio();
   target.setSize(W * s, h * s); second.setSize(W * s, h * s);
@@ -86,6 +86,7 @@ const panelWidth = () => (shot ? 0 : Math.min(Math.max(W * 0.42, 440), 720));
 
 const pose = { focus: 0, from: null as View | null, t: 1, length: 1, to: -1 };
 let open = -1, dirty = true, clock = 0, last = 0;
+let quality = 1, slow = 0; // older computers get a softer close-up in return for smooth movement
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 function mix(a: View, b: View, e: number, hop: number): View {
   // Height changes by ratio, so zooming in feels steady, and the sideways move follows it.
@@ -147,7 +148,7 @@ const seen = (now = false) => { try { if (now) sessionStorage.setItem('seen', '1
 let grown = still.matches || seen() ? 1 : 0, begun = 0;
 function frame(ms: number) {
   requestAnimationFrame(frame);
-  const dt = Math.min((ms - last) / 1000, 0.05); last = ms;
+  const took = (ms - last) / 1000, dt = Math.min(took, 0.05); last = ms;
   let moving = dirty;
   dirty = false;
   for (const [k, s] of [['x', 'sx'], ['y', 'sy']] as const) { const d = pointer[k] - pointer[s]; if (Math.abs(d) > 0.002) { pointer[s] += d * Math.min(1, dt * 5); moving = true; } }
@@ -159,7 +160,10 @@ function frame(ms: number) {
   growth.value = grown === 1 ? 100 : ease(grown) * 1.2;
   if (any && !still.matches) { clock += dt; moving = true; }
   if (pose.t < 1) {
-    pose.t = still.matches ? 1 : Math.min(1, pose.t + dt / pose.length); moving = true;
+    slow = took > 0.04 ? slow + 1 : 0;
+    if (slow === 5 && quality === 1 && open >= 0) { quality = 0.6; slow = 0; size(); }
+    // With no graphics card at all, skip the flight and just arrive.
+    pose.t = still.matches || (slow > 3 && took > 0.15) ? 1 : Math.min(1, pose.t + dt / pose.length); moving = true;
     if (open < 0 && pose.t > 0.74) root.classList.remove('away');
     if (pose.t === 1 && open < 0) { pose.focus = 0; size(); return; }
   }

@@ -129,6 +129,7 @@ const data = (e: Entry) => Object.fromEntries(Object.entries(e.used).map(([k, v]
   :global(.live) .panels :global(.tools) { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 16px; background: var(--paper); padding: 14px 0; margin-bottom: 8px; }
   :global(.live) .panels :global(.tools a) { display: inline-flex; align-items: center; min-height: 44px; }
   :global(.live) .panels :global(.tools span) { display: flex; gap: 20px; }
+  :global(.live) .panels :global(.facts) { grid-template-columns: 1fr 1fr; }
   :global(.live.open), :global(.live.open body) { overflow: hidden; }
   @media (max-aspect-ratio: 1/1) {
     :global(.live) .panels :global(.panel) { left: 0; top: 42vh; top: 42svh; width: auto; transform: translateY(24px); padding-inline: var(--gutter); }
