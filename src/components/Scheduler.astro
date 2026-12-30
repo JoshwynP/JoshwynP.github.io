@@ -1,12 +1,12 @@
 ---
 // A working earliest-deadline-first scheduler with adjustable tasks.
 const tasks = [
-  { name: 'Task 1', period: 10, run: 3, colour: '#e2ff3d' },
-  { name: 'Task 2', period: 15, run: 5, colour: '#ffa3c0' },
-  { name: 'Task 3', period: 30, run: 8, colour: '#8cc0ff' },
+  { name: 'Task 1', period: 10, run: 3, colour: '#0d2138' },
+  { name: 'Task 2', period: 15, run: 5, colour: '#3f82bf' },
+  { name: 'Task 3', period: 30, run: 8, colour: '#8fb0cf' },
 ];
 ---
-<figure class="wide edf needs-js">
+<figure class="wide edf panel-figure">
   <div class="controls">
     {tasks.map((t, i) => (
       <fieldset style={`--c:${t.colour}`}>
@@ -23,7 +23,7 @@ const tasks = [
   import { schedule } from '../scripts/edf';
   const fig = document.querySelector<HTMLElement>('.edf')!;
   const canvas = fig.querySelector('canvas')!, g = canvas.getContext('2d')!, result = fig.querySelector('.result')!;
-  const colours = ['#e2ff3d', '#ffa3c0', '#8cc0ff'], LENGTH = 120;
+  const colours = ['#0d2138', '#3f82bf', '#8fb0cf'], LENGTH = 120;
   const value = (id: string) => Number((document.getElementById(id) as HTMLInputElement).value);
   function draw() {
     const tasks = [0, 1, 2].map((i) => ({ run: value(`r${i}`), period: value(`p${i}`) }));
@@ -39,33 +39,32 @@ const tasks = [
     const row = (H - 26) / 3, u = W / LENGTH;
     tasks.forEach((t, i) => {
       const y = i * row + 6;
-      g.fillStyle = 'rgba(255,255,255,.22)';
+      g.fillStyle = 'rgba(13,33,56,.2)';
       g.fillRect(0, y + row - 14, W, 2);
       for (let x = 0; x < LENGTH; x += t.period) g.fillRect(x * u, y, 1, row - 12); // each new deadline
       g.fillStyle = colours[i];
       slots.forEach((s, x) => { if (s === i) g.fillRect(x * u, y + 8, u + 0.5, row - 22); });
-      misses.filter((m) => m.task === i).forEach((m) => { g.fillStyle = '#fff'; const x = Math.min(m.at * u, W - 7); g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x - 7, y); g.lineTo(x + 7, y); g.fill(); });
+      misses.filter((m) => m.task === i).forEach((m) => { g.fillStyle = '#c3161c'; const x = Math.min(m.at * u, W - 7); g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x - 7, y); g.lineTo(x + 7, y); g.fill(); });
     });
-    g.fillStyle = '#fff';
-    g.font = '14px "Special Gothic Variable", sans-serif';
+    g.fillStyle = '#0d2138';
+    g.font = '14px "Mona Sans Variable", sans-serif';
     [0, 30, 60, 90, 120].forEach((x) => { g.textAlign = x === 0 ? 'left' : x === LENGTH ? 'right' : 'center'; g.fillText(x === 0 ? '0' : `${x} ms`, x * u, H - 4); });
     const exact = tasks.reduce((n, t) => n + t.run / t.period, 0), full = exact > 1 + 1e-9, load = full ? Math.ceil(exact * 100 - 1e-6) : Math.round(exact * 100);
     result.textContent = misses.length
-      ? `The tasks need ${load}% of the processor. ${misses.length} deadline${misses.length > 1 ? 's' : ''} missed in ${LENGTH} ms, marked in white.`
+      ? `The tasks need ${load}% of the processor. ${misses.length} deadline${misses.length > 1 ? 's' : ''} missed in ${LENGTH} ms, marked in red.`
       : `The tasks need ${load}% of the processor. ${full ? `No deadlines missed in the first ${LENGTH} ms, but it can't keep up for long.` : 'All deadlines met.'}`;
   }
   fig.addEventListener('input', draw);
   new ResizeObserver(draw).observe(canvas);
 </script>
 <style>
-  .edf { background: var(--bottle); color: #fff; padding: clamp(20px, 4vw, 48px); }
   .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 4vw, 48px); margin-bottom: 28px; }
-  fieldset { border: 0; border-top: 6px solid var(--c); padding: 12px 0 0; margin: 0; }
-  legend { float: left; width: 100%; font-weight: 800; margin-bottom: 8px; }
+  fieldset { border: 0; border-top: 4px solid var(--c); padding: 12px 0 0; margin: 0; }
+  legend { float: left; width: 100%; font-weight: 650; margin-bottom: 8px; }
   label { display: flow-root; clear: both; }
-  output { float: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-  input { width: 100%; height: 40px; margin: 0; accent-color: var(--c); }
+  output { float: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  input { accent-color: var(--c); }
   canvas { width: 100%; height: 300px; }
-  .result { margin-top: 20px; font-weight: 700; max-width: 60ch; min-height: 3lh; }
+  .result { margin-top: 20px; font-weight: 650; max-width: 60ch; min-height: 3lh; }
   @media (max-width: 760px) { .controls { grid-template-columns: minmax(0, 1fr); } canvas { height: 240px; } }
 </style>

@@ -1,127 +1,201 @@
 ---
 import { Image } from 'astro:assets';
-import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Story from '../components/Story.astro';
-import seated from '../assets/photos/turbine-seated.jpg';
-import { jobs, skills } from '../data/experience';
-import type { Stop } from '../data/story';
-import { pageStop } from '../lib/scene';
-import { pictureOf } from '../lib/stills';
+import Profile from '../components/Profile.astro';
+import headshot from '../assets/photos/headshot.jpg';
+import { site } from '../data/site';
+import { runStops, zones } from '../data/run';
+import { still } from '../data/stills';
 
-const stops: Stop[] = [
-  {
-    id: 'hero', surface: 'clay', painted: ['Joshwyn', 'Parekh'], short: '', title: 'Joshwyn Parekh',
-    lead: "Computer engineer, looking for full‑time work after I graduate in April 2027.",
-    text: "I design digital hardware and write software. I'm in my last year at the University of Waterloo, where I also play varsity tennis, and I've finished six co‑op terms.",
-    links: [{ label: 'See my work', href: '#fork' }, { label: 'Resume', href: '/resume/' }, { label: 'Get in touch', href: '#contact' }],
-  },
-  {
-    id: 'fork', surface: 'bottle', painted: [], short: '', title: 'Jobs, projects and school',
-    text: "Six co-op terms, six projects, and my classes, tennis and awards at Waterloo.",
-    links: [{ label: 'Jobs', href: '/jobs/' }, { label: 'Projects', href: '/projects/' }, { label: 'School', href: '/school/' }],
-  },
-];
-
-// The work to look at first. The big one goes first.
-const picks = await Promise.all([
-  ['chrysalis', "I lead the FPGA work on my capstone, a board that wakes a wildlife recorder when it hears a sparrow. The neural network and all the audio processing fit in 4,323 logic cells. It made its first live detection on real hardware in July 2026."],
-  ['tellme', 'Five of us rebuilt a published language model accelerator for a small FPGA board, using 4.9% fewer logic blocks than the paper.'],
-  ['magnet-forensics', 'I moved chat evidence to a new forensic engine, and tracked down why records were going missing.'],
-].map(async ([id, text]) => {
-  const p = (await getEntry('projects', id))!, { surface, title } = pageStop(p);
-  return { id, text, surface, title, when: p.data.when, tools: p.data.tools.slice(0, 3).join(', '), picture: pictureOf(p)!, href: `/${p.data.job ? 'jobs' : 'projects'}/${id}/` };
-}));
+const stops = await runStops();
+const first = new Set(zones.map(([z]) => stops.find((s) => s.zone === z)!.id));
+const lists = { work: ['/work/', 'All jobs on one page'], projects: ['/projects/', 'All projects on one page'], school: ['/school/', 'School on one page'] };
+const top = still('top');
 ---
-<Base home surface="clay">
-  <Story stops={stops} label="Home" />
-
-  <section class="work" aria-labelledby="work">
-    <div class="bottle top" data-ground="bottle"><h2 id="work">Start with these three</h2></div>
-    <div class="picks">
-      {picks.map((p, i) => (
-        <a class={p.surface} data-ground={p.surface} href={p.href}>
-          <Image src={p.picture} alt="" widths={[720, 1440]} sizes={i ? '(max-width: 860px) 100vw, 24vw' : '(max-width: 860px) 100vw, 55vw'} loading="lazy" />
-          <div><h3>{p.title}</h3><p>{p.text}</p><p class="when">{p.when}<br />{p.tools}</p></div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section class="bottle band" data-ground="bottle">
-    <div class="wrap">
-      <h2>Where I've worked</h2>
-      <ol class="places">
-        {jobs.map((j) => (
-          <li><a class={j.surface} href={`/jobs/#${j.id}`}><strong>{j.company}</strong><span>{j.title.replace(' Co-op', '').replace(', two terms', '')}</span><span>{j.when.split(', ').reverse().join(', ')}</span></a></li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="lilac band" id="about" data-ground="lilac">
-    <div class="wrap about">
-      <div class="text">
-        <h2>About me</h2>
-        <p>At school I focus on hardware. I lead the FPGA work on <a href="/projects/chrysalis/">Chrysalis</a>, and before that I built <a href="/projects/bert/">part of a language model on an FPGA</a> and helped write <a href="/projects/kernel/">a real-time kernel</a>.</p>
-        <p>My co-op terms have all been in software. I've worked on forensic tools, fleet data, a company-wide notification system and VR training.</p>
-        <p>I also led the power team at WATurbine, a student group that designs and builds a small wind turbine. Outside of class I play on Waterloo's varsity tennis team, and I'm a certified coach.</p>
+<Base home>
+  <Fragment slot="head">
+    <script is:inline>
+      // The mountain needs WebGL 2. Without it, or when someone asks for less motion, the page is a set of photographs instead.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash === '#move') {
+        try { if (document.createElement('canvas').getContext('webgl2') && window.DecompressionStream) document.documentElement.classList.add('live'); } catch { /* photographs */ }
+      }
+    </script>
+  </Fragment>
+  <div class="view" aria-hidden="true">
+    {top && <Image class="poster" src={top} alt="" widths={[900, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    <canvas></canvas>
+  </div>
+  <div class="run">
+    <section class="stop hero" id="top" data-stop="top">
+      <div class="words">
+        <h1><span>Climb the mountain of success with</span> Joshwyn Parekh</h1>
+        <div class="card">
+          <div class="who"><Image src={headshot} alt="Joshwyn Parekh" width={208} height={248} loading="eager" />
+          <p>Computer engineer at the University of Waterloo. I design digital hardware and write software, and I'm looking for full‑time work from April 2027.</p></div>
+          <p class="ways"><a class="button" href="#magnet-forensics">Start skiing</a><a class="button quiet" href="/resume/">Resume</a><a class="button quiet" href="#contact">Get in touch</a></p>
+        </div>
       </div>
-      <figure>
-        <Image src={seated} alt="Joshwyn in a helmet and harness, sitting beside a green crane on top of a wind turbine" widths={[600, 1000, 1500]} sizes="(max-width: 860px) 92vw, 44vw" loading="lazy" />
-        <figcaption>On a turbine in Texas during my co-op at <a href="/jobs/liftwerx-vr/">LiftWerx</a>.</figcaption>
-      </figure>
-      <dl>
-        {skills.map((s) => <div><dt>{s.name}</dt><dd>{s.items}</dd></div>)}
-      </dl>
-    </div>
-  </section>
+    </section>
+    {stops.map((s) => (
+      <section class="stop" id={s.id} data-stop={s.id} data-zone={s.zone}>
+        {still(s.id) && <Image class="photo" src={still(s.id)!} alt="" widths={[720, 1400, 2000]} sizes="100vw" loading="lazy" />}
+        <div class="flag" data-flag><div class="name"><h2>{s.title}</h2><p>{s.role}</p></div></div>
+        <div class="panel">
+          {s.picture && <Image src={s.picture.src} alt={s.picture.alt} widths={[420, 840]} sizes="420px" loading="lazy" />}
+          <div class="text">
+            <p class="when">{s.when}</p>
+            <p>{s.text}</p>
+            <p class="links">{s.link && <a href={s.link.href}>{s.link.label}</a>}{first.has(s.id) && <a href={lists[s.zone][0]}>{lists[s.zone][1]}</a>}</p>
+          </div>
+        </div>
+      </section>
+    ))}
+    <section class="stop end" id="contact" data-stop="contact" data-zone="contact">
+      {still('contact') && <Image class="photo" src={still('contact')!} alt="" widths={[720, 1400, 2000]} sizes="100vw" loading="lazy" />}
+      <div class="flag" data-flag><div class="name"><h2>The next climb</h2><p>Full-time, from April 2027</p></div></div>
+      <div class="panel">
+        <div class="text">
+          <p>I'm looking for a full-time job in hardware or software after I graduate in April 2027. Email is the best way to reach me.</p>
+          <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p class="links"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/resume/">Resume</a></p>
+          <button class="button climb" type="button">Climb back to the top</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <Profile stops={stops} />
 </Base>
-<style>
-  .top { padding: clamp(48px, 6vw, 100px) var(--gutter) clamp(26px, 3vw, 48px); }
-  .picks { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: var(--rule); background: #fff; border-block: var(--rule) solid #fff; }
-  .picks a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; text-decoration: none; overflow: hidden; }
-  .picks a:first-child { grid-row: 1 / 3; grid-template-columns: minmax(0, 1fr); align-content: space-between; }
-  .picks :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .picks a:first-child :global(img) { height: auto; aspect-ratio: 1.44; }
-  .picks a:hover :global(img) { transform: scale(1.04); }
-  .picks div { padding: clamp(20px, 2.4vw, 44px); }
-  .picks a:first-child div { padding: 10px var(--gutter) clamp(28px, 3.4vw, 60px); }
-  .picks h3 { font: 400 clamp(26px, 2.5vw, 44px)/1 var(--display); letter-spacing: -0.015em; }
-  .picks a:first-child h3 { font-size: clamp(34px, 4.4vw, 76px); }
-  .picks a:first-child p { font-size: clamp(18px, 1.4vw, 22px); }
-  .picks a:hover h3 { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.13em; }
-  .picks p { margin-top: 12px; max-width: 34em; }
-  .picks a .when { font-size: 16px; font-weight: 700; }
+<script>
+  import { Run } from '../mountain/run';
+  const root = document.documentElement, view = document.querySelector<HTMLElement>('.view')!, canvas = view.querySelector('canvas')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+  const strip = document.querySelector<HTMLElement>('.profile')!, dot = strip.querySelector<HTMLElement>('.dot')!, metres = strip.querySelector<HTMLElement>('.metres')!, done = strip.querySelector<SVGElement>('.done')!;
+  const marks = [...strip.querySelectorAll<HTMLElement>('[data-go]')], nav = [...document.querySelectorAll<HTMLElement>('header [data-zone]')];
+  let travelling = 0;
+  const moved = () => root.classList.toggle('moved', scrollY > innerHeight * 0.3);
+  addEventListener('scroll', moved, { passive: true }); moved();
 
-  .places { list-style: none; margin-top: clamp(28px, 4vw, 60px); border-top: var(--rule) solid #fff; }
-  .places li { border-bottom: var(--rule) solid #fff; }
-  .places a { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr); gap: 2px 30px; align-items: baseline; padding: clamp(12px, 1.3vw, 22px) clamp(0px, 1.2vw, 20px); text-decoration: none; background: none; color: #fff; }
-  .places strong { font: 400 clamp(24px, 2.7vw, 46px)/1.05 var(--display); letter-spacing: -0.015em; }
-  .places span:last-child { font-weight: 700; text-align: right; }
-  .places a.sky:hover { background: var(--sky); } .places a.pink:hover { background: var(--pink); } .places a.grass:hover { background: var(--grass); } .places a.lilac:hover { background: var(--lilac); } .places a.clay:hover { background: var(--clay); }
-  .places a:hover { color: var(--dark); }
-
-  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 90px) clamp(36px, 7vw, 130px); align-items: center; }
-  .text { display: grid; gap: 20px; font-size: clamp(18px, 1.4vw, 22px); }
-  .text p { max-width: 34em; }
-  .text h2 { margin-bottom: 14px; }
-  figure :global(img) { width: 100%; max-height: 88vh; object-fit: cover; border: var(--rule) solid #fff; }
-  figcaption { margin-top: 12px; font-size: 16px; }
-  dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: calc(var(--rule) / 2) solid #fff; }
-  dl div { padding: clamp(16px, 1.5vw, 26px); border: calc(var(--rule) / 2) solid #fff; }
-  dt { font-size: 22px; font-weight: 700; }
-  dd { margin-top: 8px; font-size: 17px; line-height: 1.45; }
-  @media (max-width: 1100px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } dl div:last-child { grid-column: 1 / -1; } }
-  @media (max-width: 860px) {
-    .about, .picks { grid-template-columns: minmax(0, 1fr); }
-    .picks { grid-template-rows: none; }
-    .picks a:first-child { grid-row: auto; }
-    .picks a:nth-child(n) { grid-template-columns: minmax(0, 1fr); }
-    .picks a:nth-child(n) :global(img) { height: auto; aspect-ratio: 1.44; }
-    .picks a:nth-child(n) div { padding: 6px var(--gutter) 34px; }
-    .places a { grid-template-columns: minmax(0, 1fr); }
-    .places span:last-child { text-align: left; }
+  /** Scroll there at a speed you can follow. Any touch of the wheel, screen or keyboard takes over. */
+  function travel(to: number, seconds: number) {
+    cancelAnimationFrame(travelling);
+    const from = scrollY, start = performance.now();
+    const go = (now: number) => {
+      const t = Math.min((now - start) / (seconds * 1000), 1), e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
+      travelling = t < 1 ? requestAnimationFrame(go) : 0;
+    };
+    travelling = requestAnimationFrame(go);
   }
-  @media (max-width: 560px) { dl { grid-template-columns: minmax(0, 1fr); } }
+  for (const e of ['wheel', 'touchstart', 'keydown'] as const) addEventListener(e, () => { if (travelling) { cancelAnimationFrame(travelling); travelling = 0; } }, { passive: true });
+  const spot = (id: string) => { const e = document.getElementById(id)!; return id === 'top' ? 0 : Math.min(e.offsetTop + innerHeight * 0.06, document.documentElement.scrollHeight - innerHeight); };
+
+  if (root.classList.contains('live')) {
+    const small = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+    const run = new Run(canvas, { small, pixels: small ? 1.6 : 1.75 }, document.querySelector('.run')!);
+    let zone = '';
+    run.onMove = (s, height) => {
+      const f = Math.min(s / Number(strip.dataset.length), 1);
+      dot.style.left = `${f * 100}%`;
+      const p = (done as unknown as SVGPathElement).getAttribute('data-ys')!.split(','), q = f * (p.length - 1), a = Math.floor(q), y = Number(p[a]) + (Number(p[Math.min(a + 1, p.length - 1)]) - Number(p[a])) * (q - a);
+      dot.style.top = `${y}%`;
+      strip.style.setProperty('--f', String(f));
+      metres.classList.toggle('end', f > 0.9);
+      metres.textContent = `${Math.round(height).toLocaleString('en')} m`;
+      // The nearest stop, for the menu and the profile.
+      let near = sections[0], best = Infinity;
+      for (const e of sections) { const d = Math.abs(scrollY - e.offsetTop - innerHeight * 0.06); if (d < best) { best = d; near = e; } }
+      const now = near.dataset.zone ?? '';
+      if (now !== zone || strip.dataset.at !== near.id) {
+        zone = now; strip.dataset.at = near.id;
+        nav.forEach((e) => e.classList.toggle('on', e.dataset.zone === now));
+        marks.forEach((e) => e.toggleAttribute('data-here', e.dataset.go === near.id));
+      }
+    };
+    run.start('/mountain/', (p) => view.style.setProperty('--loaded', String(p))).then(() => root.classList.add('running')).catch((e) => { console.error(e); root.classList.remove('live'); });
+    (window as unknown as { run: Run }).run = run;
+
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      const id = a?.getAttribute('href')!.slice(1);
+      if (!a || !id || !document.querySelector(`[data-stop="${id}"]`)) return;
+      e.preventDefault();
+      history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`);
+      const to = spot(id), far = Math.abs(to - scrollY) / innerHeight;
+      travel(to, Math.min(1.3 + far * 0.22, 4.5));
+    });
+    document.querySelector('.climb')!.addEventListener('click', () => { history.replaceState(null, '', location.pathname); travel(0, 18); });
+    // Tabbing to something in a stop brings that stop into view.
+    sections.forEach((e) => e.addEventListener('focusin', (f) => { if ((f.target as HTMLElement).matches(':focus-visible') && !e.classList.contains('here')) travel(spot(e.id), 1.2); }));
+    const wanted = location.hash.slice(1);
+    if (wanted && document.querySelector(`[data-stop="${CSS.escape(wanted)}"]`)) { history.scrollRestoration = 'manual'; requestAnimationFrame(() => scrollTo({ top: spot(wanted), behavior: 'instant' })); }
+  }
+</script>
+<style>
+  .view { position: relative; }
+  canvas { display: none; }
+  .poster { width: 100%; height: 100svh; min-height: 620px; object-fit: cover; }
+
+  /* --- the photographs, when there is no live mountain --- */
+  .stop { position: relative; }
+  .hero { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 620px; }
+  .photo { width: 100%; height: 62svh; object-fit: cover; }
+  .stop:not(.hero) { display: grid; padding-bottom: 72px; }
+  .stop:not(.hero) .flag, .stop:not(.hero) .panel { padding-inline: var(--gutter); margin-top: 28px; }
+  .stop:not(.hero) .panel { max-width: 720px; box-sizing: content-box; }
+
+  h1 { font-size: clamp(50px, 9.4vw, 168px); line-height: 0.92; letter-spacing: -0.038em; font-weight: 700; }
+  h1 span { display: block; font-size: 0.262em; font-weight: 550; letter-spacing: -0.018em; line-height: 1.15; margin-bottom: 0.32em; font-stretch: 104%; }
+  .words { padding: clamp(84px, 13vh, 150px) var(--gutter) 0; }
+  .card { justify-self: start; margin-top: 32px; width: min(480px, 100%); background: rgb(247 250 253 / 0.93); padding: 18px; display: grid; gap: 16px; font-size: 16.5px; }
+  .who { display: flex; gap: 18px; align-items: center; }
+  .who :global(img) { width: 92px; height: 110px; object-fit: cover; border-radius: 3px; flex: none; }
+  .who p { max-width: 25em; font-weight: 500; line-height: 1.42; }
+  .ways { display: flex; flex-wrap: wrap; gap: 10px; }
+  h2 { font-size: clamp(30px, 3.3vw, 58px); }
+  .name p { font-weight: 550; margin-top: 8px; line-height: 1.3; }
+  .panel :global(img) { width: 100%; aspect-ratio: 1.85; object-fit: cover; }
+  .text { display: grid; gap: 10px; }
+  .when { font-weight: 650; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 22px; font-weight: 650; }
+  .links a, .mail a { display: inline-flex; min-height: 34px; align-items: center; }
+  .mail { font-size: 1.25em; font-weight: 650; overflow-wrap: anywhere; }
+  .climb { justify-self: start; margin-top: 4px; }
+  :global(html:not(.live)) .climb { display: none; }
+
+  /* --- live --- */
+  :global(.live) .view { position: fixed; inset: 0; height: 100vh; height: 100lvh; background: #7fb0dc; }
+  :global(.live) .poster { position: absolute; inset: 0; height: 100%; min-height: 0; transition: opacity 0.9s; }
+  :global(.live) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(.running) .poster { opacity: 0; visibility: hidden; transition: opacity 0.9s, visibility 0s 0.9s; }
+  :global(.live) .photo { display: none; }
+  :global(.live) .stop:nth-child(n) { position: static; display: block; height: 175vh; min-height: 0; padding: 0; }
+  :global(.live) .stop.end { height: 112vh; }
+  :global(.live) .stop.hero { height: 135vh; }
+  :global(.live) .words { position: fixed; inset: 0; height: 100vh; height: 100svh; opacity: var(--on, 1); pointer-events: none; display: grid; align-content: space-between; padding-bottom: 112px; }
+  :global(.live) .card { margin-top: 0; }
+  :global(.live) .stop.here :is(a, button), :global(.live:not(.running)) .hero a { pointer-events: auto; }
+
+  :global(.live) .stop .flag { position: fixed; left: 0; top: 0; margin: 0; padding: 0; opacity: var(--on, 0); pointer-events: none; will-change: transform; }
+  :global(.live) .flag::before { content: ''; position: absolute; left: -1px; bottom: 8px; width: 2px; height: calc(clamp(44px, 9vh, 96px) + 100%); background: var(--ink); transform: scaleY(var(--on, 0)); transform-origin: bottom; }
+  :global(.live) .flag .name { position: absolute; left: 0; bottom: clamp(52px, 10vh, 104px); padding-left: 16px; width: max-content; transform: translateX(var(--room, 0px)); }
+  :global(.live) .stop .panel { position: fixed; margin: 0; padding: 0; left: var(--gutter); bottom: 112px; width: min(400px, 34vw); max-width: none; background: rgb(247 250 253 / 0.93); opacity: var(--on, 0); transform: translateY(calc((1 - var(--on, 0)) * 14px)); pointer-events: none; font-size: 16.5px; line-height: 1.5; }
+  :global(.live) .panel .text { padding: 20px 22px 18px; }
+
+  @media (max-width: 380px) { .ways a { font-size: 15px; padding-inline: 10px; } }
+  @media (max-width: 900px), (max-aspect-ratio: 85/100) {
+    :global(.live) .stop .panel { left: 0; right: 0; bottom: 62px; width: auto; font-size: 16px; }
+    :global(.live) .panel .text { padding: 16px var(--gutter) 14px; gap: 6px; }
+    :global(.live) .panel :global(img) { display: none; }
+    :global(.live) .flag .name { left: 50%; transform: translateX(-50%); padding: 0 0 10px; text-align: center; max-width: 88vw; width: 88vw; bottom: clamp(34px, 6vh, 60px); }
+    :global(.live) .flag::before { height: clamp(26px, 5vh, 50px); }
+    .name p { margin-top: 4px; font-size: 15.5px; }
+    :global(.live) .words { padding-top: 92px; padding-bottom: 62px; }
+    h1 { font-size: clamp(50px, 15.4vw, 120px); }
+    h1 span { font-size: 0.31em; }
+    :global(.live) .words { padding-inline: 0; } .words h1 { padding-inline: var(--gutter); }
+    .card { width: 100%; padding: 14px var(--gutter); }
+    .who p { font-size: 16px; }
+    .ways { gap: 8px; } .ways a { padding-inline: 11px; }
+    .who :global(img) { width: 74px; height: 90px; }
+  }
 </style>

@@ -1,38 +1,49 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Court from '../components/Court.astro';
-import Onward from '../components/Onward.astro';
-import Story from '../components/Story.astro';
-import { education, leadership } from '../data/experience';
-import { school } from '../data/story';
+import { awards, education, leadership } from '../data/experience';
+import { still } from '../data/stills';
+const top = still('waterloo'), courses = education.courses.split(', ');
 ---
-<Base title="School" description="Computer engineering at Waterloo, varsity tennis, WATurbine and awards." surface="grass">
-  <Story stops={school} label="School in order" />
-  <section class="bottle band" id="list" data-ground="bottle">
-    <div class="wrap">
-      <ol class="rows">
-        <li>
-          <div><h2>{education.school}</h2><p>{education.degree}</p><p>{education.when}</p></div>
-          <div><p>Courses include {education.courses}.</p><p>I started with a President's Scholarship of Distinction.</p></div>
-        </li>
-        {leadership.filter((j) => !/Tennis/.test(j.company)).map((j) => (
-          <li>
-            <div><h2>{j.company}</h2><p>{j.title}</p><p>{j.when}</p></div>
-            <ul>{j.points.map((t) => <li>{t}</li>)}</ul>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-  <Court />
-  <Onward href="/jobs/" surface="sky" label="Six co-op terms" title="Jobs" picture="jobs" />
+<Base title="School" description="Computer engineering at Waterloo, academic awards, varsity tennis and WATurbine.">
+  <div class="top">
+    {top && <Image src={top} alt="" widths={[720, 1440, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    <div class="sheet"><h1>School</h1><p class="lead">I'm finishing a computer engineering degree at the University of Waterloo, and I play on the men's varsity tennis team.</p></div>
+  </div>
+  <div class="wrap parts">
+    <section>
+      <h2>Degree</h2>
+      <div>
+        <h3>{education.school}</h3>
+        <p>{education.degree}</p><p class="when">September 2022 to April 2027</p>
+        <p class="gap">Courses include:</p>
+        <ul class="courses">{courses.map((c) => <li>{c[0].toUpperCase() + c.slice(1)}</li>)}</ul>
+      </div>
+    </section>
+    <section id="awards">
+      <h2>Awards</h2>
+      <dl>{awards.map((a) => <div><dt>{a.name}</dt><dd>{a.note}</dd><dd class="when">{a.when}</dd></div>)}</dl>
+    </section>
+    <section id="teams">
+      <h2>Teams</h2>
+      <div class="teams">{leadership.map((j) => <div><h3>{j.company}</h3><p>{j.title}</p><p class="when">{j.when}</p><ul>{j.points.map((t) => <li>{t}</li>)}</ul></div>)}</div>
+    </section>
+  </div>
 </Base>
 <style>
-  .rows { list-style: none; border-top: var(--rule) solid #fff; }
-  .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px clamp(28px, 6vw, 110px); padding-block: clamp(24px, 2.8vw, 46px); border-bottom: var(--rule) solid #fff; }
-  .rows h2 { font-size: clamp(26px, 3vw, 52px); margin-bottom: 12px; }
-  .rows p + p { margin-top: 12px; }
-  .rows h2 + p { margin-top: 0; }
-  .rows ul { list-style: none; display: grid; gap: 14px; align-content: start; }
-  @media (max-width: 860px) { .rows > li { grid-template-columns: minmax(0, 1fr); } }
+  .parts { padding-block: clamp(40px, 5vw, 80px) clamp(56px, 7vw, 110px); }
+  section { display: grid; grid-template-columns: minmax(0, 0.36fr) minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 64px); padding-block: clamp(32px, 4vw, 60px); border-top: 1px solid var(--shade); }
+  h2 { font-size: clamp(28px, 3vw, 46px); }
+  h3 { font-size: 22px; margin-bottom: 8px; }
+  .when { color: var(--ink-soft); }
+  .gap { margin-top: 20px; }
+  ul { margin-top: 12px; padding-left: 1.15em; display: grid; gap: 8px; max-width: 42em; }
+  .courses { columns: 2; display: block; column-gap: 40px; }
+  .courses li { margin-bottom: 6px; break-inside: avoid; }
+  dl div { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 7em; gap: 2px 24px; padding-block: 14px; border-bottom: 1px solid var(--shade); }
+  dl div:first-child { padding-top: 6px; }
+  dt { font-weight: 650; }
+  .teams { display: grid; gap: 40px; }
+  @media (max-width: 860px) { section, dl div { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .courses { columns: 1; } }
 </style>

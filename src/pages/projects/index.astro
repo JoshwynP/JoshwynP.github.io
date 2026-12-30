@@ -1,53 +1,41 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Onward from '../../components/Onward.astro';
-import Story from '../../components/Story.astro';
 import { more } from '../../data/experience';
 import { projectsInOrder } from '../../data/projects';
-import { projectsIntro } from '../../data/story';
-import { projectStop } from '../../lib/scene';
-import { pictureOf } from '../../lib/stills';
-
-const projects = await projectsInOrder();
-const newest = [...projects].reverse();
+import { still } from '../../data/stills';
+const projects = (await projectsInOrder()).reverse(), top = still('tellme');
 ---
-<Base title="Projects" description="From a target-shooting game in 2024 to a neural network on a tiny chip, in order." surface="pink">
-  <Story stops={[projectsIntro, ...projects.map(projectStop)]} label="Projects in order" />
-  <section class="tiles" id="list" aria-label="All projects, newest first">
-    {newest.map((p) => (
-      <a class={p.data.surface} href={`/projects/${p.id}/`} data-ground={p.data.surface}>
-        {pictureOf(p) && <Image src={pictureOf(p)!} alt="" widths={[480, 960]} sizes="(max-width: 860px) 100vw, 34vw" loading="lazy" />}
-        <div><h2>{p.data.title}</h2><p>{p.data.summary}</p><p class="when">{p.data.when}</p></div>
-      </a>
+<Base title="Projects" description="Chips, a kernel, a course site and a game, newest first.">
+  <div class="top">
+    {top && <Image src={top} alt="" widths={[720, 1440, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    <div class="sheet"><h1>Projects</h1><p class="lead">Most of these are digital hardware. There's also a real-time kernel, a course site and a game. The newest is first.</p></div>
+  </div>
+  <ul class="tiles wrap">
+    {projects.map(({ id, data: p }) => (
+      <li><a href={`/projects/${id}/`}>
+        {(p.cover ?? still(id)) && <Image src={(p.cover ?? still(id))!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 46vw" loading="lazy" />}
+        <h2>{p.title}</h2><p class="when">{p.when}</p><p>{p.summary}</p>
+      </a></li>
     ))}
-  </section>
-  <section class="bottle band" id="smaller" data-ground="bottle">
-    <div class="wrap">
-      <h2>More projects</h2>
-      <ul class="small">
-        {more.map((m) => <li><h3>{m.href ? <a href={m.href}>{m.name}</a> : m.name}</h3><p>{m.text}</p></li>)}
-      </ul>
-    </div>
-  </section>
-  <Onward href="/school/" surface="grass" label="Classes, tennis and awards" title="School" picture="school" />
+  </ul>
+  <section class="band shade" id="smaller"><div class="wrap">
+    <h2>More projects</h2>
+    <dl>{more.map((m) => <div><dt>{m.href ? <a href={m.href}>{m.name}</a> : m.name}</dt><dd>{m.text}</dd></div>)}</dl>
+  </div></section>
 </Base>
 <style>
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rule); background: #fff; border-block: var(--rule) solid #fff; }
-  .tiles a { display: flex; flex-direction: column; text-decoration: none; overflow: hidden; }
-  .tiles :global(img) { width: 100%; aspect-ratio: 1.44; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .tiles a:hover :global(img) { transform: scale(1.05); }
-  .tiles div { padding: 6px clamp(20px, 2.4vw, 40px) 38px; }
-  .tiles h2 { font-size: clamp(26px, 2.5vw, 44px); }
-  .tiles a:hover h2 { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.13em; }
-  .tiles p { margin-top: 12px; max-width: 32em; }
-  .tiles .when { font-weight: 700; margin-top: 8px; }
-  .small { list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: clamp(28px, 4vw, 60px); border: calc(var(--rule) / 2) solid #fff; }
-  .small li { padding: clamp(20px, 2.2vw, 38px); border: calc(var(--rule) / 2) solid #fff; }
-  .small li { grid-column: span 4; }
-  .small li:nth-child(-n + 4) { grid-column: span 3; }
-  .small p { margin-top: 10px; max-width: 44em; }
-  @media (max-width: 1100px) { .small li:nth-child(n) { grid-column: span 6; } .small li:last-child { grid-column: 1 / -1; } }
-  @media (max-width: 860px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 640px) { .small li:nth-child(n) { grid-column: 1 / -1; } }
+  .tiles { list-style: none; padding-block: clamp(48px, 6vw, 88px) clamp(56px, 7vw, 110px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(44px, 5vw, 84px) clamp(24px, 4vw, 64px); }
+  .tiles a { display: block; text-decoration: none; color: inherit; }
+  .tiles :global(img) { width: 100%; aspect-ratio: 1.7; object-fit: cover; }
+  .tiles h2 { font-size: clamp(27px, 2.7vw, 42px); margin-top: 20px; }
+  .tiles a:hover h2 { color: var(--jacket); }
+  .tiles .when { color: var(--ink-soft); margin: 8px 0 6px; }
+  .tiles p { max-width: 34em; }
+  #smaller h2 { font-size: clamp(28px, 3vw, 46px); }
+  dl { margin-top: 28px; }
+  dl div { display: grid; grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr); gap: 4px 32px; padding-block: 16px; border-top: 1px solid #c3d2e2; }
+  dt { font-weight: 650; }
+  dd { max-width: 46em; }
+  @media (max-width: 760px) { .tiles, dl div { grid-template-columns: minmax(0, 1fr); } }
 </style>

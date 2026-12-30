@@ -1,0 +1,49 @@
+---
+// The side view of the run, along the bottom of the home page. It shows where you are and jumps to any stop.
+import { along, profilePath, profileY, zones, type Stop } from '../data/run';
+import profile from '../data/profile.json';
+interface Props { stops: Stop[] }
+const { stops } = Astro.props;
+const marks = [...stops.map((s) => ({ id: s.id, label: s.short })), { id: 'contact', label: 'Contact' }];
+const n = profile.heights.length;
+const ys = Array.from({ length: n }, (_, i) => (profileY(i / (n - 1)) * 100).toFixed(1)).join(',');
+---
+<nav class="profile" aria-label="Stops on the run" data-length={profile.length}>
+  <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ground" d={`${profilePath}L1000 100L0 100Z`} />
+    <path class="ahead" d={profilePath} />
+    <path class="done" d={profilePath} data-ys={ys} />
+  </svg>
+  {zones.map(([zone, label]) => <span class="zone" style={`left:${along(stops.find((s) => s.zone === zone)!.id) * 100}%`} aria-hidden="true">{label}</span>)}
+  {marks.map((m) => <a href={`#${m.id}`} data-go={m.id} style={`left:${along(m.id) * 100}%;top:${profileY(along(m.id)) * 100}%`}><span>{m.label}</span></a>)}
+  <span class="dot" aria-hidden="true"><span class="metres"></span></span>
+</nav>
+<style>
+  .profile { display: none; }
+  :global(.live) .profile { display: block; position: fixed; z-index: 15; left: var(--gutter); right: var(--gutter); bottom: 26px; height: 58px; }
+  .profile::before { content: ''; position: absolute; inset: -12px calc(-1 * var(--gutter)) -26px; background: linear-gradient(rgb(247 250 253 / 0), rgb(247 250 253 / 0.86) 30%); pointer-events: none; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  path { fill: none; vector-effect: non-scaling-stroke; }
+  .ground { fill: rgb(13 33 56 / 0.09); }
+  .ahead { stroke: var(--ink); stroke-opacity: 0.38; stroke-width: 1.5; }
+  .done { stroke: var(--jacket); stroke-width: 2.5; clip-path: inset(-10px calc((1 - var(--f, 0)) * 100%) -10px 0); }
+  a { position: absolute; width: 30px; height: 44px; margin: -22px 0 0 -15px; display: grid; place-items: center; text-decoration: none; }
+  a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--snow); transition: transform 0.2s; }
+  a:hover::before, a:focus-visible::before { transform: scale(1.6); }
+  a span { position: absolute; bottom: 34px; left: 50%; translate: -50% 0; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; line-height: 1; padding: 7px 9px; border-radius: 3px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  a:hover span, a:focus-visible span { opacity: 1; }
+  a:nth-last-of-type(1) span { left: auto; right: 0; translate: none; }
+  .zone { position: absolute; bottom: -19px; font-size: 14px; font-weight: 650; line-height: 1; }
+  .dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--jacket); box-shadow: 0 0 0 3px #fff; pointer-events: none; }
+  .metres { position: absolute; left: 20px; bottom: 6px; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .metres.end { left: auto; right: 20px; }
+  .profile:has(a:hover) .metres { opacity: 0; }
+  @media (max-width: 900px), (max-aspect-ratio: 85/100) {
+    :global(.live) .profile { height: 26px; bottom: 24px; }
+    .profile::before { background: rgb(247 250 253 / 0.93); inset: -12px calc(-1 * var(--gutter)) -24px; }
+    .metres { display: none; }
+    a { width: 22px; margin-left: -11px; }
+    a::before { width: 5px; height: 5px; }
+    .zone { font-size: 12.5px; bottom: -16px; }
+  }
+</style>

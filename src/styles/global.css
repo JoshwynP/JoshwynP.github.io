@@ -1,72 +1,49 @@
-@import '@fontsource-variable/special-gothic/standard.css';
-@import '@fontsource/special-gothic-expanded-one/latin-400.css';
+@import '@fontsource-variable/mona-sans/wdth.css';
 
 :root {
-  color-scheme: light;
-  --clay: #e4502e;
-  --pink: #ffa3c0;
-  --sky: #8cc0ff;
-  --lilac: #ad95fc;
-  --grass: #57b877;
-  --dusk: #3b1c4e;
-  --bottle: #0f3d2e;
-  --ball: #e2ff3d;
-  --dark: #1a1023;
-  --line: #fff;
-  --rule: clamp(4px, 0.42vw, 7px); /* the painted lines */
-  --gutter: clamp(18px, 4vw, 72px);
-  --display: 'Special Gothic Expanded One', 'Arial Black', sans-serif;
+  --ink: #0d2138;        /* shadowed rock */
+  --ink-soft: #41566f;
+  --snow: #f6f9fc;
+  --shade: #d3e0ee;      /* snow in shade */
+  --sky: #3f82bf;
+  --jacket: #c3161c;     /* the skier. Only for where you are and what you can press */
+  --gutter: clamp(20px, 4vw, 72px);
+  --sans: 'Mona Sans Variable', system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-* { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--bottle); }
-/* A link to a stop has to land before anything starts to glide. */
-html:has([data-scene]:not(.running)) { scroll-behavior: auto; }
-body {
-  margin: 0;
-  font: 400 18px/1.5 'Special Gothic Variable', 'Helvetica Neue', Arial, sans-serif;
-  overflow-x: clip;
-}
-@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-html { --on: var(--dark); }
-html[data-surface='dusk'], html[data-surface='bottle'] { --on: #fff; }
-html[data-surface='clay'] { --ground: var(--clay); } html[data-surface='pink'] { --ground: var(--pink); } html[data-surface='sky'] { --ground: var(--sky); } html[data-surface='lilac'] { --ground: var(--lilac); } html[data-surface='grass'] { --ground: var(--grass); } html[data-surface='dusk'] { --ground: var(--dusk); } html[data-surface='bottle'] { --ground: var(--bottle); } 
-/* Each block of colour sets its own ground and text. */
-.clay, .pink, .sky, .lilac, .grass { color: var(--dark); }
-.dusk, .bottle { color: #fff; }
-.clay { background: var(--clay); } .pink { background: var(--pink); } .sky { background: var(--sky); } .lilac { background: var(--lilac); }
-.grass { background: var(--grass); } .dusk { background: var(--dusk); } .bottle { background: var(--bottle); }
-
-img, video, svg, canvas { display: block; max-width: 100%; }
-img, video { height: auto; }
-a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-a:hover { text-decoration-thickness: 4px; }
-:focus-visible { outline: 4px solid currentColor; outline-offset: 4px; }
-h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
-ul, ol { padding: 0; }
-h1, h2 { font-family: var(--display); font-weight: 400; line-height: 0.95; letter-spacing: -0.015em; text-wrap: balance; }
-h1 { font-size: clamp(44px, 8.6vw, 148px); }
-h2 { font-size: clamp(32px, 4.8vw, 80px); }
-h3 { font-size: 24px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
-p { text-wrap: pretty; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--snow); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 18px/1.55 var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+h1, h2, h3 { font-weight: 650; font-stretch: 112%; letter-spacing: -0.022em; line-height: 1.04; text-wrap: balance; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--jacket); }
 button { font: inherit; color: inherit; }
-
-.wrap { padding-inline: var(--gutter); max-width: 1680px; margin-inline: auto; }
-.band { padding-block: clamp(64px, 9vw, 150px); }
-/* Headings painted on the ground, seen at the same angle as in the scenes. */
-.painted { color: var(--line); transform: perspective(6em) rotateX(38deg) scaleY(1.34); transform-origin: 30% 100%; width: fit-content; max-width: 100%; }
-.lead { font-size: clamp(20px, 1.75vw, 27px); line-height: 1.35; max-width: 34em; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: 12px; top: -90px; z-index: 20; background: var(--dark); color: #fff; padding: 12px 18px; }
+:focus-visible { outline: 3px solid var(--jacket); outline-offset: 3px; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 50; background: #fff; padding: 12px 18px; }
 .skip:focus { top: 12px; }
-.button {
-  display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; cursor: pointer;
-  background: var(--dark); color: #fff; border: 0; border-radius: 0; font-weight: 700; text-decoration: none;
-}
-.button:hover { background: var(--ball); color: var(--dark); }
-.dusk .button, .bottle .button { background: #fff; color: var(--dark); }
-.dusk .button:hover, .bottle .button:hover { background: var(--ball); }
+.button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; border: 0; border-radius: 3px; cursor: pointer; transition: background 0.2s; }
+.button:hover { background: var(--jacket); color: #fff; }
+.button.quiet { background: #dfe8f1; color: var(--ink); }
+.button.quiet:hover { background: #fff; color: var(--jacket); }
+.wrap { padding-inline: var(--gutter); max-width: 1480px; margin-inline: auto; }
+@media print { body { font-size: 11pt; } }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-}
+/* --- inside pages: a photograph of the mountain, with the words on snow below --- */
+.top { position: relative; }
+.top > img { width: 100%; height: clamp(300px, 58vh, 640px); object-fit: cover; object-position: 50% 58%; }
+.top .sheet { position: relative; background: var(--snow); width: min(900px, calc(100% - var(--gutter) * 2)); margin: clamp(-150px, -14vh, -90px) 0 0 0; padding: clamp(24px, 3vw, 44px) clamp(20px, 4vw, 64px) 0 var(--gutter); }
+.top:not(:has(> img)) .sheet { margin-top: 110px; }
+.top h1 { font-size: clamp(38px, 5.2vw, 84px); font-weight: 700; letter-spacing: -0.034em; line-height: 0.98; }
+.lead { margin-top: 18px; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.45; max-width: 33em; }
+.band { padding-block: clamp(48px, 6vw, 96px); }
+.shade { background: #e7eef6; }
+.text-links { display: flex; flex-wrap: wrap; gap: 4px 24px; font-weight: 650; }
+.text-links a { display: inline-flex; min-height: 40px; align-items: center; }
+.panel-figure { background: #e7eef6; padding: clamp(20px, 4vw, 52px); }
+.choice { min-height: 46px; padding: 0 16px; background: var(--snow); border: 1.5px solid var(--ink); border-radius: 3px; font-weight: 600; cursor: pointer; }
+.choice:hover { border-color: var(--jacket); color: var(--jacket); }
+.choice[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--ink); }

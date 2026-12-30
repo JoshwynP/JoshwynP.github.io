@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { jobs } from '../../data/experience';
+import { still } from '../../data/stills';
+import turbine from '../../assets/photos/turbine-seated.jpg';
+const top = still('geotab');
+---
+<Base title="Work" description="Six co-op terms at Magnet Forensics, Geotab, LiftWerx, The Co-operators and Dematic.">
+  <div class="top">
+    {top && <Image src={top} alt="" widths={[720, 1440, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    <div class="sheet"><h1>Work</h1><p class="lead">I've done six co-op terms at five companies, in forensics, fleet software, wind energy, insurance and warehouse automation. The newest is first.</p></div>
+  </div>
+  <ol class="jobs">
+    {jobs.map((j) => {
+      const photo = j.id === 'liftwerx-vr' ? turbine : still(j.id);
+      return (
+        <li id={j.id}>
+          {photo && <Image src={photo} alt={j.id === 'liftwerx-vr' ? 'Joshwyn in a helmet and harness on top of a wind turbine in Texas' : ''} widths={[480, 960, 1400]} sizes="(max-width: 900px) 100vw, 42vw" loading="lazy" />}
+          <div>
+            <h2>{j.company}</h2>
+            <p class="role">{j.title}</p>
+            <p class="when">{j.dates}, {j.place}</p>
+            <p>{j.story}</p>
+            <ul>{j.points.map((t) => <li>{t}</li>)}</ul>
+            {j.quote && <blockquote><p>“{j.quote.text}”</p><footer>{j.quote.from}</footer></blockquote>}
+            {j.page && <p class="more"><a class="button" href={`/work/${j.id}/`}>See what I built</a></p>}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</Base>
+<style>
+  .jobs { list-style: none; margin: clamp(48px, 6vw, 96px) 0 0; padding: 0; }
+  .jobs > li { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr); border-top: 1px solid var(--shade); scroll-margin-top: 0; }
+  .jobs > li > :global(img) { width: 100%; height: 100%; min-height: 380px; object-fit: cover; object-position: 66% 50%; }
+  #liftwerx-vr > :global(img) { object-position: 22% 50%; }
+  .jobs > li > div { padding: clamp(32px, 4.5vw, 76px) var(--gutter) clamp(36px, 4.5vw, 76px) clamp(24px, 4.5vw, 76px); }
+  .jobs > li > div > * { max-width: 40em; }
+  h2 { font-size: clamp(30px, 3.4vw, 54px); }
+  .role { font-weight: 650; margin-top: 12px; }
+  .when { color: var(--ink-soft); margin-bottom: 18px; }
+  ul { list-style: disc; margin-top: 16px; padding-left: 1.15em; display: grid; gap: 8px; }
+  ul li::marker { color: var(--ink-soft); }
+  blockquote { margin-top: 24px; font-weight: 550; font-size: 1.1em; line-height: 1.42; }
+  blockquote footer { margin-top: 8px; font-size: 16px; font-weight: 400; color: var(--ink-soft); }
+  .more { margin-top: 24px; }
+  @media (max-width: 900px) {
+    .jobs > li { grid-template-columns: minmax(0, 1fr); }
+    .jobs > li > :global(img) { min-height: 0; height: auto; aspect-ratio: 1.7; }
+    .jobs > li > div { padding-inline: var(--gutter); }
+  }
+</style>

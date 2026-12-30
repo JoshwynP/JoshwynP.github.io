@@ -2,31 +2,25 @@
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
 import headshot from '../assets/photos/headshot.jpg';
-
-interface Props { /** Off on the home page, which opens with the same photo. */ photo?: boolean }
-const { photo = true } = Astro.props;
 ---
-<footer id="contact" class:list={["clay", { plain: !photo }]} data-ground="clay">
-  <div class="text">
+<footer id="contact">
+  <Image src={headshot} alt="Joshwyn Parekh" width={320} height={384} loading="lazy" />
+  <div>
     <h2>Get in touch</h2>
     <p class="lead">I'm looking for full-time work in hardware or software, starting after I graduate in April 2027.</p>
     <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
-    <p class="ways"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/resume/">Resume</a></p>
+    <p class="text-links"><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><a href="/resume/">Resume</a></p>
   </div>
-  {photo && <Image src={headshot} alt="Joshwyn Parekh" widths={[420, 840]} sizes="420px" loading="lazy" />}
+  <p class="credit">The mountains are the Bugaboos in British Columbia, built from Natural Resources Canada elevation data under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
 </footer>
 <style>
-  footer { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 var(--gutter); align-items: center; padding: clamp(56px, 8vw, 128px) var(--gutter); overflow: hidden; }
-  .lead { margin-top: 22px; max-width: 26em; }
-  .mail { margin-top: 30px; font-family: var(--display); font-size: clamp(19px, 2.7vw, 44px); overflow-wrap: anywhere; line-height: 1.1; }
-  .plain { grid-template-columns: minmax(0, 1fr); }
-  .plain .mail { font-size: clamp(19px, 5.4vw, 100px); }
-  .ways { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 26px; font-weight: 700; }
-  .ways a { min-height: 44px; display: inline-flex; align-items: center; }
-  footer :global(img) { width: min(100%, 380px); justify-self: end; border: var(--rule) solid #fff; box-shadow: 26px 26px 0 rgb(42 6 56 / 0.3); }
-  @media (max-width: 760px) {
-    footer { grid-template-columns: minmax(0, 1fr); }
-    footer :global(img) { width: min(70%, 300px); justify-self: start; margin-top: 40px; }
-  }
+  footer { background: var(--ink); color: #fff; padding: clamp(48px, 6vw, 96px) var(--gutter) 30px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 80px); align-items: center; }
+  footer :global(img) { width: clamp(150px, 17vw, 250px); border-radius: 3px; }
+  a:hover { color: #fff; text-decoration-thickness: 2px; }
+  :focus-visible { outline-color: #fff; }
+  h2 { font-size: clamp(30px, 3.4vw, 54px); }
+  .mail { margin: 18px 0 8px; font-size: clamp(19px, 2.1vw, 32px); font-weight: 600; overflow-wrap: anywhere; }
+  .credit { grid-column: 1 / -1; margin-top: 20px; font-size: 14px; color: #b9c8d9; max-width: 72em; }
+  @media (max-width: 640px) { footer { grid-template-columns: minmax(0, 1fr); } }
   @media print { footer { display: none; } }
 </style>

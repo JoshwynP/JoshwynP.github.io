@@ -3,18 +3,18 @@
 import { cells } from '../scripts/tiles';
 const count = (o: number) => cells.filter((c) => c.owner === o && (c.slot === 8) === (o === 2)).length.toLocaleString('en');
 const parts = [
-  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip. White is audio, green is the neural network, yellow is memory and red is everything else.'],
+  ['all', 'Everything', 'Each bar is one logic cell, drawn where it sits on the chip. White is audio, blue is the neural network, orange is memory and grey is everything else.'],
   ['0', 'Audio', `${count(0)} cells turn the microphone signal into a spectrogram with 40 pitch bands.`],
   ['1', 'Neural network', `${count(1)} cells run the network, which shares the eight multipliers.`],
   ['2', 'Memory', `${count(2)} memory blocks. They come in fixed columns, so the logic is placed around them.`],
   ['path', 'Slowest path', 'The slowest route a signal takes in one clock cycle. It limits how fast the chip can run.'],
 ];
 ---
-<figure class="wide plan needs-js">
+<figure class="wide plan panel-figure">
   <canvas role="img" aria-label="Floorplan of the Chrysalis FPGA. Audio logic fills the left side, the neural network fills the centre and right, and memory sits in two columns."></canvas>
   <div class="side">
     <div class="buttons" role="group" aria-label="Highlight part of the chip">
-      {parts.map(([id, name, text], i) => <button type="button" data-part={id} data-text={text} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+      {parts.map(([id, name, text], i) => <button class="choice" type="button" data-part={id} data-text={text} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
     </div>
     <p aria-live="polite">{parts[0][2]}</p>
   </div>
@@ -49,12 +49,10 @@ const parts = [
   });
 </script>
 <style>
-  .plan { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; background: var(--bottle); color: #fff; padding: clamp(20px, 4vw, 56px); }
+  .plan { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(24px, 5vw, 72px); align-items: center; }
   canvas { width: 100%; aspect-ratio: 1; }
   .buttons { display: grid; gap: 8px; margin-bottom: 22px; }
-  button { min-height: 46px; padding: 0 16px; text-align: left; background: none; border: 3px solid #fff; font-weight: 700; cursor: pointer; }
-  button:hover { background: rgb(255 255 255 / 0.16); }
-  button[aria-pressed='true'] { background: var(--ball); color: var(--dark); border-color: var(--ball); }
+  .choice { text-align: left; }
   p { min-height: 5lh; }
   @media (max-width: 760px) { .plan { grid-template-columns: minmax(0, 1fr); } .buttons { grid-template-columns: 1fr 1fr; } }
 </style>

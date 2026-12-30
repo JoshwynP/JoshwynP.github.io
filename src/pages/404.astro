@@ -1,21 +1,13 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { still } from '../data/stills';
+const top = still('kernel');
 ---
-<Base title="Page not found" description="This page doesn't exist." surface="clay">
-  <section class="clay" data-ground="clay">
-    <div class="wrap">
-      <h1 class="painted">Page not found</h1>
-      <span class="line" aria-hidden="true"><i></i></span>
-      <p class="lead">There's nothing at this address. It may have moved when I rebuilt the site.</p>
-      <p><a class="button" href="/">Go to the home page</a></p>
-    </div>
-  </section>
+<Base title="Page not found" description="This page doesn't exist.">
+  <div class="top">
+    {top && <Image src={top} alt="" widths={[720, 1440, 2200]} sizes="100vw" loading="eager" />}
+    <div class="sheet"><h1>Page not found</h1><p class="lead">There's nothing at this address. It may have moved when I rebuilt the site.</p><p><a class="button" href="/">Go to the home page</a></p></div>
+  </div>
 </Base>
-<style>
-  .wrap { width: 100%; }
-  section { min-height: 100vh; display: grid; align-items: center; padding-block: 120px 60px; }
-  h1 { font-size: clamp(56px, 11vw, 190px); max-width: 6em; }
-  .line { display: block; height: calc(var(--rule) * 2); background: #fff; margin: 40px calc(-1 * var(--gutter)) 34px 0; min-height: 0; position: relative; }
-  .line i { position: absolute; right: calc(var(--gutter) + 4vw); bottom: 100%; width: 44px; aspect-ratio: 1; border-radius: 50%; background: var(--ball); box-shadow: 22px 24px 0 -5px rgb(42 6 56 / 0.4), inset -6px -6px 0 rgb(26 16 35 / 0.16); }
-  .button { margin-top: 24px; }
-</style>
+<style> .button { margin: 24px 0 72px; } </style>

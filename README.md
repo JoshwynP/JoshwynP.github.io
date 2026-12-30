@@ -1,8 +1,10 @@
 # Joshwyn Parekh, portfolio
 
-Source for [joshwynp.github.io](https://joshwynp.github.io). The site is painted tennis courts in 3D. The home page leads to three stories, one each for jobs, projects and school. In a story every stop is a court with something on it to play with, and a ball bounces from one to the next as you scroll.
+Source for [joshwynp.github.io](https://joshwynp.github.io). The home page is a ski run. It starts on a summit, and scrolling skis down past jobs, then projects, then school, with each one named beside a peak. Scrolling back up climbs.
 
-Built with [Astro](https://astro.build), [three.js](https://threejs.org) and plain TypeScript. Every page is static HTML. The 3D loads after the page does, and visitors who have JavaScript off, no WebGL or reduced motion turned on get pictures of the scenes instead.
+The mountains are real. They are the Bugaboos in British Columbia, built from the government's laser survey, with about 76,000 trees standing close to where the survey found them.
+
+Built with [Astro](https://astro.build), [three.js](https://threejs.org) and plain TypeScript. Every page is static HTML. The mountain loads after the page does, and visitors with JavaScript off, no WebGL or reduced motion turned on get photographs of the same places instead.
 
 ## Run it
 
@@ -15,51 +17,42 @@ npm run check    # type checks
 
 Needs Node 22.23 or newer.
 
-## Add a stop
-
-Each story builds itself from its data: the courts, the timeline along the bottom, the opening court with a small copy of everything, and the list underneath.
-
-| Story | Where its stops come from |
-|---|---|
-| Jobs | `jobs` in `src/data/experience.ts`, newest first. The story runs through them in reverse |
-| Projects | One file per project in `src/content/projects/`, sorted by `order`, oldest first |
-| School | `school` in `src/data/story.ts`, in order |
-
-Every stop has an `id`, a court colour (`surface`: `clay`, `pink`, `sky`, `lilac`, `grass`, `dusk` or `bottle`), the name painted on the court (`painted`, one entry per line), a short name and year for the timeline, and two or three sentences of text.
-
-A new project only needs its `.mdx` file. Copy one and change it, and its page and card appear too. Its `cover` picture is shown on a big screen until you make something of its own for it.
-
-A job can have a page as well. Give its `.mdx` file `job: true`, name the file after the job's `id`, and set `page: true` on the job.
-
-## Make something for a stop
-
-1. Add a file to `src/scene/pieces/` and list it by the stop's `id` in `src/scene/pieces/index.ts`. The `Piece` type in `src/scene/kit.ts` explains what a piece can do: react to scrolling, be clicked, show a line on the scoreboard or run a small game.
-2. Pin a tag to whatever can be played with (`tags`). Tags are the small yellow buttons in the scene. One word is usually enough, like Ring or Flip.
-3. Add any words that appear on its objects to `src/data/props.ts`.
-4. Take a picture of it with `scripts/stills.mjs` for the cards and the version without 3D. Instructions are at the top of that file.
-
-A few rules keep the stops consistent:
-
-- Yellow means it can be played with, so the text never has to explain what to click.
-- Everything a visitor can click also has a tag, for keyboards and screen readers.
-- If they scroll past without touching anything, the scene finishes on its own. After that its tag says Again.
-- `update` gets called with `p` going both ways, so a scene has to be able to run backwards.
-
-## Other updates
+## Update the content
 
 | To change | Edit |
 |---|---|
-| Awards, skills, courses, small projects | `src/data/experience.ts` (feeds the stories and Resume) |
-| First and last stops of the Jobs and Projects stories | `src/data/story.ts` |
+| Jobs, awards, skills, courses, small projects | `src/data/experience.ts` |
+| A project | Its file in `src/content/projects/` |
+| School stops on the run | `src/data/run.ts` |
 | Home page text | `src/pages/index.astro` |
 | Email and profile links | `src/data/site.ts` |
-| Colours | `src/data/surfaces.ts` for the 3D courts, `src/styles/global.css` for the pages |
-| Camera, ball and court layout | `src/scene/world.ts` |
-| Scrolling, clicking and games | `src/scene/run.ts` |
+| Colours and type | `src/styles/global.css` |
 | Resume PDF | Open `/resume/`, print to PDF and save it as `public/joshwyn-parekh-resume.pdf` |
 
-The blocks in the Chrysalis scene are real placement data from the FPGA build, stored in `src/data/tiles.json`. The kernel page works out its schedule in `src/scripts/edf.ts`.
+## Add a stop
+
+1. Add the job to `jobs` in `src/data/experience.ts`, or copy a project file in `src/content/projects/` and change it. A job can have its own page too: give its `.mdx` file `job: true`, name the file after the job's `id`, and set `page: true` on the job.
+2. Give it a place in `src/mountain/stops.ts`: how many metres down the run it is, and which peak its name hangs from. Stops have to stay in the same order as the content. `scripts/mountain/frame.py` lists peaks that fit in a picture with the skier. The camera works itself out from there.
+3. Take its photograph with `scripts/stills.mjs`. The inside pages use these.
+
+## How the mountain works
+
+| File in `src/mountain/` | What it does |
+|---|---|
+| `run.ts` | Turns scrolling into skiing, and moves the skier, camera and names |
+| `stops.ts` | Where each stop is |
+| `stage.ts` | Loads everything, draws it and casts shadows |
+| `terrain.ts`, `sky.ts`, `trees.ts`, `skier.ts`, `snow.ts` | One part of the picture each |
+| `glsl.ts`, `detail.ts` | Light, haze, and the close-up rock and snow |
+
+The files it loads are in `public/mountain/`, about 7 MB for computers and 4 MB for phones. `scripts/mountain/` makes them, and its README explains how.
+
+The chip on the Chrysalis page is real placement data from the FPGA build, in `src/data/tiles.json`. The kernel page works out its schedule in `src/scripts/edf.ts`.
 
 ## Deployment
 
 A push to `main` builds the site and publishes `dist/` to the `gh-pages` branch.
+
+## Credit
+
+Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): High Resolution Digital Elevation Model and Medium Resolution Digital Elevation Model, Natural Resources Canada.
