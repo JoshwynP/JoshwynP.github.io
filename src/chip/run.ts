@@ -142,7 +142,9 @@ function light() {
 function setHover(i: number) { if (i !== hover) { hover = i; light(); } }
 
 // ---- Frames -----------------------------------------------------------------------------------
-let grown = still.matches || sessionStorage.getItem('seen') ? 1 : 0, begun = 0;
+// The traces grow out from the chip once a visit. Storage can be blocked, and then they grow every time.
+const seen = (now = false) => { try { if (now) sessionStorage.setItem('seen', '1'); return !!sessionStorage.getItem('seen'); } catch { return false; } };
+let grown = still.matches || seen() ? 1 : 0, begun = 0;
 function frame(ms: number) {
   requestAnimationFrame(frame);
   const dt = Math.min((ms - last) / 1000, 0.05); last = ms;
@@ -153,7 +155,7 @@ function frame(ms: number) {
   blocks.forEach((_, i) => { const d = wanted[i] - lit[i]; if (Math.abs(d) > 0.004) { lit[i] += still.matches ? d : d * Math.min(1, dt * 9); moving = true; } else lit[i] = wanted[i]; any = Math.max(any, wanted[i]); });
   const calm = open >= 0 ? any * 0.55 : any, da = calm - shared.uAny.value;
   if (Math.abs(da) > 0.004) { shared.uAny.value += still.matches ? da : da * Math.min(1, dt * 8); moving = true; }
-  if (grown < 1) { begun ||= ms; grown = Math.min(1, (ms - begun) / 1500); moving = true; if (grown === 1) sessionStorage.setItem('seen', '1'); }
+  if (grown < 1) { begun ||= ms; grown = Math.min(1, (ms - begun) / 1500); moving = true; if (grown === 1) seen(true); }
   growth.value = grown === 1 ? 100 : ease(grown) * 1.2;
   if (any && !still.matches) { clock += dt; moving = true; }
   if (pose.t < 1) {
@@ -199,7 +201,7 @@ function show(id: string, instant = false) {
 }
 const fromAddress = () => decodeURIComponent(location.hash.slice(1));
 addEventListener('popstate', () => show(fromAddress()));
-const go = (id: string) => { if (id === fromAddress()) return; if (!id && history.state?.chip) { history.back(); return; } history[fromAddress() && id ? 'replaceState' : 'pushState']({ chip: !!id }, '', id ? `#${id}` : location.pathname); show(id); };
+const go = (id: string) => { if (id === (blocks[open]?.id ?? '')) return; if (!id && history.state?.chip) { history.back(); return; } try { history[fromAddress() && id ? 'replaceState' : 'pushState']({ chip: !!id }, '', id ? `#${id}` : location.pathname); } catch { /* it still opens, only without its own address */ } show(id); };
 document.addEventListener('click', (e) => {
   const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
   if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
