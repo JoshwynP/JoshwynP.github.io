@@ -85,9 +85,9 @@ export class Run {
       const [X, Y, Z] = spec.peak, az = Math.atan2(X - p.x, -(Z - p.z)) + (spec.turn ?? 0) * RAD, aspect = this.w / this.h;
       // Find the camera spot that puts the peak high in the picture and the skier's boots low in it.
       const words = first ? e.querySelector('h1')! : this.flags[i]!.firstElementChild as HTMLElement, box = first ? e.querySelector<HTMLElement>('.card')! : e.querySelector<HTMLElement>('.panel')!;
-      const pole = parseFloat(getComputedStyle(words).bottom) || 0, bar = 62;
+      const pole = parseFloat(getComputedStyle(words).bottom) || 0, bar = tall ? 62 : 72;
       // Where the peak has to be for its name to clear the menu, and on phones where the boots have to be to clear the text.
-      const peakAt = first ? words.getBoundingClientRect().bottom + 40 : bar + words.offsetHeight + pole, feetAt = innerHeight - bar - box.offsetHeight - 36;
+      const peakAt = first ? words.getBoundingClientRect().bottom + 40 : bar + words.offsetHeight + pole, feetAt = innerHeight - 62 - box.offsetHeight - 36;
       const share = (y: number) => 1 - 2 * (y / this.h + cy);
       const py = tall ? share(peakAt) : Math.min(spec.py ?? 0.38, share(peakAt)), feet = tall ? Math.min(share(feetAt), py - 0.24) : spec.feet ?? -0.56, want = tall ? 60 : 50;
       let best = Infinity, view: View = { az, d: 13, h: 2, yaw: az, pitch: 0, fov: 50, low: 0.58 };
