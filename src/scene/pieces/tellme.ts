@@ -3,14 +3,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Lettering } from '../../lib/lettering';
-import { Crowd, chase, clamp, ease, flat, letterGeometry, mesh, mix, paint, solid, type Assets, peg, type Piece } from '../kit';
+import { Crowd, chase, clamp, ease, flat, letterGeometry, mesh, mix, paint, solid, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 38, w: 5.8, h: 5, lift: 0.7, sun: [-55, 36],
   wide: { x: 0.45, y: 0, fw: 0.51, fh: 0.82 },
-  title: { wide: { x: -0.925, y: 0.05, w: 0.78 }, tall: { x: -0.9, y: -0.2, w: 1.4 } },
   tall: { x: 0, y: 0.26, fw: 0.94, fh: 0.62 },
 };
 const S = 1.22, NAMES = ['-1', '0', '+1'];
@@ -47,7 +46,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
 
   const w = [1, -1, 0], v = [7, -4, 5];
   const ball = new THREE.Vector3(), index = () => (w[0] + 1) * 9 + (w[1] + 1) * 3 + w[2] + 1;
-  const start = new THREE.Vector3(), a0 = spot(index()), side = peg(group, 4.1, 0.1, 6.1);
+  const start = new THREE.Vector3(), a0 = spot(index());
   ball.set(a0[0], 1, a0[1]);
   start.copy(ball);
   let from = index(), to = from, hop = 1, touched = false, wait = 2.4, last = 0;
@@ -64,9 +63,9 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
     ball,
     targets: dials.map((d) => d.g),
     tap(m) { set(dials.findIndex((d) => d.g === m)); touched = true; tick(); },
-    tags: [
-      { label: 'Change', on: () => dials[last % 3].g, up: 1.15, press() { touched = true; tick(); set(last++ % 3); } },
-      { label: 'New inputs', on: side, press() { touched = true; tick(); v.forEach((_, i) => { v[i] = Math.floor(Math.random() * 19) - 9; }); } },
+    controls: [
+      { label: 'Change a weight', press() { touched = true; tick(); set(last++ % 3); } },
+      { label: 'New inputs', press() { touched = true; tick(); v.forEach((_, i) => { v[i] = Math.floor(Math.random() * 19) - 9; }); } },
     ],
     status: () => `${v.map((n, i) => `${show(n)} × ${show(w[i])}`).join(' + ')} = ${String(v.reduce((a, n, i) => a + n * w[i], 0)).replace('-', '−')}`,
     update({ dt }) {

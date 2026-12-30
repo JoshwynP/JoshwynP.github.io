@@ -1,6 +1,6 @@
 // A rally across the net. The rackets play each other until the visitor presses Play and takes the near one.
 import * as THREE from 'three';
-import { box, chase, clamp, flat, mesh, mix, noise, paint, peg, solid, type Piece } from '../kit';
+import { box, chase, clamp, flat, mesh, mix, noise, paint, solid, type Piece } from '../kit';
 import { pock } from '../sound';
 import type { Shot } from '../stage';
 
@@ -63,7 +63,6 @@ export function build(): Piece {
     if (count > best) try { localStorage.setItem('rally', String(count)); } catch { /* private window */ }
   };
   const start = () => { if (playing) return finish(false); playing = true; count = 0; last = -1; aim = mineX; rest = 0; ball.set(0, HIT, FAR); shoot(NEAR, 0.8); long = 1.7; };
-  const middle = peg(group, 0, 1.1, NET), post = peg(group, 5.3, 1.15, NET);
   const somewhere = () => clamp(from.x + (noise(shots, 3) - 0.5) * 8, -REACH, REACH);
   return {
     group,
@@ -76,7 +75,7 @@ export function build(): Piece {
     },
     nudge(to) { way = to; },
     stop() { if (playing) finish(false); },
-    tags: [{ label: () => (playing ? 'Stop' : last < 0 ? 'Play' : 'Again'), on: () => (playing ? post : middle), press: start }],
+    controls: [{ label: () => (playing ? 'Stop' : last < 0 ? 'Play a rally' : 'Play again'), press: start }],
     status: () => (playing ? `${count}` : last < 0 ? '' : !last ? 'Missed' : `${last} in a row. ${last > best ? 'New best' : `Best ${best}`}`),
     update({ dt, here, time }) {
       if (!here && playing) finish(false);

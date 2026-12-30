@@ -1,4 +1,4 @@
-// A Canada goose and three goslings. The goose goes after the ball, and the goslings go after the goose.
+// A Canada goose out for a walk, with three goslings following it.
 import * as THREE from 'three';
 import { chase, clamp, mesh, solid, type Piece } from '../kit';
 import { honk } from '../sound';
@@ -8,7 +8,6 @@ export const shot: Shot = {
   pitch: 27, w: 5, h: 3.7, lift: 1.5, sun: [-66, 50],
   wide: { x: 0.4, y: 0, fw: 0.54, fh: 0.8 },
   tall: { x: 0, y: 0.26, fw: 0.9, fh: 0.6 },
-  ball: { wide: [-0.02, -0.55], tall: [0.7, 0.12] },
 };
 
 interface Bird { g: THREE.Group; neck: THREE.Group; wings: THREE.Group[]; legs: THREE.Group[]; step: number }
@@ -64,6 +63,9 @@ function goose(young: boolean): Bird {
   return { g, neck, wings, legs, step: 0 };
 }
 
+/** Where the goose likes to stand, as [x, z]. */
+const SPOTS = [[0.9, 0.2], [2.3, 1.7], [-0.6, 2], [0.4, -0.9]];
+
 export function build(): Piece {
   const group = new THREE.Group();
   const big = goose(false), small = [0, 1, 2].map(() => goose(true));
@@ -96,31 +98,18 @@ export function build(): Piece {
     a.x -= (b.x - a.x) * push * share; a.z -= (b.z - a.z) * push * share;
     b.x += (b.x - a.x) * push * (1 - share); b.z += (b.z - a.z) * push * (1 - share);
   };
-  let mad = 0, seen = 0, after = false, since = 0;
+  let mad = 0, stroll = 0, wait = 2.5;
   const shout = () => { mad = 1; honk(); };
   return {
     group,
-    serve: true,
-    yard: [-6, 6.5, -5, 4.5],
     targets: [big.g, ...small.map((b) => b.g)],
     tap() { shout(); },
-    tags: [{ label: 'Honk', on: big.g, up: 3.75, press: shout }],
-    update({ dt, time, here, spot, hits }) {
-      // It only cares about the ball once somebody has hit it, and it honks once when it gets there.
-      if (!here) { after = false; seen = 0; }
-      since += dt;
-      if (hits > seen) { seen = hits; after = true; since = 0; }
-      const near = Math.hypot(spot.x - big.g.position.x, spot.z - big.g.position.z);
-      if (here && seen) to.copy(spot).setY(0); else to.copy(big.g.position);
-      const left = walk(big, to, 2.1, 2.9, dt);
-      if (here && seen && near < 2) {
-        // Too close: turn to look at it and back away.
-        way.subVectors(to, big.g.position).setY(0).normalize();
-        const want = Math.atan2(-way.z, way.x), off = Math.atan2(Math.sin(want - big.g.rotation.y), Math.cos(want - big.g.rotation.y));
-        big.g.rotation.y += off * (1 - Math.exp(-dt * 6));
-        big.g.position.addScaledVector(way, -Math.min(2 - near, 1) * 2 * dt);
-      }
-      if (after && left < 0.15 && since > 1.45) { after = false; shout(); }
+    controls: [{ label: 'Honk', press: shout }],
+    update({ dt, time, here }) {
+      // It strolls between a few spots, stopping for a while at each.
+      if (here && (wait -= dt) < 0) { stroll = (stroll + 1) % SPOTS.length; wait = 5.5; }
+      to.set(SPOTS[stroll][0], 0, SPOTS[stroll][1]);
+      walk(big, to, 0.05, 1.7, dt);
       small.forEach((b, i) => walk(b, i ? small[i - 1].g.position : big.g.position, i ? 1.45 : 2.5, 3.5, dt));
       small.forEach((b, i) => { apart(big.g.position, b.g.position, 1.7, 0); small.slice(i + 1).forEach((c) => apart(b.g.position, c.g.position, 1.2, 0.5)); });
 
@@ -128,7 +117,7 @@ export function build(): Piece {
       const flap = Math.sin(time * 26) * clamp(mad * 2);
       big.wings.forEach((w, i) => { w.rotation.x = (i ? 1 : -1) * (clamp(mad * 3) * 0.95 + flap * 0.4); });
       const calm = 1 - clamp(mad * 3);
-      big.neck.rotation.z = chase(big.neck.rotation.z, mad > 0 ? -0.5 : 0.05 * Math.sin(time * 1.1) - (seen && left < 0.1 ? 0.1 : 0), 10, dt);
+      big.neck.rotation.z = chase(big.neck.rotation.z, mad > 0 ? -0.5 : 0.05 * Math.sin(time * 1.1), 10, dt);
       big.neck.rotation.y = calm * Math.sin(time * 0.7) * 0.45;
       small.forEach((b, i) => { b.neck.rotation.y = Math.sin(time * 1.4 + i * 2) * 0.5; });
     },

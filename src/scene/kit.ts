@@ -1,5 +1,6 @@
 // Small helpers shared by every scene.
 import * as THREE from 'three';
+import type { SurfaceId } from '../data/surfaces';
 import type { Lettering } from '../lib/lettering';
 
 export const INK = '#1a1023';
@@ -22,22 +23,13 @@ export interface Moment {
   dt: number;
   /** True while the view is resting at this stop. */
   here: boolean;
-  /** Where the tennis ball is, in the piece's own space. */
-  spot: THREE.Vector3;
-  /** How many times the ball has been hit since the visitor arrived. */
-  hits: number;
 }
 export interface Status { text: string; href?: string; label?: string }
 
-/** A small yellow button pinned to something in the scene. Yellow always means it can be played with. */
-export interface Tag {
-  /** One or two words. An empty label hides the tag. */
+/** A quiet button under the stop's text that does the same as clicking something in the scene. */
+export interface Control {
+  /** Two or three words. An empty label hides it. */
   label: string | (() => string);
-  /** A fuller name for screen readers, when the label only makes sense beside the thing it's on. */
-  name?: string;
-  /** What it's pinned to, and how far above that it floats. */
-  on: THREE.Object3D | (() => THREE.Object3D);
-  up?: number;
   press(): void;
 }
 
@@ -45,19 +37,18 @@ export interface Tag {
 export interface Piece {
   group: THREE.Group;
   update?(m: Moment): void;
-  /** Where the ball waits, in the piece's own space. Leave it out and visitors can hit the ball around. */
+  /** Where the ball is, in the piece's own space, when the scene uses it. Otherwise it only passes through between stops. */
   ball?: THREE.Vector3;
-  /** True puts a tag on the ball too. `yard` keeps it from landing outside [left, right, back, front]. */
+  /** True lets visitors hit the ball around. Only the home page does. */
   serve?: boolean;
-  yard?: [number, number, number, number];
   /** Things that can be clicked, and what happens then. */
   targets?: THREE.Object3D[];
   /** False while a target has nothing to do, so the pointer doesn't suggest it does. */
   can?(target: THREE.Object3D): boolean;
   tap?(target: THREE.Object3D, hit: THREE.Intersection): void;
   hover?(target: THREE.Object3D | null, hit?: THREE.Intersection): void;
-  /** Tags do the same things as clicking, and can be reached from the keyboard. */
-  tags?: Tag[];
+  /** Buttons for what clicking does, so it also works from the keyboard. */
+  controls?: Control[];
   /** The scoreboard in the corner. Nothing shows while it's empty. */
   status?(): string | Status;
   /** True during a game that needs the pointer, with aim() and nudge() to steer. */
@@ -72,7 +63,7 @@ export interface Piece {
   /** Called when the window changes between wide and tall. */
   arrange?(tall: boolean): void;
   /** Called once every other piece on the page is built. */
-  gather?(others: { id: string; name: string; surface: string; group: THREE.Group }[]): void;
+  gather?(others: { id: string; name: string; year: string; surface: SurfaceId; group: THREE.Group }[]): void;
 }
 export interface Assets { [name: string]: string }
 
@@ -83,13 +74,6 @@ export function mesh(geometry: THREE.BufferGeometry, material: THREE.Material | 
   const m = new THREE.Mesh(geometry, material);
   m.castShadow = m.receiveShadow = true;
   return m;
-}
-/** An invisible point to pin a tag to. */
-export function peg(parent: THREE.Object3D, x: number, y: number, z: number) {
-  const o = new THREE.Object3D();
-  o.position.set(x, y, z);
-  parent.add(o);
-  return o;
 }
 /** A box standing on the ground. */
 export function box(w: number, h: number, d: number, material: THREE.Material) {

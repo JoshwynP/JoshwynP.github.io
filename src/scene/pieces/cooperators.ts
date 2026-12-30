@@ -1,6 +1,6 @@
 // Everyone in a company, and one bell. Ringing it sends a message out to all of them.
 import * as THREE from 'three';
-import { Crowd, box, clamp, mesh, noise, peg, solid, type Piece } from '../kit';
+import { Crowd, box, clamp, mesh, noise, solid, type Piece } from '../kit';
 import { bell as ring } from '../sound';
 import type { Shot } from '../stage';
 
@@ -57,7 +57,7 @@ export function build(): Piece {
     group,
     targets: [stand, bodies, heads],
     tap(m, hit) { if (m === stand) go(); else if (hit.instanceId !== undefined) hello.set(hit.instanceId, 0); },
-    tags: [{ label: 'Ring', on: peg(stand, 0, 2.75, 0), press: go }],
+    controls: [{ label: 'Ring the bell', press: go }],
     status: () => (!rang || since > 7 ? '' : since < all ? 'Sending' : 'Delivered to everyone'),
     update({ dt, here, p }) {
       if (here && !met) { met = true; since = -0.6; }

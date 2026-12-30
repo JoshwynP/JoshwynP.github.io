@@ -1,6 +1,6 @@
 // A wind turbine and the crane that goes on top of it. The parts wait on the ground until someone puts them up.
 import * as THREE from 'three';
-import { box, chase, clamp, cutout, ease, mesh, mix, peg, solid, type Assets, type Piece } from '../kit';
+import { box, chase, clamp, cutout, ease, mesh, mix, solid, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -31,13 +31,13 @@ export function blade(L: number) {
   return g;
 }
 
-interface Part { top: THREE.Object3D; m: THREE.Group; ghost: THREE.Group; ground: THREE.Vector3; lie: THREE.Euler; t: number; up: boolean }
+interface Part { m: THREE.Group; ghost: THREE.Group; ground: THREE.Vector3; lie: THREE.Euler; t: number; up: boolean }
 
 export function build(assets: Assets): Piece {
   const group = new THREE.Group(), H = 7.2;
   const white = solid('#ffffff', { side: THREE.DoubleSide, roughness: 0.5 }), green = solid('#0f8f43'), black = solid('#1c1c22');
   const wire = new THREE.LineBasicMaterial({ color: '#ffffff' });
-  const lit = solid('#e2ff3d', { emissive: '#a8c000', emissiveIntensity: 0.35 });
+  const lit = solid('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.25 });
 
   group.add(mesh(new THREE.CylinderGeometry(0.34, 0.6, H, 28).translate(0, H / 2, 0), white), box(1.8, 0.16, 1.8, white));
   const head = new THREE.Group();
@@ -76,9 +76,8 @@ export function build(assets: Assets): Piece {
     for (const [g, mat] of bits) { m.add(mesh(g, mat)); ghost.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 24), wire)); }
     m.children.forEach((c) => { c.userData.own = (c as THREE.Mesh).material; });
     crane.add(ghost);
-    const b = new THREE.Box3().setFromObject(m), mid = b.getCenter(new THREE.Vector3()), top = peg(m, mid.x, b.max.y + 0.15, mid.z);
     group.add(m);
-    return { top, m, ghost, ground: new THREE.Vector3(...at), lie: new THREE.Euler(...turn), t: 0, up: false };
+    return { m, ghost, ground: new THREE.Vector3(...at), lie: new THREE.Euler(...turn), t: 0, up: false };
   });
   // Rope and hook, once there is a boom to hang them from.
   const hook = new THREE.Group();
@@ -103,7 +102,6 @@ export function build(assets: Assets): Piece {
   let touched = false, jump = 0;
   // Once it's all up, the same button takes it down again.
   const raise = () => { const q = next(); touched = true; if (q) q.up = true; else parts.forEach((x) => { x.up = false; }); tick(); };
-  const above = peg(group, 0.4, H + 4.2, 0);
   return {
     group,
     targets: [...parts.map((q) => q.m), me],
@@ -114,7 +112,7 @@ export function build(assets: Assets): Piece {
     // On a phone the longest part would lie half off the screen.
     arrange(tall) { parts[3].ground.x = tall ? 2.1 : 2.9; },
     can: (m) => m === me || next()?.m === m,
-    tags: [{ label: () => (next() ? 'Lift' : 'Again'), on: () => next()?.top ?? above, press: raise }],
+    controls: [{ label: () => (next() ? 'Lift a part' : 'Start again'), press: raise }],
     status: () => (!touched ? '' : next() ? `${parts.filter((x) => x.up).length} of 4 parts up` : 'Crane ready'),
     update({ p, dt, time }) {
       if (!touched) parts.forEach((q, i) => { q.up = p > 0.6 + i * 0.09; });

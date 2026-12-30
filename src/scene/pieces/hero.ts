@@ -9,8 +9,7 @@ export const shot: Shot = {
   tall: { x: 0.3, y: 0.42, fw: 0.9, fh: 0.62, w: 4.5, h: 4.5 },
   overlap: 0.1,
   ball: { wide: [0.1, -0.74], tall: [-0.6, 0.16] },
-  front: true,
-  title: { wide: { x: -0.93, y: -0.1, w: 1.2 }, tall: { x: -0.92, y: -0.16, w: 1.7 } },
+  title: { wide: { x: -0.93, y: -0.1, w: 1.1 }, tall: { x: -0.92, y: -0.16, w: 1.7 } },
 };
 const W = 4.8, H = W * (1590 / 1240), RIM = 0.2;
 export function build(assets: Assets): Piece {

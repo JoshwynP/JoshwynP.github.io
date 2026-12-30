@@ -1,7 +1,7 @@
 // A small turbine charging a battery through a controller, which cuts the charge once the battery is full.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, box, chase, clamp, during, mesh, mix, noise, peg, solid, type Piece } from '../kit';
+import { Crowd, box, chase, clamp, during, mesh, mix, noise, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 import { blade } from './liftwerx';
@@ -82,7 +82,7 @@ export function build(): Piece {
     group,
     targets: [mill, pack, unit],
     tap() { gust(); },
-    tags: [{ label: () => (held && touched ? 'Again' : 'Wind'), on: peg(mill, 0, 6.75, 0), press: gust }],
+    controls: [{ label: () => (held && touched ? 'Start again' : 'More wind'), press: gust }],
     status: () => (!touched ? '' : held ? 'Battery full, charging stopped' : `Battery ${Math.round(level * 100)}%`),
     update({ dt, p }) {
       wind = chase(wind, 0.25 + (touched ? 0 : p * 0.5), 0.55, dt);

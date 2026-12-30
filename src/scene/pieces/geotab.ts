@@ -1,14 +1,13 @@
 // A truck to inspect, with the checklist on a tablet beside it. One of the headlights is out.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, clamp, chase, flat, mesh, noise, paint, peg, slab, solid, type Piece } from '../kit';
+import { Crowd, clamp, chase, flat, mesh, noise, paint, slab, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 25, w: 5.7, h: 3.5, lift: 1.4, sun: [-50, 38],
   wide: { x: 0.42, y: -0.02, fw: 0.55, fh: 0.78 },
-  ball: { wide: [0.06, -0.7], tall: [0.84, 0.06] },
   tall: { x: 0, y: 0.27, fw: 0.97, fh: 0.6 },
 };
 const SPOTS: [string, number, number, number][] = [
@@ -67,7 +66,7 @@ export function build(): Piece {
   group.add(road);
 
   // Rings mark what's left to check, and turn into ticks.
-  const ring = new THREE.TorusGeometry(0.34, 0.07, 10, 30), mark = solid('#e2ff3d', { emissive: '#b4d000', emissiveIntensity: 0.5 }), bad = solid('#e4502e', { emissive: '#e4502e', emissiveIntensity: 0.5 });
+  const ring = new THREE.TorusGeometry(0.34, 0.07, 10, 30), mark = solid('#3fae64', { emissive: '#2f9a55', emissiveIntensity: 0.45 }), bad = solid('#e4502e', { emissive: '#e4502e', emissiveIntensity: 0.5 });
   const tick2 = new THREE.Shape([[-0.24, 0.02], [-0.12, 0.14], [-0.03, 0.03], [0.2, 0.28], [0.31, 0.17], [-0.03, -0.18]].map(([x, y]) => new THREE.Vector2(x, y)));
   const checkGeo = new THREE.ExtrudeGeometry(tick2, { depth: 0.09, bevelEnabled: false });
   const spots = SPOTS.map(([name, x, y, z]) => {
@@ -116,15 +115,13 @@ export function build(): Piece {
   };
   const left = () => spots.filter((s) => !s.done);
   const again = () => { spots.forEach((s) => { s.done = false; s.t = 9; }); fault = 0; tick(); };
-  const roof = peg(truck, 2.7, 3.35, 0);
   return {
     group,
     targets: spots.map((s) => s.g),
     tap(m) { check(spots.find((s) => s.g === m)); },
     can: (m) => !spots.find((s) => s.g === m)!.done,
-    tags: [{
-      label: () => (!left().length ? 'Again' : left()[0].name === 'Headlight' && fault === 1 ? 'Fix' : 'Check'),
-      on: () => left()[0]?.g ?? roof, up: 0.42,
+    controls: [{
+      label: () => (!left().length ? 'Start again' : left()[0].name === 'Headlight' && fault === 1 ? 'Fix the headlight' : 'Inspect the truck'),
       press() { if (left().length) check(left()[0]); else { touched = true; again(); } },
     }],
     status: () => (!touched ? '' : fault === 1 ? 'Headlight out' : left().length ? `${5 - left().length} of 5 checked` : 'Inspection passed'),

@@ -1,7 +1,7 @@
 // A conveyor with three chutes. The sorter is switched off, so the visitor decides where each parcel goes.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, box, chase, clamp, ease, mesh, mix, peg, solid, type Piece } from '../kit';
+import { Crowd, box, chase, clamp, ease, mesh, mix, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -89,7 +89,6 @@ export function build(): Piece {
   };
   /** The parcel closest to the chute of its own colour. */
   const best = () => parcels.filter((p) => loose(p) && p.x < LANES[p.colour]).sort((a, b) => LANES[a.colour] - a.x - (LANES[b.colour] - b.x))[0];
-  const hand = peg(group, -2.7, TOP + 0.85, Z);
   const land = (p: Parcel) => {
     const k = p.lane;
     if (k !== p.colour) { shake = 1; shakeLane = k; }
@@ -108,11 +107,10 @@ export function build(): Piece {
     tap(m) { const p = parcels.find((q) => q.m === m); if (p) tag(p, chuteFor(p)); },
     can: (m) => loose(parcels.find((q) => q.m === m)),
     hover(m) { over = parcels.find((q) => q.m === m); },
-    tags: [{ label: () => (best() ? 'Push' : ''), on: hand, press() { const p = best(); if (p) tag(p, p.colour); } }],
+    controls: [{ label: 'Sort a parcel', press() { const p = best(); if (p) tag(p, p.colour); } }],
     status: () => (!touched || right + wrong === 0 ? '' : wrong ? `${right} right, ${wrong} wrong` : `${right} right`),
     update({ dt, p: scroll, time }) {
-      const auto = scroll > 0.55 && !touched, next = best();
-      if (next) hand.position.x = chase(hand.position.x, next.x, 9, dt);
+      const auto = scroll > 0.55 && !touched;
       const lit = loose(over) ? chuteFor(over!) : -1;
       slides.forEach((m, k) => { m.emissiveIntensity = chase(m.emissiveIntensity, k === lit ? 0.55 : 0, 14, dt); });
       for (let i = 0; i < 16; i++) stripes.put(i, ((i * 0.8 + time * SPEED) % 12.8) - 6.2, TOP - 0.005, Z);

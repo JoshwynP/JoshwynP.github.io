@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { books } from '../../data/props';
 import type { Lettering } from '../../lib/lettering';
-import { chase, mesh, noise, sign, solid, peg, type Assets, type Piece } from '../kit';
+import { chase, mesh, noise, sign, solid, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -33,7 +33,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
     g.rotation.y = (noise(i, 8) - 0.5) * 0.2;
     y += h + 0.005;
     group.add(g);
-    return { g, mark: peg(g, w / 2 - 0.7, h, d / 2), x: g.position.x, base: g.position.y, turn: g.rotation.y, out: 0 };
+    return { g, x: g.position.x, base: g.position.y, turn: g.rotation.y, out: 0 };
   });
   let open = -1, over = -1;
   const pull = (i: number) => { open = open === i ? -1 : i; tick(); };
@@ -43,7 +43,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
     targets: list.map((b) => b.g),
     tap(m) { pull(list.findIndex((b) => b.g === m)); },
     hover(m) { over = list.findIndex((b) => b.g === m); },
-    tags: [{ label: 'Open', on: () => list[next()].mark, press: () => pull(next()) }],
+    controls: [{ label: 'Open a book', press: () => pull(next()) }],
     status: () => { if (open < 0) return ''; const { note, href, label } = books[open]; return { text: note, href, label }; },
     update({ p, dt }) {
       group.rotation.y = -0.2 + p * 0.22;

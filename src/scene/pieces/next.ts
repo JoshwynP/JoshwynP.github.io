@@ -1,7 +1,7 @@
 // A desk that nobody is sitting at yet. The lamp, laptop and chair all do something.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { box, chase, flat, mesh, peg, solid, type Piece } from '../kit';
+import { box, chase, flat, mesh, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -92,10 +92,9 @@ export function build(): Piece {
     tap(m) {
       if (m === lamp) flick(); else if (m === laptop) piece.go?.('/resume/'); else if (m === mug) mug.position.y = 0.6; else turn();
     },
-    tags: [
-      { label: 'Light', on: peg(lamp, 0, 1.95, 0), press: flick },
-      { label: 'Resume', on: peg(laptop, 0, 1.25, -0.3), press: () => piece.go?.('/resume/') },
-      { label: 'Spin', on: peg(chair, 0.5, 1.4, 0.6), press: turn },
+    controls: [
+      { label: 'Lamp', press: flick },
+      { label: 'Chair', press: turn },
     ],
     update({ dt, p, here }) {
       group.rotation.y = -0.34 + p * 0.16;

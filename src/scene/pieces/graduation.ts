@@ -1,7 +1,7 @@
 // Graduation caps. They go up when somebody throws them, with confetti.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Crowd, clamp, mesh, noise, solid, peg, type Piece } from '../kit';
+import { Crowd, clamp, mesh, noise, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -47,7 +47,7 @@ export function build(): Piece {
     group,
     targets: caps.map((c) => c.g),
     tap(m) { up(caps.findIndex((c) => c.g === m)); },
-    tags: [{ label: 'Throw', on: peg(group, 0.2, 1.75, 0.2), press: () => up() }],
+    controls: [{ label: 'Throw the caps', press: () => up() }],
     update({ dt }) {
       fall += dt;
       for (const c of caps) {

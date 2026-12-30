@@ -16,10 +16,11 @@ for (const path of ['/', '/jobs/', '/projects/', '/school/']) {
     await page.goto('about:blank');
     await page.goto(`${base}${path}#still=${id}`);
     await page.waitForSelector('.running');
-    await page.waitForTimeout(3500);
+    // The opening tiles take a moment to land.
+    await page.waitForTimeout(['jobs', 'projects', 'school'].includes(id) ? 9000 : 3500);
     if (id === 'bert') {
       // Caught with a wave part way across.
-      await page.evaluate(() => window.world.stops.find((s) => s.id === 'bert').piece.tags[0].press());
+      await page.evaluate(() => window.world.stops.find((s) => s.id === 'bert').piece.controls[0].press());
       await page.waitForTimeout(1800);
     }
     const picture = await page.evaluate(() => {

@@ -1,6 +1,6 @@
 // A systolic array: a grid of small multipliers that pass numbers to their neighbours, one step at a time.
 import * as THREE from 'three';
-import { Crowd, chase, peg, solid, type Piece } from '../kit';
+import { Crowd, chase, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -25,7 +25,7 @@ export function build(): Piece {
     targets: [cells],
     tap(_, hit) { send(hit.instanceId ?? 0); },
     hover(m, hit) { over = m ? hit?.instanceId ?? -1 : -1; },
-    tags: [{ label: 'Send', on: peg(group, -3.5 * S, 0.5, -3.5 * S), press: () => send(0) }],
+    controls: [{ label: 'Send numbers', press: () => send(0) }],
     update({ dt }) {
       wait -= dt;
       if (wait < 0) { send(0, false); wait = 3.4; }

@@ -1,6 +1,6 @@
-// Connects a world to the page: scrolling, the tags on things you can play with, clicking and hitting the ball.
+// Connects a world to the page: scrolling, the controls under each stop's text, clicking, and hitting the ball on the home page.
 import * as THREE from 'three';
-import { chase, clamp, ease, type Piece, type Tag } from './kit';
+import { chase, clamp, ease, type Control, type Piece } from './kit';
 import { pock } from './sound';
 import { World, type StopData } from './world';
 
@@ -99,9 +99,7 @@ export function run(root: HTMLElement) {
       front?.hover?.(null);
       front = piece;
       root.style.cursor = '';
-      world.hits = 0;
       world.mark.visible = false;
-      tags.forEach((set, i) => set.box.classList.toggle('on', !!piece && i === k));
       boards.forEach((b, i) => { if (b && (i !== k || !piece)) b.classList.remove('on'); });
     }
     moveBall(dt, at);
@@ -126,7 +124,7 @@ export function run(root: HTMLElement) {
     }
     if (piece) {
       write(boards[k], piece);
-      place(k);
+      relabel(k);
       // Things move under a pointer that's standing still, so look again now and then.
       if (mouse && (moved || ++frames % 8 === 0) && !(piece.busy?.() && piece.aim)) point(piece);
     }
@@ -141,61 +139,31 @@ export function run(root: HTMLElement) {
     if (board.dataset.now === text) return;
     board.dataset.now = text;
     if (!text) return; // the old words stay while it fades out
-    board.setAttribute('aria-live', piece.busy?.() || !tags[world.stops.findIndex((x) => x.piece === piece)]?.box.classList.contains('used') ? 'off' : 'polite');
+    board.setAttribute('aria-live', piece.busy?.() || !controls[world.stops.findIndex((x) => x.piece === piece)]?.used ? 'off' : 'polite');
     board.textContent = text;
     if (href) board.append(' ', Object.assign(document.createElement('a'), { href, textContent: label }));
   }
 
-  // ---- Tags ----
+  // ---- Controls ----
+  // Small buttons beside the stop's links that do the same as clicking something in the scene.
   let flight: { from: THREE.Vector3; to: THREE.Vector3; t: number; at: number } | null = null;
-  const wordsOn = (t: Tag) => (typeof t.label === 'string' ? t.label : t.label());
-  interface Pinned { tag: Tag; el: HTMLButtonElement; text: string; w: number; h: number }
-  const tags = still ? [] : world.stops.map((s, k) => {
-    const box = document.createElement('div'), list: Tag[] = [...(s.piece.tags ?? [])];
-    box.className = 'tags';
-    if (s.piece.serve) list.push({ label: () => (flight ? '' : 'Serve'), on: world.ball, up: 0.55, press: () => serve(s.piece) });
-    sections[k].querySelector('.say')!.after(box);
-    return { box, list: list.map((tag): Pinned => {
-      const el = Object.assign(document.createElement('button'), { type: 'button', className: 'tag', textContent: wordsOn(tag), hidden: !wordsOn(tag) });
-      if (tag.name) el.setAttribute('aria-label', tag.name);
-      el.addEventListener('click', () => { box.classList.add('used'); tag.press(); });
-      box.append(el);
-      return { tag, el, text: '', w: 0, h: 0 };
+  const wordsOn = (c: Control) => (typeof c.label === 'string' ? c.label : c.label());
+  const controls = still ? [] : world.stops.map((s, k) => {
+    const list = s.piece.controls ?? [], row = sections[k].querySelector('.links') ?? says[k].appendChild(Object.assign(document.createElement('p'), { className: 'links' }));
+    return { used: false, list: list.map((control) => {
+      const el = Object.assign(document.createElement('button'), { type: 'button', className: 'control', textContent: wordsOn(control), hidden: !wordsOn(control) });
+      el.addEventListener('click', () => { controls[k].used = true; control.press(); });
+      row.append(el);
+      return { control, el, text: wordsOn(control) };
     }) };
   });
-  const anchor = new THREE.Vector3();
-  function place(k: number) {
-    const set = tags[k];
-    if (!set?.list.length) return;
-    const W = canvas.clientWidth, H = canvas.clientHeight, floor = frameHeight() - 70, edge = 10, taken: number[][] = [], say = says[k], board = boards[k];
-    const rect = (el: HTMLElement) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
-    taken.push(rect(say));
-    for (const q of set.list) {
-      const text = wordsOn(q.tag);
-      if (text !== q.text) {
-        q.text = text;
-        q.el.hidden = !text;
-        if (text) { q.el.textContent = text; q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; }
-      }
-      if (!text) continue;
-      const on = typeof q.tag.on === 'function' ? q.tag.on() : q.tag.on;
-      on.getWorldPosition(anchor);
-      anchor.y += q.tag.up ?? 0;
-      anchor.project(world.stage.camera);
-      const px = ((anchor.x + 1) / 2) * W, py = ((1 - anchor.y) / 2) * H;
-      let x = clamp(px - q.w / 2, edge, W - q.w - edge);
-      let y = clamp(py - q.h - 12, 66, floor - q.h);
-      if (board?.classList.contains('on')) {
-        const [bx, by, bw, bh] = rect(board);
-        if (x < bx + bw + 4 && x + q.w + 4 > bx && y < by + bh + 4 && y + q.h + 4 > by) y = by + bh + 8;
-      }
-      for (const [tx, ty, tw, th] of taken) if (x < tx + tw + 4 && x + q.w + 4 > tx && y < ty + th + 4 && y + q.h + 4 > ty) {
-        // Move clear of the last one: above it, or beside it when that would run into the menu.
-        if (ty - q.h - 6 >= 66) y = ty - q.h - 6; else x = px > tx + tw / 2 ? tx + tw + 5 : tx - q.w - 5;
-      }
-      taken.push([x, y, q.w, q.h]);
-      q.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      q.el.style.setProperty('--stem', `${clamp(px - x, 8, q.w - 8).toFixed(1)}px`);
+  function relabel(k: number) {
+    for (const c of controls[k]?.list ?? []) {
+      const text = wordsOn(c.control);
+      if (text === c.text) continue;
+      c.text = text;
+      c.el.hidden = !text;
+      if (text) c.el.textContent = text;
     }
   }
 
@@ -223,20 +191,23 @@ export function run(root: HTMLElement) {
   };
   /** Where a ball sent to this point on screen would land. Clicking something tall means the ground in front of it. */
   function landing(piece: Piece, x: number, y: number) {
-    const { origin } = world.stops[Math.round(now.at)];
     ray.setFromCamera(at2.set(x, y), world.stage.camera);
     const solid = ray.intersectObject(piece.group, true).find((h) => shown(h.object) && (h.object.castShadow || h.object.receiveShadow));
     const to = solid ? solid.point.clone().setZ(solid.point.z + 0.7) : world.under(x, y).clone();
-    const [l, r, b, f] = piece.yard ?? [-Infinity, Infinity, -Infinity, Infinity];
-    return to.set(clamp(to.x, origin.x + l, origin.x + r), 0, clamp(to.z, origin.z + b, origin.z + f));
+    return to.setY(0);
   }
+  const onBall = (x: number, y: number) => {
+    ray.setFromCamera(at2.set(x, y), world.stage.camera);
+    return ray.ray.distanceToPoint(world.ball.position) < (world.ball.userData.r as number) * 1.6;
+  };
   let mouse: readonly [number, number] | null = null, moved = false;
   function point(piece: Piece) {
     moved = false;
     const [x, y] = mouse!, got = pick(piece, x, y, 0);
-    root.style.cursor = got ? 'pointer' : '';
+    const ball = !!piece.serve && onBall(x, y);
+    root.style.cursor = got || ball ? 'pointer' : '';
     piece.hover?.(got?.target ?? null, got?.hit);
-    world.mark.visible = !!piece.serve && !got && !flight && y < 0.8;
+    world.mark.visible = !!piece.serve && !got && !ball && !flight && y < 0.8;
     if (world.mark.visible) world.mark.position.copy(landing(piece, x, y));
   }
   function steer(e: PointerEvent) {
@@ -248,6 +219,7 @@ export function run(root: HTMLElement) {
   }
 
   // Hitting the ball: it flies to where you click, takes two smaller bounces and stays there until you scroll on.
+  const home = !!world.stops[0].piece.serve;
   let drop = 0, dropping = !still && !world.stops[0].piece.ball;
   function moveBall(dt: number, at: number) {
     // On arrival the ball drops in and settles while the light swings round.
@@ -255,7 +227,7 @@ export function run(root: HTMLElement) {
       drop += dt;
       dropping = drop < 1.6 && at < 0.01 && !flight;
       world.opening = dropping ? (1 - clamp(drop / 1.5)) ** 3 : 0;
-      if (dropping) {
+      if (dropping && home) {
         const first = world.stops[0], hops = [[-0.55, 0.55, 7], [0.55, 1.05, 1.7], [1.05, 1.38, 0.6], [1.38, 1.6, 0.15]];
         const [a, b, high] = hops.find((h) => drop < h[1])!, k = (drop - a) / (b - a);
         (world.hit ??= new THREE.Vector3()).copy(first.origin).add(first.rest);
@@ -264,6 +236,7 @@ export function run(root: HTMLElement) {
       }
       // Let go, or the ball would stay on the first court for the whole visit.
       if (!flight) world.hit = null;
+      if (dropping) return;
     }
     if (!flight) return;
     flight.t += dt;
@@ -284,9 +257,7 @@ export function run(root: HTMLElement) {
     const from = world.ball.position.clone();
     from.y = Math.max(0, from.y - world.ball.userData.r);
     flight = { from, to, t: 0, at: Math.round(now.at) };
-    world.hits++;
     world.mark.visible = false;
-    tags[flight.at]?.box.classList.add('used');
     pock();
   }
   function serve(piece: Piece) {
@@ -303,10 +274,11 @@ export function run(root: HTMLElement) {
     if (!piece) return;
     const got = pick(piece, x, y, matchMedia('(pointer: coarse)').matches ? 16 : 5);
     if (got) tapped = e.timeStamp;
-    if (got) { tags[Math.round(now.at)]?.box.classList.add('used'); return piece.tap?.(got.target, got.hit); }
+    if (got) { if (controls[Math.round(now.at)]) controls[Math.round(now.at)].used = true; return piece.tap?.(got.target, got.hit); }
     // The second half of a double click isn't meant for the ball.
-    if (piece.ball || piece.busy?.() || y > 0.94 || e.timeStamp - tapped < 450) return;
-    hit(landing(piece, x, y));
+    if (!piece.serve || y > 0.94 || e.timeStamp - tapped < 450) return;
+    // Clicking the ball itself sends it somewhere new.
+    if (onBall(x, y)) serve(piece); else hit(landing(piece, x, y));
   });
   addEventListener('pointermove', (e) => {
     steer(e);

@@ -2,7 +2,7 @@
 // so giving a task more work really can make another one late.
 import * as THREE from 'three';
 import { schedule } from '../../scripts/edf';
-import { box, chase, flat, mesh, paint, peg, solid, type Piece } from '../kit';
+import { box, chase, flat, mesh, paint, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -75,15 +75,14 @@ export function build(): Piece {
   let touched = false, now = 0;
   const room = (i: number) => run[i] < EASY[i] + MOST;
   const more = (i: number) => { if (room(i)) { run[i]++; touched = true; tick(); lay(); } };
-  const ends = run.map((_, r) => peg(group, X - 0.1, 0.1, (r - 1) * GAP + 0.6)), corner = peg(group, -X - 0.4, 1.1, -GAP - 0.6);
   return {
     group,
     targets,
     can: (m) => room(m.userData.task),
     tap(m) { more(m.userData.task); },
-    tags: [
-      ...ends.map((on, i) => ({ label: () => (room(i) ? '+1 ms' : 'Max'), name: `+1 ms for task ${i + 1}`, on, press: () => more(i) })),
-      { label: () => (touched ? 'Reset' : ''), on: corner, press() { EASY.forEach((n, i) => { run[i] = n; }); touched = false; tick(); lay(); } },
+    controls: [
+      ...EASY.map((_, i) => ({ label: () => `Task ${i + 1} ${room(i) ? '+1 ms' : 'full'}`, press: () => more(i) })),
+      { label: () => (touched ? 'Reset' : ''), press() { EASY.forEach((n, i) => { run[i] = n; }); touched = false; tick(); lay(); } },
     ],
     status: () => (!touched ? '' : misses.length ? `${misses.length} missed deadline${misses.length > 1 ? 's' : ''}` : 'All deadlines met'),
     update({ dt }) {

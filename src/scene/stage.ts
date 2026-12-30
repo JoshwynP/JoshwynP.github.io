@@ -23,11 +23,11 @@ export interface Shot {
   sun?: [number, number];
   /** Where the painted name starts, where its last line sits and how wide it is, in the same screen units. */
   title?: { wide: Place; tall: Place };
-  /** Lets the scene stand in front of the name. Otherwise the name shrinks until it fits beside it. */
-  front?: boolean;
+  /** Gives the scene the whole width, with the text along the bottom. */
+  full?: boolean;
   /** On a phone, how far the scene may run down over the painted name. */
   overlap?: number;
-  /** Where the ball waits, unless the scene moves it itself. On a phone the height counts from the top of the name. */
+  /** Where the ball waits on the home page. On a phone the height counts from the top of the name. */
   ball?: { wide: [number, number]; tall: [number, number] };
 }
 export interface Place { x: number; y: number; w: number }

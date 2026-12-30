@@ -16,15 +16,15 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
 ---
 <Base title={title} description={summary} surface={surface} image={card}>
   <article>
-    <a class="back" href={`/${folder}/#${project.id}`}>{job ? 'All jobs' : 'All projects'}</a>
+    <a class="back" href={`/${folder}/#${project.id}`}>{job ? 'All work' : 'All projects'}</a>
     <div class="scene" data-scene data-ground={surface}>
       <Scene stops={[await sceneFor(stop)]} />
       <div class="pin" data-stop>
         <div class="say">
-          <h1>{title}</h1>
+          <h1>{title.split(' ').map((w) => <><span class="word">{w}</span>{' '}</>)}</h1>
           <p class="lead">{summary}</p>
           <Play />
-          {link && <p class="link"><a class="button" href={link.href}>{link.label}</a></p>}
+          <p class="links">{link && <a class="button" href={link.href}>{link.label}</a>}</p>
         </div>
       </div>
       {picture && <Image class="fallback" src={picture} alt="" widths={[720, 1440]} sizes="100vw" />}
@@ -51,7 +51,7 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
   .pin { padding: 110px var(--gutter) 0; }
   h1 { font-size: clamp(40px, 6vw, 104px); }
   .lead { margin-top: 18px; }
-  .link { margin-top: 20px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
   .scene :global(.fallback) { width: 100%; height: min(70vh, 900px); object-fit: cover; }
 
   :global(.live) .scene { height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
@@ -59,9 +59,8 @@ const card = picture && (await getImage({ src: picture, width: 1200, height: 630
   :global(.live) .pin { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 var(--gutter) clamp(34px, 8vh, 84px); }
   :global(.live) .say { max-width: min(100%, 25em); }
   @media (min-aspect-ratio: 95/100) { :global(.live) .say { max-width: min(25em, 39vw); } }
-  /* The scene paints the name on the ground, so the heading is only needed by screen readers. */
-  :global(.live) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :global(.live) .lead { margin-top: 0; font-weight: 500; font-size: clamp(19px, 1.6vw, 25px); }
+  :global(.live) h1 { font-size: clamp(36px, 4.7vw, 88px); }
+  :global(.live) .lead { margin-top: 14px; font-weight: 500; font-size: clamp(19px, 1.6vw, 25px); }
 
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); border: var(--rule) solid #fff; }
   .facts > div { padding: 20px 24px 24px; box-shadow: 0 0 0 calc(var(--rule) / 2) #fff; }

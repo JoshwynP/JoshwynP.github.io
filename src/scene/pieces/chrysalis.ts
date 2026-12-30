@@ -1,14 +1,13 @@
 // The capstone board, the inside of its FPGA laid out on the ground, and a chipping sparrow for it to listen to.
 import * as THREE from 'three';
 import { cells } from '../../scripts/tiles';
-import { Crowd, box, chase, clamp, during, mesh, peg, picture, solid, type Assets, type Piece } from '../kit';
+import { Crowd, box, chase, clamp, during, mesh, picture, solid, type Assets, type Piece } from '../kit';
 import { chirp, talking, traffic } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 42, w: 5.6, h: 5.6, lift: 0.95, sun: [-52, 36],
   wide: { x: 0.43, y: -0.01, fw: 0.52, fh: 0.76 },
-  title: { wide: { x: -0.925, y: 0, w: 0.86 }, tall: { x: -0.9, y: -0.2, w: 1.5 } },
   tall: { x: 0.02, y: 0.24, fw: 0.94, fh: 0.6, h: 6.3 },
 };
 
@@ -152,10 +151,10 @@ export function build(assets: Assets): Piece {
     group,
     targets: things,
     tap(m) { listen(things.indexOf(m as THREE.Group)); },
-    tags: [
-      { label: 'Sparrow', on: peg(bird, 0, 1.75, 0), press: () => listen(0) },
-      { label: 'Talking', on: peg(talk, 0, 1.5, 0), press: () => listen(1) },
-      { label: 'Traffic', on: peg(car, 0, 1, 0), press: () => listen(2) },
+    controls: [
+      { label: 'Sparrow', press: () => listen(0) },
+      { label: 'Talking', press: () => listen(1) },
+      { label: 'Traffic', press: () => listen(2) },
     ],
     status: () => (heard < 0 ? '' : now() - from < DONE ? 'Listening' : sounds[heard].yes ? 'Sparrow detected, recorder on' : 'No sparrow, recorder off'),
     update({ p, time, dt }) {

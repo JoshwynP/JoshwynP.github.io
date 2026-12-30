@@ -1,13 +1,12 @@
 // A small, playable piece of Sw1ft Shot: six targets and a clock.
 import * as THREE from 'three';
-import { clamp, mesh, peg, solid, type Piece } from '../kit';
+import { clamp, mesh, solid, type Piece } from '../kit';
 import { pock } from '../sound';
 import type { Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 27, w: 6.2, h: 4.4, lift: 2.1, sun: [-128, 38],
   wide: { x: 0.44, y: 0, fw: 0.54, fh: 0.82 },
-  title: { wide: { x: -0.925, y: 0.02, w: 0.82 }, tall: { x: -0.9, y: -0.2, w: 1.5 } },
   tall: { x: 0, y: 0.27, fw: 0.96, fh: 0.62 },
 };
 
@@ -59,7 +58,7 @@ export function build(): Piece {
   const read = () => { try { return Number(localStorage.getItem('best')) || 0; } catch { return 0; } };
   // Real time rather than frame time, so a slow computer doesn't get longer. It pauses while the scene is asleep.
   let clock = 1, before = 0;
-  const now = () => clock, sky = peg(group, layout[2][0], layout[2][1] + 1.15, layout[2][2]);
+  const now = () => clock;
   let playing = false, begun = 0, took = 0, best = 0, up = 9;
   return {
     group,
@@ -83,7 +82,7 @@ export function build(): Piece {
       up = -1.4;
     },
     stop() { playing = false; took = 0; },
-    tags: [{ label: () => (playing ? '' : took ? 'Again' : 'Play'), on: sky, press() { playing = true; begun = took = 0; up = 9; state.forEach((s) => { s.goal = 0; }); } }],
+    controls: [{ label: () => (playing ? '' : took ? 'Play again' : 'Play'), press() { playing = true; begun = took = 0; up = 9; state.forEach((s) => { s.goal = 0; }); } }],
     status: () => (playing ? `${(begun ? now() - begun : 0).toFixed(1)} s, ${left()} left` : !took ? '' : `${took.toFixed(2)} s. ${!best || took < best ? 'New best' : `Best ${best.toFixed(2)} s`}`),
     update({ dt, time, here }) {
       const t = performance.now() / 1000;

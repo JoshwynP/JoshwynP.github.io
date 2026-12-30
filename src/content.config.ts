@@ -8,10 +8,8 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      // True for work from a co-op. Its colour, painted name and story come from src/data/experience.ts.
+      // True for work from a co-op. Its colour and story come from src/data/experience.ts.
       job: z.boolean().default(false),
-      // The name as it is painted on the court, one entry per line. Keep each line short.
-      painted: z.array(z.string()).default([]),
       // One line used on cards, in link previews and under the title.
       summary: z.string(),
       // Court colour, from src/data/surfaces.ts.

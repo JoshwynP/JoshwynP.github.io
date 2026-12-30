@@ -4,14 +4,13 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { awards } from '../../data/experience';
 import { stands } from '../../data/props';
 import type { Lettering } from '../../lib/lettering';
-import { chase, clamp, mesh, sign, solid, peg, type Assets, type Piece } from '../kit';
+import { chase, clamp, mesh, sign, solid, type Assets, type Piece } from '../kit';
 import { tick } from '../sound';
 import { makeBall, type Shot } from '../stage';
 
 export const shot: Shot = {
   pitch: 20, w: 5.9, h: 3.8, lift: 2.4, sun: [-116, 42],
   wide: { x: 0.42, y: 0, fw: 0.55, fh: 0.8 },
-  ball: { wide: [-0.06, -0.7], tall: [0.84, 0.06] },
   tall: { x: 0, y: 0.27, fw: 0.97, fh: 0.6 },
 };
 const lathe = (p: number[][], n = 40) => new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), n);
@@ -51,7 +50,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
     prize.scale.setScalar(1.12);
     g.add(prize);
     group.add(g);
-    return { g, prize, h, mark: peg(g, 0, h + (i ? 2.15 : 2.75), 0), spin: 0, up: 0, still: i === 0 ? 0 : -0.1 * Math.sign(x) };
+    return { g, prize, h, spin: 0, up: 0, still: i === 0 ? 0 : -0.1 * Math.sign(x) };
   });
   let shown = -1, turn = 0;
   const pick = (i: number) => { const a = list[i]; shown = i; turn = i + 1; a.spin += Math.PI * 2; if (a.up <= 0) a.up = 1; tick(); };
@@ -59,7 +58,7 @@ export function build(_: Assets, letters: Record<string, Lettering>): Piece {
     group,
     targets: list.map((a) => a.g),
     tap(m) { pick(list.findIndex((a) => a.g === m)); },
-    tags: [{ label: 'Details', on: () => list[turn % list.length].mark, press: () => pick(turn % list.length) }],
+    controls: [{ label: 'Next award', press: () => pick(turn % list.length) }],
     status: () => { if (shown < 0) return ''; const a = awards[shown]; return `${a.name}, ${a.when}. ${a.note}.`; },
     update({ dt, time }) {
       list.forEach((a, i) => {

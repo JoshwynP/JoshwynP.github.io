@@ -1,6 +1,6 @@
 // Chat messages. The painted gaps are records the new engine missed. Clicking one brings it back.
 import * as THREE from 'three';
-import { clamp, ease, flat, mesh, noise, paint, paintMaterial, peg, solid, type Piece } from '../kit';
+import { clamp, ease, flat, mesh, noise, paint, paintMaterial, solid, type Piece } from '../kit';
 import { tick } from '../sound';
 import type { Shot } from '../stage';
 
@@ -31,7 +31,7 @@ export function build(): Piece {
   const group = new THREE.Group();
   const white = solid('#ffffff'), dark = solid('#0f3d2e'), found = solid('#e4502e');
   const lines = [solid('#b9c6d6'), solid('#5f8a78'), solid('#ffd0c0')];
-  const missing: { m: THREE.Group; gap: THREE.Mesh; mark: THREE.Object3D; back: boolean; t: number }[] = [], others: THREE.Group[] = [];
+  const missing: { m: THREE.Group; gap: THREE.Mesh; back: boolean; t: number }[] = [], others: THREE.Group[] = [];
   const gap = paintMaterial('#ffffff');
   let n = 0;
   for (let col = 0; col < 2; col++) for (let row = 0; row < 8; row++, n++) {
@@ -60,7 +60,7 @@ export function build(): Piece {
       const patch = new THREE.Mesh(flat(w + 0.3, d + 0.4, x, z), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
       patch.position.y = 0.02;
       group.add(patch);
-      missing.push({ m: g, gap: patch, mark: peg(group, x, 0.3, z), back: false, t: 0 });
+      missing.push({ m: g, gap: patch, back: false, t: 0 });
     } else others.push(g);
   }
   let cheer = 9, touched = false;
@@ -76,9 +76,8 @@ export function build(): Piece {
     targets: missing.map((q) => q.gap),
     tap(m) { find(missing.find((q) => q.gap === m)); },
     can: (m) => !missing.find((q) => q.gap === m)!.back,
-    tags: [{
-      label: () => (left().length ? 'Find' : 'Again'),
-      on: () => (left()[0] ?? missing[0]).mark,
+    controls: [{
+      label: () => (left().length ? 'Find a message' : 'Start again'),
       press() { if (left().length) find(left()[0]); else { touched = true; missing.forEach((q) => { q.back = false; }); tick(); } },
     }],
     status: () => (!touched ? '' : left().length ? `${missing.length - left().length} of ${missing.length} found` : `All ${missing.length} found`),

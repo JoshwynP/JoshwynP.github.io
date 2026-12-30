@@ -32,5 +32,5 @@ export const words: Record<string, readonly string[]> = {
   clearcourse: cards.flatMap((c) => [c.label, c.rule]),
   awards: stands,
   tellme: weights,
-  fork: ['Jobs', 'Projects', 'School'],
+  fork: ['Work', 'Projects', 'School'],
 };
