@@ -8,13 +8,13 @@ import type { SurfaceId } from '../data/surfaces';
 import type { StopData } from '../scene/world';
 import { lettering } from './lettering';
 import board from '../assets/textures/board.jpg';
-import crossed from '../assets/cutouts/turbine-crossed.webp';
+import headshot from '../assets/photos/headshot.jpg';
 import standing from '../assets/cutouts/turbine-standing.webp';
 
 const url = async (src: ImageMetadata, width?: number) => (await getImage({ src, width: width && Math.min(width, src.width), format: 'webp' })).src;
 
 async function pictures(id: string): Promise<Record<string, string>> {
-  if (id === 'hero') return { me: await url(crossed) };
+  if (id === 'hero') return { me: await url(headshot) };
   if (id === 'liftwerx-vr') return { me: await url(standing, 360) };
   if (id === 'chrysalis') return { board: await url(board) };
   if (id === 'fork') return { ...(await pictures('liftwerx-vr')), ...(await pictures('chrysalis')) };

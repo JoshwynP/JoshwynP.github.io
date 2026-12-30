@@ -151,11 +151,11 @@ export const skills = [
 
 // Smaller pieces that don't need a page of their own.
 export const more: { name: string; text: string; href?: string }[] = [
-  { name: 'The Finals stat tracker', text: 'A Python desktop app that reads the end-of-round scoreboard with text recognition and keeps a running record of your games.', href: 'https://github.com/JoshwynP/The-Finals-Statistics-Tracker-Application' },
-  { name: 'Distributed systems', text: 'Parallel matrix multiplication with MPI, and a Spark job that splits long articles into sentence-aware chunks for a language model.' },
+  { name: 'RISC-V processor', text: 'A five-stage pipelined core in Verilog, targeting a PYNQ-Z1 FPGA board. Built with Daniel Dupuis and Ryan Ellis.' },
+  { name: 'Six-format dot-product unit', text: 'A circuit that multiplies and adds in six number formats. I took it through a 7 nm chip design flow.' },
   { name: 'Fast matrix multiplication', text: 'Hand-vectorized for an AMD EPYC processor, then rewritten for many cores of a Tenstorrent Wormhole accelerator.' },
   { name: 'Particle classifier', text: 'A small neural network in SystemVerilog that sorts particle jets, based on the ones that filter collisions at CERN.' },
-  { name: 'Six-format dot-product unit', text: 'A circuit that multiplies and adds in six number formats. I took it through a 7 nm chip design flow.' },
+  { name: 'Distributed systems', text: 'Parallel matrix multiplication with MPI, and a Spark job that splits long articles into sentence-aware chunks for a language model.' },
   { name: 'Threaded image downloader', text: 'A C program that fetches the pieces of an image from several web servers at once, using pthreads and cURL, and puts them back together.' },
-  { name: 'RISC-V processor', text: 'A five-stage pipelined core in Verilog, targeting a PYNQ-Z1 FPGA board. Built with Daniel Dupuis and Ryan Ellis.' },
+  { name: 'The Finals stat tracker', text: 'A Python desktop app that reads the end-of-round scoreboard with text recognition and keeps a running record of your games.', href: 'https://github.com/JoshwynP/The-Finals-Statistics-Tracker-Application' },
 ];

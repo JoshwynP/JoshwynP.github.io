@@ -33,9 +33,3 @@ To pause a task, the kernel saves everything in the processor's registers and lo
 ## Memory
 
 With no operating system there's no `malloc`, so we wrote our own. Each block of memory has a small header with its size and owner. The allocator goes through the free blocks, takes the first one that's big enough and gives back what's left over.
-
-## From our commit history
-
-> Completed osTaskInfo and osTaskExit. Increased mental stability by 57%
-
-> Fixed issue where task stack too large size should not fit into array. Increased hopes of finishing lab successfully by 0.74%!

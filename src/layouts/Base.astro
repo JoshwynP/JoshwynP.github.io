@@ -21,6 +21,7 @@ const person = {
   name: site.name,
   url: Astro.site?.href,
   jobTitle: 'Computer engineer',
+  image: new URL('/og.jpg', Astro.site).href,
   alumniOf: 'University of Waterloo',
   sameAs: [site.github, site.linkedin],
 };
@@ -62,7 +63,7 @@ const here = (href: string) => Astro.url.pathname.startsWith(href);
       </nav>
     </header>
     <main id="main"><slot /></main>
-    <Contact />
+    <Contact photo={!home} />
   </body>
 </html>
 <script>

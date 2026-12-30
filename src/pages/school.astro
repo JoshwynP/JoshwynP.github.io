@@ -8,15 +8,14 @@ import { school } from '../data/story';
 ---
 <Base title="School" description="Computer engineering at Waterloo, varsity tennis, WATurbine and awards." surface="grass">
   <Story stops={school} label="School in order" />
-  <div id="list"><Court /></div>
-  <section class="bottle band" data-ground="bottle">
+  <section class="bottle band" id="list" data-ground="bottle">
     <div class="wrap">
       <ol class="rows">
         <li>
           <div><h2>{education.school}</h2><p>{education.degree}</p><p>{education.when}</p></div>
           <div><p>Courses include {education.courses}.</p><p>I started with a President's Scholarship of Distinction.</p></div>
         </li>
-        {leadership.map((j) => (
+        {leadership.filter((j) => !/Tennis/.test(j.company)).map((j) => (
           <li>
             <div><h2>{j.company}</h2><p>{j.title}</p><p>{j.when}</p></div>
             <ul>{j.points.map((t) => <li>{t}</li>)}</ul>
@@ -25,7 +24,8 @@ import { school } from '../data/story';
       </ol>
     </div>
   </section>
-  <Onward href="/jobs/" surface="sky" label="Six co-op terms" title="Jobs" />
+  <Court />
+  <Onward href="/jobs/" surface="sky" label="Six co-op terms" title="Jobs" picture="jobs" />
 </Base>
 <style>
   .rows { list-style: none; border-top: var(--rule) solid #fff; }

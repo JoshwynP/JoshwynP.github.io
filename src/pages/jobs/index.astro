@@ -12,7 +12,7 @@ const stops = [jobsIntro, ...[...jobs].reverse().map(jobStop), jobsNext];
   <Story stops={stops} label="Jobs in order" />
   <section class="bottle band" id="list" data-ground="bottle">
     <div class="wrap">
-      <h2 class="painted">All six terms</h2>
+      <h2 class="painted">Six co-op terms</h2>
       <div class="list">
         {jobs.map((j, i) => (
           <details name="jobs" class={j.surface} open={i === 0}>
@@ -27,7 +27,7 @@ const stops = [jobsIntro, ...[...jobs].reverse().map(jobStop), jobsNext];
       </div>
     </div>
   </section>
-  <Onward href="/projects/" surface="pink" label="Course and personal projects" title="Projects" />
+  <Onward href="/projects/" surface="pink" label="Course and personal projects" title="Projects" picture="projects" />
 </Base>
 <style>
   h2 { font-size: clamp(38px, 7vw, 128px); margin-bottom: clamp(24px, 4vw, 60px); }

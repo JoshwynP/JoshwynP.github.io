@@ -3,7 +3,7 @@
 /** The stack of books on the School page. A book can point to what I made in that class. */
 export const books: { title: string; note: string; href?: string; label?: string }[] = [
   { title: 'Compilers', note: 'Compilers: turning code into something a processor can run.' },
-  { title: 'Computer architecture', note: 'Computer architecture: we built a five-stage RISC-V processor in Verilog.', href: '/projects/#smaller', label: 'See the smaller projects' },
+  { title: 'Computer architecture', note: 'Computer architecture: we built a five-stage RISC-V processor in Verilog.', href: '/projects/#smaller', label: 'See more projects' },
   { title: 'Real-time systems', note: 'Real-time operating systems: my lab group wrote a kernel from scratch.', href: '/projects/kernel/', label: 'See the kernel' },
   { title: 'Digital hardware', note: 'Digital hardware systems: I built part of a language model on an FPGA.', href: '/projects/bert/', label: 'See the BERT block' },
   { title: 'Security', note: 'Computer security.' },

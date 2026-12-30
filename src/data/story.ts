@@ -12,14 +12,16 @@ export interface Stop {
   year?: string;
   title: string;
   when?: string;
+  /** A larger line above the text. */
+  lead?: string;
   text: string;
   links?: { label: string; href: string }[];
 }
 
 export const jobsIntro: Stop = {
   id: 'jobs', surface: 'sky', painted: ['Jobs'], short: 'Start', title: 'Jobs',
-  text: "I've done six co-op terms at five companies, starting with training software at Dematic in 2023. Most recently I worked on forensic software at Magnet Forensics.",
-  links: [{ label: 'Start with Dematic', href: '#dematic' }, { label: 'Skip to the list', href: '#list' }],
+  text: "I've done six co-op terms at five companies, all in software. They started with training tools at Dematic in 2023, and the latest was forensic software at Magnet Forensics.",
+  links: [{ label: 'Start in 2023', href: '#dematic' }, { label: 'Go to the latest', href: '#magnet-forensics' }, { label: 'Full list', href: '#list' }],
 };
 export const jobsNext: Stop = {
   id: 'next', surface: 'clay', painted: ["What's", 'next'], short: 'Next', year: '2027', title: "What's next", when: 'From April 2027',
@@ -28,15 +30,15 @@ export const jobsNext: Stop = {
 };
 export const projectsIntro: Stop = {
   id: 'projects', surface: 'pink', painted: ['Projects'], short: 'Start', title: 'Projects',
-  text: "My first big project was a game in Unreal Engine. The later ones are mostly hardware, including the neural network chip I'm working on now for my capstone.",
-  links: [{ label: 'Start with Sw1ft Shot', href: '#sw1ft-shot' }, { label: 'Skip to the list', href: '#list' }],
+  text: "Most of these are digital hardware, including hardware that runs language models. Right now I'm fitting a neural network onto a very small FPGA for my capstone, Chrysalis.",
+  links: [{ label: 'Start in 2024', href: '#sw1ft-shot' }, { label: 'Go to the latest', href: '#chrysalis' }, { label: 'Full list', href: '#list' }],
 };
 
 export const school: Stop[] = [
   {
     id: 'school', surface: 'grass', painted: ['School'], short: 'Start', title: 'School',
     text: "I'm in my last year of computer engineering at the University of Waterloo. I also play varsity tennis, and I led the power team at WATurbine.",
-    links: [{ label: 'Start in 2022', href: '#waterloo' }, { label: 'Skip to the list', href: '#list' }],
+    links: [{ label: 'Start in 2022', href: '#waterloo' }, { label: 'Full list', href: '#list' }],
   },
   {
     id: 'waterloo', surface: 'lilac', painted: ['Waterloo'], short: 'Waterloo', year: '2022', title: 'Waterloo', when: 'September 2022',
