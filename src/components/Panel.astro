@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import type { Entry } from '../data/entries';
+import Video from './Video.astro';
+interface Props { entry: Entry; prev: Entry; next: Entry }
+const { entry: e, prev, next } = Astro.props;
+---
+<article id={e.id} class="panel" data-panel={e.id} tabindex="-1" aria-labelledby={`${e.id}-title`}>
+  <div class="tools"><a class="back" href="#">Back to the chip</a><span><a rel="prev" href={`#${prev.id}`}>Previous</a><a rel="next" href={`#${next.id}`}>Next</a></span></div>
+  <header>
+    <h3 id={`${e.id}-title`}>{e.title}</h3>
+    <p class="role">{e.role}</p>
+    {e.when && <p class="when">{e.when}</p>}
+  </header>
+  <p class="text">{e.text}</p>
+  {e.links && <p class="links">{e.links.map((l, i) => <a class:list={['button', { plain: i > 0 }]} href={l.href}>{l.label}</a>)}</p>}
+  {e.facts && <dl class="facts">{e.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+  {e.points && <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>}
+  {e.list && <dl class="list">{e.list.map((l) => <div><dt>{l.href ? <a href={l.href}>{l.name}</a> : l.name}</dt><dd>{l.text}</dd></div>)}</dl>}
+  {e.video && e.picture ? <Video src={e.video} poster={e.picture.src} label={e.picture.alt} /> : e.picture && <Image src={e.picture.src} alt={e.picture.alt} widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" loading="lazy" />}
+  {e.quote && <figure class="quote"><blockquote>“{e.quote.text}”</blockquote><figcaption>{e.quote.from}</figcaption></figure>}
+  {e.tools && <p class="used"><strong>Tools</strong> {e.tools.join(', ')}</p>}
+</article>
+<style>
+  .panel { display: grid; gap: 22px; align-content: start; padding: 28px 0 40px; border-top: 1px solid var(--rule); max-width: 660px; }
+  .panel:focus { outline: none; }
+  .tools { display: none; }
+  h3 { font-size: clamp(30px, 2.7vw, 42px); font-stretch: 110%; }
+  .role { margin-top: 10px; font-size: 18px; font-weight: 550; }
+  .when { color: var(--soft); }
+  .text { font-size: 19px; line-height: 1.5; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .points { padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+  .points li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .list { border-top: 1px solid var(--ink); }
+  .list div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .list dt { font-weight: 600; line-height: 1.35; }
+  .list dd { color: var(--soft); }
+  .panel :global(img), .panel :global(video) { width: 100%; border-radius: 3px; }
+  .quote { display: grid; gap: 8px; }
+  blockquote { font-size: 19px; line-height: 1.45; font-weight: 500; }
+  figcaption { color: var(--soft); }
+  .used { color: var(--soft); } .used strong { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  @media (max-width: 560px) { .list div { grid-template-columns: minmax(0, 1fr); } }
+</style>

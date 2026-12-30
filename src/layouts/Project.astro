@@ -2,99 +2,74 @@
 import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
-import Play from '../components/Play.astro';
-import Scene from '../components/Scene.astro';
-import { pageStop, sceneFor } from '../lib/scene';
-import { pictureOf } from '../lib/stills';
+import { closeUp } from '../data/closeups';
 
 interface Props { project: CollectionEntry<'projects'>; next: CollectionEntry<'projects'> }
 const { project, next } = Astro.props;
-const { title, summary, when, role, team, tools, link, job } = project.data;
-const stop = pageStop(project), { surface } = stop, onward = pageStop(next), folder = job ? 'jobs' : 'projects';
-const picture = pictureOf(project), after = pictureOf(next);
+const { title, summary, when, role, team, tools, facts, link, job } = project.data, folder = job ? 'work' : 'projects';
+const picture = closeUp(project.id), after = closeUp(next.id);
 const card = picture && (await getImage({ src: picture, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 ---
-<Base title={title} description={summary} surface={surface} image={card}>
+<Base title={title} description={summary} image={card}>
   <article>
-    <a class="back" href={`/${folder}/#${project.id}`}>{job ? 'All work' : 'All projects'}</a>
-    <div class="scene" data-scene data-ground={surface}>
-      <Scene stops={[await sceneFor(stop)]} />
-      <div class="pin" data-stop>
-        <div class="say">
-          <h1>{title.split(' ').map((w) => <><span class="word">{w}</span>{' '}</>)}</h1>
-          <p class="lead">{summary}</p>
-          <Play />
-          <p class="links">{link && <a class="button" href={link.href}>{link.label}</a>}</p>
-        </div>
-      </div>
-      {picture && <Image class="fallback" src={picture} alt="" widths={[720, 1440]} sizes="100vw" />}
-    </div>
-    <div class="wrap">
-      <dl class="facts">
+    <a class="top" href={`/#${project.id}`} aria-label="Back to this block on the chip">
+      {picture && <Image src={picture} alt="" widths={[800, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    </a>
+    <div class="sheet">
+      <header>
+        <p class="back"><a href={`/#${project.id}`}>Back to the chip</a></p>
+        <h1>{title}</h1>
+        <p class="lead">{summary}</p>
+        {link && <p><a class="button plain" href={link.href}>{link.label}</a></p>}
+      </header>
+      <dl class="about">
         <div><dt>When</dt><dd>{when}</dd></div>
         <div><dt>My part</dt><dd>{role}</dd></div>
         {team && <div><dt>Team</dt><dd>{team}</dd></div>}
         <div><dt>Tools</dt><dd>{tools.join(', ')}</dd></div>
       </dl>
+      {facts && <dl class="facts wide">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
       <div class="prose"><slot /></div>
     </div>
   </article>
-  <a class:list={['next', onward.surface]} data-ground={onward.surface} href={`/${folder}/${next.id}/`}>
-    <span class="words"><span>{job ? 'Next job' : 'Next project'}</span><strong>{job ? onward.title : next.data.title}</strong></span>
-    {after && <Image src={after} alt="" widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 60vw" loading="lazy" />}
+  <a class="next" href={`/${folder}/${next.id}/`}>
+    <span><span class="kind">{job ? 'More work' : 'Next project'}</span><strong>{next.data.title}</strong><span class="kind">{next.data.summary}</span></span>
+    {after && <Image src={after} alt="" widths={[600, 1200]} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" />}
   </a>
 </Base>
 <style>
-  article { position: relative; }
-  .back { position: absolute; z-index: 5; left: var(--gutter); top: 74px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
-  .scene { position: relative; }
-  .pin { padding: 110px var(--gutter) 0; }
-  h1 { font-size: clamp(40px, 6vw, 104px); }
-  .lead { margin-top: 18px; }
-  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .scene :global(.fallback) { width: 100%; height: min(70vh, 900px); object-fit: cover; }
+  .top { display: block; }
+  .top :global(img) { width: 100%; height: clamp(220px, 46vh, 480px); object-fit: cover; }
+  .sheet { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 52px) clamp(32px, 6vw, 110px); max-width: 1320px; margin: 0 auto; padding: clamp(24px, 3.4vw, 52px) var(--gutter) clamp(48px, 6vw, 90px); background: var(--paper); }
+  .back a { display: inline-flex; align-items: center; min-height: 44px; }
+  header { display: grid; gap: 16px; justify-items: start; align-content: start; }
+  h1 { font-size: clamp(38px, 5vw, 72px); font-stretch: 112%; font-weight: 650; }
+  .lead { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.42; max-width: 30em; }
+  .about { align-self: end; border-top: 1px solid var(--ink); }
+  .about div { padding: 10px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+  .about dt { font-weight: 600; }
+  .about dd { color: var(--soft); }
+  .wide { grid-column: 1 / -1; }
+  .prose { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.2fr) minmax(0, 0.25fr); column-gap: clamp(24px, 4vw, 70px); row-gap: 18px; font-size: 18.5px; line-height: 1.58; }
+  .prose :global(> *) { grid-column: 2; }
+  .prose :global(> h2) { grid-column: 1; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; padding-top: 14px; border-top: 1px solid var(--ink); margin-top: 26px; }
+  .prose :global(> h2 + *) { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .prose :global(> ul), .prose :global(> ol) { padding-left: 1.3em; display: grid; gap: 9px; }
+  .prose :global(> .wide) { grid-column: 1 / -1; margin-block: 22px; padding-top: 0; border-top: 0; }
+  .prose :global(figcaption) { margin-top: 10px; font-size: 16px; color: var(--soft); max-width: 44em; }
 
-  :global(.live) .scene { height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
-  :global(.live) .scene :global(.fallback) { display: none; }
-  :global(.live) .pin { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 var(--gutter) clamp(34px, 8vh, 84px); }
-  :global(.live) .say { max-width: min(100%, 25em); }
-  @media (min-aspect-ratio: 95/100) { :global(.live) .say { max-width: min(25em, 39vw); } }
-  :global(.live) h1 { font-size: clamp(36px, 4.7vw, 88px); }
-  :global(.live) .lead { margin-top: 14px; font-weight: 500; font-size: clamp(19px, 1.6vw, 25px); }
-
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); border: var(--rule) solid #fff; }
-  .facts > div { padding: 20px 24px 24px; box-shadow: 0 0 0 calc(var(--rule) / 2) #fff; }
-  dt { font-weight: 700; }
-  dd { margin-top: 2px; line-height: 1.4; }
-
-  .prose { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); column-gap: clamp(28px, 6vw, 120px); row-gap: 20px; padding-block: clamp(56px, 8vw, 130px); font-size: clamp(18px, 1.35vw, 21px); }
-  .prose :global(> *) { grid-column: 2; max-width: 36em; }
-  .prose :global(> h2) { grid-column: 1; font-size: clamp(28px, 3vw, 50px); margin-top: clamp(36px, 5vw, 80px); line-height: 1; }
-  .prose :global(> h2 + *) { margin-top: clamp(36px, 5vw, 80px); }
-  .prose :global(> h2:first-child), .prose :global(> h2:first-child + *) { margin-top: 0; }
-  .prose :global(> ul), .prose :global(> ol) { padding: 0; list-style: none; border-top: var(--rule) solid #fff; }
-  .prose :global(> ul > li), .prose :global(> ol > li) { padding: 14px 0; border-bottom: var(--rule) solid #fff; }
-  .prose :global(> ol) { counter-reset: step; }
-  .prose :global(> ol > li) { counter-increment: step; position: relative; padding-left: 2.4em; }
-  .prose :global(> ol > li)::before { content: counter(step); position: absolute; left: 0; top: 10px; font-family: var(--display); font-size: 1.35em; }
-  .prose :global(> blockquote) { font-size: 1.25em; line-height: 1.35; font-weight: 600; border-left: var(--rule) solid #fff; padding-left: 20px; }
-  .prose :global(> .wide) { grid-column: 1 / -1; max-width: none; width: 100%; margin-block: clamp(24px, 4vw, 56px); }
-  .prose :global(> .picture) { max-width: 1100px; justify-self: center; }
-  .prose :global(figcaption) { font-size: 16px; margin-top: 12px; max-width: 44em; }
-
-  .next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; text-decoration: none; min-height: 46vh; overflow: hidden; }
-  .words { padding: 40px var(--gutter); display: grid; gap: 10px; font-weight: 700; }
-  .next strong { font: 400 clamp(32px, 4.6vw, 80px)/0.98 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
-  .next :global(img) { width: 100%; height: 100%; min-height: 46vh; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .next:hover :global(img) { transform: scale(1.05); }
-  .next:hover strong { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.12em; }
-  @media (max-width: 860px) {
-    .prose { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .next { display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: 1320px; margin: clamp(24px, 3vw, 44px) auto 0; background: var(--paper); text-decoration: none; }
+  .next > span { display: grid; gap: 10px; padding: 28px var(--gutter); }
+  .next strong { font-size: clamp(28px, 3vw, 44px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; font-stretch: 110%; }
+  .kind { color: var(--soft); }
+  .next:hover .kind { color: inherit; }
+  .next :global(img) { width: 100%; height: 100%; min-height: 240px; max-height: 340px; object-fit: cover; }
+  @media (max-width: 820px) {
+    .sheet { grid-template-columns: minmax(0, 1fr); }
+    .prose { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
     .prose :global(> *), .prose :global(> h2) { grid-column: 1; }
-    .prose :global(> h2 + *) { margin-top: 0; }
-    .prose :global(> .wide:not(.picture)) { margin-inline: calc(-1 * var(--gutter)); width: auto; }
+    .prose :global(> h2 + *) { margin-top: 0; padding-top: 0; border-top: 0; }
     .next { grid-template-columns: minmax(0, 1fr); }
-    .next :global(img) { min-height: 0; aspect-ratio: 1.44; }
-    .words { padding-bottom: 0; }
+    .next :global(img) { order: -1; }
   }
 </style>

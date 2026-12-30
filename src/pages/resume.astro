@@ -9,8 +9,8 @@ const projects = [
   ['Real-time kernel', 'Jan to Apr 2025', 'Wrote a preemptive kernel in C and ARMv7 assembly with deadline scheduling and dynamic memory.'],
 ];
 ---
-<Base title="Resume" description="Resume of Joshwyn Parekh, computer engineer graduating from the University of Waterloo in April 2027." surface="bottle">
-  <div class="desk" data-ground="bottle">
+<Base title="Resume" description="Resume of Joshwyn Parekh, computer engineer graduating from the University of Waterloo in April 2027.">
+  <div class="desk">
   <div class="sheet">
     <div class="head">
       <div>
@@ -40,30 +40,28 @@ const projects = [
   </div>
 </Base>
 <style>
-  .desk { padding: clamp(96px, 9vw, 140px) var(--gutter) clamp(64px, 8vw, 120px); }
-  .sheet { max-width: 940px; margin-inline: auto; padding: clamp(24px, 5vw, 72px); background: #fff; color: var(--dark); font-size: 17px; box-shadow: 34px 30px 0 rgb(8 20 16 / 0.45); }
+  .desk { padding: 12px var(--gutter) 0; }
+  .sheet { max-width: 940px; margin-inline: auto; padding: clamp(24px, 5vw, 72px); background: #fff; font-size: 17px; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 22px; }
   h1 { font-size: clamp(32px, 4.6vw, 56px); margin-bottom: 12px; }
   .links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 6px; }
-  .button { background: var(--dark); color: #fff; }
-  .button:hover { background: var(--ball); color: var(--dark); }
-  h2 { font-size: 24px; margin: 42px 0 4px; padding-top: 16px; border-top: 5px solid var(--dark); }
+  h2 { font-size: 24px; margin: 42px 0 4px; padding-top: 16px; border-top: 1px solid var(--ink); }
   h3 { font-size: 19px; }
   section { padding-block: 11px; }
   .line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; }
   section ul { padding-left: 18px; margin-top: 6px; display: grid; gap: 4px; }
-  .plain { list-style: none; padding-top: 10px; }
+  .plain { list-style: none; padding: 10px 0 0; }
   dl { padding-top: 10px; }
   dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); padding-block: 4px; }
   dt { font-weight: 700; }
-  @media (max-width: 760px) { .desk { padding-inline: 0; } .sheet { box-shadow: none; padding-inline: var(--gutter); } }
+  @media (max-width: 760px) { .desk { padding-inline: 0; } .sheet { padding-inline: var(--gutter); } }
   /* One letter page. */
   @media print {
     @page { size: letter; margin: 9mm 13mm; }
     :global(html), :global(body) { background: #fff !important; }
     .no-print { display: none; }
-    .desk, .sheet { padding: 0; box-shadow: none; max-width: none; }
-    .sheet { font-size: 8.7pt; line-height: 1.24; }
+    .desk, .sheet { padding: 0; max-width: none; }
+    .sheet { font-size: 8.6pt; line-height: 1.22; }
     .head { gap: 0; }
     h1 { font-size: 19pt; margin-bottom: 2pt; }
     .links { margin-top: 1pt; }
@@ -72,7 +70,7 @@ const projects = [
     .line { align-items: baseline; }
     h2 { font-size: 10pt; margin: 4pt 0 0; padding-top: 3pt; border-top-width: 1.2pt; break-after: avoid; }
     h3 { font-size: 9.6pt; }
-    section { padding-block: 1.6pt; break-inside: avoid; }
+    section { padding-block: 1.3pt; break-inside: avoid; }
     section ul { margin-top: 0; gap: 0; padding-left: 11pt; }
     .plain, dl { padding-top: 1.5pt; }
     dl div { padding-block: 0; grid-template-columns: 52pt minmax(0, 1fr); }

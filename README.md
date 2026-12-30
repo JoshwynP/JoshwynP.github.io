@@ -1,8 +1,8 @@
 # Joshwyn Parekh, portfolio
 
-Source for [joshwynp.github.io](https://joshwynp.github.io). The site is painted tennis courts in 3D. The home page leads to three stories, one each for work, projects and school. In a story every stop is a court with something on it to try, and a ball bounces across from one to the next as you scroll.
+Source for [joshwynp.github.io](https://joshwynp.github.io). The home page is a microchip on a circuit board, and the chip is my resume. Every block on it is a job, a project or something from school, wired out to its label. Opening one moves the camera in and shows the details beside it.
 
-Built with [Astro](https://astro.build), [three.js](https://threejs.org) and plain TypeScript. Every page is static HTML. The 3D loads after the page does, and visitors who have JavaScript off, no WebGL or reduced motion turned on get pictures of the scenes instead.
+Built with [Astro](https://astro.build), [three.js](https://threejs.org) and plain TypeScript. Every page is static HTML. Without WebGL or JavaScript, the home page is the same resume as one long list.
 
 ## Run it
 
@@ -15,51 +15,34 @@ npm run check    # type checks
 
 Needs Node 22.23 or newer.
 
-## Add a stop
-
-Each story builds itself from its data: the courts, the timeline along the bottom, the opening court with a tile for everything, and the list underneath.
-
-| Story | Where its stops come from |
-|---|---|
-| Work | `jobs` in `src/data/experience.ts`, newest first. The story runs through them in reverse |
-| Projects | One file per project in `src/content/projects/`, sorted by `order`, oldest first |
-| School | `school` in `src/data/story.ts`, in order |
-
-Every stop has an `id`, a court colour (`surface`: `clay`, `pink`, `sky`, `lilac`, `grass`, `dusk` or `bottle`), a title, a short name and year for the timeline, and two or three sentences of text.
-
-A new project only needs its `.mdx` file. Copy one and change it, and its page and card appear too. Its `cover` picture is shown on a big screen until you make something of its own for it.
-
-A job can have a page as well. Give its `.mdx` file `job: true`, name the file after the job's `id`, and set `page: true` on the job.
-
-## Make something for a stop
-
-1. Add a file to `src/scene/pieces/` and list it by the stop's `id` in `src/scene/pieces/index.ts`. The `Piece` type in `src/scene/kit.ts` explains what a piece can do: react to scrolling, be clicked, show a line in the corner or run a small game.
-2. Give it a control or two (`controls`). They're the small outlined buttons beside the stop's links, like Ring the bell or Flip a card.
-3. Add any words that appear on its objects to `src/data/props.ts`.
-4. Take a picture of it with `scripts/stills.mjs` for the cards and the version without 3D. Instructions are at the top of that file.
-
-A few rules keep the stops consistent:
-
-- Nothing floats over the scenes, and the text never explains what to click.
-- Everything a visitor can click also has a control, for keyboards and screen readers.
-- Only the home page lets visitors hit the ball. Everywhere else it stays out of the way until they scroll.
-- If they scroll past without touching anything, the scene finishes on its own. After that its control says Start again.
-- `update` gets called with `p` going both ways, so a scene has to be able to run backwards.
-
-## Other updates
+## Where things are
 
 | To change | Edit |
 |---|---|
-| Awards, skills, courses, small projects | `src/data/experience.ts` (feeds the stories and Resume) |
-| First and last stops of the Work and Projects stories | `src/data/story.ts` |
-| Home page text | `src/pages/index.astro` |
+| Jobs, awards, skills, courses, smaller projects | `src/data/experience.ts` (feeds the chip and the resume page) |
+| Labels beside the chip, and what each skill button lights up | `src/data/entries.ts` |
+| Project and job pages | `src/content/projects/` (job pages have `job: true`) |
 | Email and profile links | `src/data/site.ts` |
-| Colours | `src/data/surfaces.ts` for the 3D courts, `src/styles/global.css` for the pages |
-| Camera, ball and court layout | `src/scene/world.ts` |
-| Scrolling, clicking and games | `src/scene/run.ts` |
-| Resume PDF | Open `/resume/`, print to PDF and save it as `public/joshwyn-parekh-resume.pdf` |
+| Page colours and type | `src/styles/global.css` |
+| Where blocks sit on the chip | `src/chip/floorplan.ts` |
+| The pattern inside each block | `src/chip/cells.ts` |
+| Metal colours and light | `src/chip/die.ts` |
+| Package, board and traces | `src/chip/package.ts`, `src/chip/board.ts` |
+| Camera, opening and closing, hover | `src/chip/run.ts` |
 
-The blocks in the Chrysalis scene are real placement data from the FPGA build, stored in `src/data/tiles.json`. The kernel page works out its schedule in `src/scripts/edf.ts`.
+## Add a job or project
+
+1. Add the job to `jobs` in `src/data/experience.ts`, or copy a project's `.mdx` file and change it. A job can have a page too: set `page: true` on it and add an `.mdx` file named after its `id`, with `job: true`.
+2. Give it a label in `src/data/entries.ts`.
+3. Give it a block with the same `id` in `src/chip/floorplan.ts`. Blocks are measured in hundredths of the chip's width. Make room by shrinking its neighbours.
+4. Draw the inside of the block in `src/chip/cells.ts`. The patterns come from the work itself. BERT is its grid of multipliers, the kernel is a schedule it can run, and Chrysalis is the real placement of its logic cells (`src/data/tiles.json`).
+5. With the dev server running, take the picture for its page with `node scripts/closeups.mjs <id>`.
+
+The build stops with a message if a label or block is missing.
+
+## Resume PDF
+
+Open `/resume/` in Chrome, print to PDF on letter paper and save it as `public/joshwyn-parekh-resume.pdf`. It should fit on one page.
 
 ## Deployment
 

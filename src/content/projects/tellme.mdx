@@ -1,14 +1,16 @@
 ---
 title: TeLLMe
-surface: lilac
 order: 4
-short: TeLLMe
-year: '2026'
 story: "Five of us rebuilt an accelerator from a research paper that runs a language model on a small FPGA. Every weight is −1, 0 or +1, so three inputs have only 27 possible totals. The hardware computes them once and looks them up."
 summary: An accelerator from a research paper, rebuilt with four classmates, that runs a language model on a small FPGA board.
 when: May to August 2026
 role: Lookup engine and decode attention, with Daniel Dupuis
 team: Daniel Dupuis, Jonathan Cheung, Lindsey Tang, Olamide Ashadele and me
+facts:
+  - { value: '24', label: 'model layers running end to end' }
+  - { value: '4.9%', label: 'fewer logic blocks than the paper' }
+  - { value: '0.9994', label: 'cosine similarity to the original' }
+  - { value: '167 MHz', label: 'clock speed' }
 tools: [SystemVerilog, Python, cocotb, Verilator, Vivado]
 ---
 import Lookup from '../../components/Lookup.astro';

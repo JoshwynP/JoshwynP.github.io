@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-interface Props { src: ImageMetadata; alt: string; caption?: string; /** For cut-outs: no frame, and a shadow in the picture's own shape. */ cut?: boolean }
+interface Props { src: ImageMetadata; alt: string; caption?: string; /** For cut-outs: a shadow in the picture's own shape. */ cut?: boolean }
 const { src, alt, caption, cut } = Astro.props;
 ---
 <figure class:list={['wide picture', { cut }]}>
@@ -8,6 +8,6 @@ const { src, alt, caption, cut } = Astro.props;
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 <style>
-  .picture :global(img) { width: 100%; border: var(--rule) solid #fff; }
-  .cut :global(img) { border: 0; filter: drop-shadow(30px 34px 0 rgb(42 6 56 / 0.4)); margin-bottom: 50px; }
+  .picture :global(img) { width: 100%; border-radius: 3px; }
+  .cut :global(img) { filter: drop-shadow(0 18px 22px rgb(20 23 28 / 0.28)); max-width: 900px; margin: 0 auto 30px; }
 </style>

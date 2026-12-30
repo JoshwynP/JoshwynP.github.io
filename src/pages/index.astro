@@ -1,127 +1,137 @@
 ---
 import { Image } from 'astro:assets';
-import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Story from '../components/Story.astro';
-import seated from '../assets/photos/turbine-seated.jpg';
-import { jobs, skills } from '../data/experience';
-import type { Stop } from '../data/story';
-import { pageStop } from '../lib/scene';
-import { pictureOf } from '../lib/stills';
+import Panel from '../components/Panel.astro';
+import headshot from '../assets/photos/headshot.jpg';
+import { site } from '../data/site';
+import { skills } from '../data/experience';
+import { areas, entries, type Entry } from '../data/entries';
 
-const stops: Stop[] = [
-  {
-    id: 'hero', surface: 'clay', painted: ['Joshwyn', 'Parekh'], short: '', title: 'Joshwyn Parekh',
-    lead: "Computer engineer, looking for full‑time work after I graduate in April 2027.",
-    text: "I design digital hardware and write software. I'm in my last year at the University of Waterloo, where I also play varsity tennis, and I've finished six co‑op terms.",
-    links: [{ label: 'See my work', href: '#fork' }, { label: 'Resume', href: '/resume/' }, { label: 'Get in touch', href: '#contact' }],
-  },
-  {
-    id: 'fork', surface: 'bottle', wide: true, short: '', title: 'Work, projects and school',
-    text: "Six co-op terms, six projects, and my classes, tennis and awards at Waterloo.",
-    links: [{ label: 'Work', href: '/jobs/' }, { label: 'Projects', href: '/projects/' }, { label: 'School', href: '/school/' }],
-  },
-];
-
-// The work to look at first. The big one goes first.
-const picks = await Promise.all([
-  ['chrysalis', "I lead the FPGA work on my capstone, a board that wakes a wildlife recorder when it hears a sparrow. The neural network and all the audio processing fit in 4,323 logic cells. It made its first live detection on real hardware in July 2026."],
-  ['tellme', 'Five of us rebuilt a published language model accelerator for a small FPGA board, using 4.9% fewer logic blocks than the paper.'],
-  ['magnet-forensics', 'I moved chat evidence to a new forensic engine, and tracked down why records were going missing.'],
-].map(async ([id, text]) => {
-  const p = (await getEntry('projects', id))!, { surface, title } = pageStop(p);
-  return { id, text, surface, title, when: p.data.when, tools: p.data.tools.slice(0, 3).join(', '), picture: pictureOf(p)!, href: `/${p.data.job ? 'jobs' : 'projects'}/${id}/` };
-}));
+const all = await entries();
+const groups = (['Work', 'Projects', 'School'] as const).map((name) => ({ name, items: all.filter((e) => e.group === name) }));
+const skillPanel: Entry = {
+  id: 'skills', group: 'Work', side: 'top', label: 'Skills', sub: '', used: {}, title: 'Skills', role: 'What I work with', when: '',
+  text: "Hardware is where I've gone deepest at school, and my co-ops have been in software, so I'm comfortable on both sides.",
+  list: skills.map((s) => ({ name: s.name, text: s.items })),
+};
+const order = [...all, skillPanel];
+const has = (e: Entry) => Object.keys(e.used).join(' ');
+const data = (e: Entry) => Object.fromEntries(Object.entries(e.used).map(([k, v]) => [`data-used${k.toLowerCase()}`, v]));
 ---
-<Base home surface="clay">
-  <Story stops={stops} label="Home" />
-
-  <section class="work" aria-labelledby="work">
-    <div class="bottle top" data-ground="bottle"><h2 id="work">Start with these three</h2></div>
-    <div class="picks">
-      {picks.map((p, i) => (
-        <a class={p.surface} data-ground={p.surface} href={p.href}>
-          <Image src={p.picture} alt="" widths={[720, 1440]} sizes={i ? '(max-width: 860px) 100vw, 24vw' : '(max-width: 860px) 100vw, 55vw'} loading="lazy" />
-          <div><h3>{p.title}</h3><p>{p.text}</p><p class="when">{p.when}<br />{p.tools}</p></div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section class="bottle band" data-ground="bottle">
-    <div class="wrap">
-      <h2>Where I've worked</h2>
-      <ol class="places">
-        {jobs.map((j) => (
-          <li><a class={j.surface} href={`/jobs/#${j.id}`}><strong>{j.company}</strong><span>{j.title.replace(' Co-op', '').replace(', two terms', '')}</span><span>{j.when.split(', ').reverse().join(', ')}</span></a></li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="lilac band" id="about" data-ground="lilac">
-    <div class="wrap about">
-      <div class="text">
-        <h2>About me</h2>
-        <p>At school I focus on hardware. I lead the FPGA work on <a href="/projects/chrysalis/">Chrysalis</a>, and before that I built <a href="/projects/bert/">part of a language model on an FPGA</a> and helped write <a href="/projects/kernel/">a real-time kernel</a>.</p>
-        <p>My co-op terms have all been in software. I've worked on forensic tools, fleet data, a company-wide notification system and VR training.</p>
-        <p>I also led the power team at WATurbine, a student group that designs and builds a small wind turbine. Outside of class I play on Waterloo's varsity tennis team, and I'm a certified coach.</p>
+<Base home>
+  <script is:inline slot="head">
+    // The chip needs WebGL. Without it the page is the same resume as one long list.
+    try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('live'); } catch { /* the list is fine */ }
+  </script>
+  <div class="stage" data-stage>
+    <canvas aria-hidden="true"></canvas>
+    <header class="who">
+      <Image src={headshot} alt="Joshwyn Parekh" width={176} height={176} fit="cover" position="top" loading="eager" />
+      <div>
+        <h1>Joshwyn Parekh</h1>
+        <p>Computer engineer, graduating from Waterloo in April 2027 and looking for full-time work in hardware or software.</p>
       </div>
-      <figure>
-        <Image src={seated} alt="Joshwyn in a helmet and harness, sitting beside a green crane on top of a wind turbine" widths={[600, 1000, 1500]} sizes="(max-width: 860px) 92vw, 44vw" loading="lazy" />
-        <figcaption>On a turbine in Texas during my co-op at <a href="/jobs/liftwerx-vr/">LiftWerx</a>.</figcaption>
-      </figure>
-      <dl>
-        {skills.map((s) => <div><dt>{s.name}</dt><dd>{s.items}</dd></div>)}
-      </dl>
+    </header>
+    <nav class="links" aria-label="Resume and contact"><a class="button" href="/resume/">Resume</a><a href={`mailto:${site.email}`}>Email</a><a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a></nav>
+
+    <div class="areas needs-js" role="group" aria-label="Show where I've used">
+      <a href="#skills" data-block="skills">Skills</a>
+      {areas.map((a) => <button type="button" data-area={a} aria-pressed="false">{a}</button>)}
     </div>
-  </section>
+    <div class="chip" data-chip></div>
+
+    {groups.map((g) => (
+      <section class={g.name.toLowerCase()} id={g.name.toLowerCase()} aria-labelledby={`${g.name}-h`}>
+        <h2 id={`${g.name}-h`}>{g.name}</h2>
+        <ul>
+          {g.items.map((e) => (
+            <li data-block={e.id} data-side={e.side} data-areas={has(e)} {...data(e)}>
+              <a href={`#${e.id}`}><strong>{e.label}</strong><span data-sub={e.sub}>{e.sub}</span></a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <div class="panels">
+    {order.map((e, i) => <Panel entry={e} prev={order.at(i - 1)!} next={order[(i + 1) % order.length]} />)}
+  </div>
 </Base>
+<script>
+  if (document.documentElement.classList.contains('live')) import('../chip/run').catch((e) => { console.error(e); document.documentElement.classList.remove('live', 'open', 'away'); });
+</script>
 <style>
-  .top { padding: clamp(48px, 6vw, 100px) var(--gutter) clamp(26px, 3vw, 48px); }
-  .picks { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: var(--rule); background: #fff; border-block: var(--rule) solid #fff; }
-  .picks a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; text-decoration: none; overflow: hidden; }
-  .picks a:first-child { grid-row: 1 / 3; grid-template-columns: minmax(0, 1fr); align-content: space-between; }
-  .picks :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .picks a:first-child :global(img) { height: auto; aspect-ratio: 1.44; }
-  .picks a:hover :global(img) { transform: scale(1.04); }
-  .picks div { padding: clamp(20px, 2.4vw, 44px); }
-  .picks a:first-child div { padding: 10px var(--gutter) clamp(28px, 3.4vw, 60px); }
-  .picks h3 { font: 400 clamp(26px, 2.5vw, 44px)/1 var(--display); letter-spacing: -0.015em; }
-  .picks a:first-child h3 { font-size: clamp(34px, 4.4vw, 76px); }
-  .picks a:first-child p { font-size: clamp(18px, 1.4vw, 22px); }
-  .picks a:hover h3 { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.13em; }
-  .picks p { margin-top: 12px; max-width: 34em; }
-  .picks a .when { font-size: 16px; font-weight: 700; }
+  .stage { position: relative; display: grid; gap: 26px; padding: 20px var(--gutter) 40px; }
+  canvas { display: none; }
+  .who { display: flex; gap: 16px; align-items: center; }
+  .who :global(img) { width: 84px; height: 84px; object-fit: cover; border-radius: 4px; flex: none; }
+  h1 { font-size: 30px; font-stretch: 112%; font-weight: 650; }
+  .who p { margin-top: 8px; line-height: 1.4; max-width: 23em; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+  .links a:not(.button) { min-height: 44px; display: inline-flex; align-items: center; }
+  .stage ul { list-style: none; padding: 0; }
+  .stage h2 { font-size: 21px; margin-bottom: 4px; }
+  li a { display: block; padding: 9px 0; border-bottom: 1px solid var(--rule); text-decoration: none; line-height: 1.3; }
+  li strong { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.005em; }
+  li span { display: block; color: var(--soft); font-size: 15px; }
+  li { transition: opacity 0.2s; }
+  .chip { display: none; }
+  .areas { display: none; }
 
-  .places { list-style: none; margin-top: clamp(28px, 4vw, 60px); border-top: var(--rule) solid #fff; }
-  .places li { border-bottom: var(--rule) solid #fff; }
-  .places a { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr); gap: 2px 30px; align-items: baseline; padding: clamp(12px, 1.3vw, 22px) clamp(0px, 1.2vw, 20px); text-decoration: none; background: none; color: #fff; }
-  .places strong { font: 400 clamp(24px, 2.7vw, 46px)/1.05 var(--display); letter-spacing: -0.015em; }
-  .places span:last-child { font-weight: 700; text-align: right; }
-  .places a.sky:hover { background: var(--sky); } .places a.pink:hover { background: var(--pink); } .places a.grass:hover { background: var(--grass); } .places a.lilac:hover { background: var(--lilac); } .places a.clay:hover { background: var(--clay); }
-  .places a:hover { color: var(--dark); }
+  :global(.live) .areas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .areas a, .areas button { min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border: 0; background: none; border-radius: 4px; cursor: pointer; }
+  .areas a { font-weight: 600; padding-left: 0; text-decoration: none; }
+  .areas button { background: rgb(255 255 255 / 0.75); box-shadow: inset 0 0 0 1px var(--rule); }
+  .areas button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .areas button[aria-pressed='true'] { background: var(--signal); box-shadow: none; color: #fff; }
+  :global(.live) .chip { display: block; width: 100%; aspect-ratio: 1; max-width: 620px; justify-self: center; touch-action: manipulation; }
+  :global(.live) canvas { display: block; position: absolute; left: 0; top: 0; z-index: 0; max-width: none; opacity: 0; transition: opacity 0.5s; }
+  :global(.ready) canvas { opacity: 1; }
+  :global(.live) canvas:global(.fixed) { position: fixed; }
+  :global(.live) .stage > :not(canvas) { position: relative; z-index: 1; transition: opacity 0.3s; }
+  /* The labels stay hidden until the camera is nearly back. */
+  :global(.away) .stage > :not(canvas) { opacity: 0; pointer-events: none; }
+  li:global(.lit) a, li:global(.lit) span, li a:hover { color: var(--signal); }
+  li:global(.off) { opacity: 0.34; }
 
-  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 90px) clamp(36px, 7vw, 130px); align-items: center; }
-  .text { display: grid; gap: 20px; font-size: clamp(18px, 1.4vw, 22px); }
-  .text p { max-width: 34em; }
-  .text h2 { margin-bottom: 14px; }
-  figure :global(img) { width: 100%; max-height: 88vh; object-fit: cover; border: var(--rule) solid #fff; }
-  figcaption { margin-top: 12px; font-size: 16px; }
-  dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: calc(var(--rule) / 2) solid #fff; }
-  dl div { padding: clamp(16px, 1.5vw, 26px); border: calc(var(--rule) / 2) solid #fff; }
-  dt { font-size: 22px; font-weight: 700; }
-  dd { margin-top: 8px; font-size: 17px; line-height: 1.45; }
-  @media (max-width: 1100px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } dl div:last-child { grid-column: 1 / -1; } }
-  @media (max-width: 860px) {
-    .about, .picks { grid-template-columns: minmax(0, 1fr); }
-    .picks { grid-template-rows: none; }
-    .picks a:first-child { grid-row: auto; }
-    .picks a:nth-child(n) { grid-template-columns: minmax(0, 1fr); }
-    .picks a:nth-child(n) :global(img) { height: auto; aspect-ratio: 1.44; }
-    .picks a:nth-child(n) div { padding: 6px var(--gutter) 34px; }
-    .places a { grid-template-columns: minmax(0, 1fr); }
-    .places span:last-child { text-align: left; }
+  /* Room for everything at once: labels on the traces, chip in the middle. */
+  @media (min-width: 1080px) and (min-aspect-ratio: 11/10) {
+    :global(.live) .stage {
+      --chip: min(56vh, 37vw, max(100vh, 620px) - 312px); --side: minmax(250px, 21vw);
+      min-height: max(100vh, 620px); min-height: max(100svh, 620px); gap: 0; column-gap: 0; padding: clamp(18px, 2.8vh, 32px) var(--gutter) clamp(18px, 3vh, 34px);
+      grid-template-columns: var(--side) 1fr var(--chip) 1fr var(--side); grid-template-rows: auto auto 1fr auto auto;
+      grid-template-areas: 'who who who . links' 'work . areas . projects' 'work . chip . projects' 'work . . . projects' 'school school school school school';
+    }
+    :global(.live) .who { grid-area: who; } .who p { max-width: 36em; text-wrap: balance; } .who :global(img) { width: clamp(68px, 10vh, 88px); height: clamp(68px, 10vh, 88px); }
+    :global(.live) .links { grid-area: links; justify-self: end; align-self: start; flex-wrap: nowrap; } :global(.live) .areas { grid-area: areas; } :global(.live) .chip { grid-area: chip; } :global(.live) .work { grid-area: work; } :global(.live) .projects { grid-area: projects; } :global(.live) .school { grid-area: school; }
+    :global(.live) .areas { justify-content: center; margin-block: clamp(12px, 2vh, 30px) clamp(26px, 4.2vh, 44px); flex-wrap: nowrap; justify-self: center; }
+    :global(.live) .chip { width: var(--chip); max-width: none; align-self: center; }
+    :global(.live) .work, :global(.live) .projects { align-self: center; }
+    :global(.live) li a { border: 0; }
+    :global(.live) li strong { font-size: clamp(16px, 1.25vw, 18px); }
+    :global(.live) li span { font-size: clamp(14px, 1.05vw, 15px); }
+    :global(.live) .work li a, :global(.live) .projects li a { padding: clamp(6px, 1.15vh, 13px) 0 6px; }
+    :global(.live) .school { margin-top: clamp(46px, 7.4vh, 80px); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(24px, 3vw, 56px); }
+    :global(.live) .school h2 { margin: 11px 0 0; line-height: 1.1; }
+    :global(.live) .school ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 56px); }
   }
-  @media (max-width: 560px) { dl { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1079px), (max-aspect-ratio: 11/10) {
+    @media (min-width: 350px) { .stage { grid-template-columns: 1fr 1fr; column-gap: clamp(18px, 4vw, 40px); } .stage > :not(canvas) { grid-column: 1 / -1; } .stage > .work:not(canvas) { grid-column: 1; } .stage > .projects:not(canvas) { grid-column: 2; } .school ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(18px, 4vw, 40px); } }
+  }
+
+  /* Panels are one long list until the chip takes over. */
+  .panels { padding: 0 var(--gutter) 40px; }
+  :global(.live) .panels { padding: 0; }
+  :global(.live) .panels :global(.panel) { position: fixed; z-index: 5; right: 0; top: 0; bottom: 0; width: clamp(440px, 42vw, 720px); max-width: none; padding: 0 clamp(26px, 3.2vw, 56px) 48px; border: 0; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; visibility: hidden; transform: translateX(24px); opacity: 0; transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s; }
+  /* Just under 1, because Chrome can drop the canvas when something fully opaque covers part of it. */
+  :global(.live) .panels :global(.panel.current) { visibility: visible; opacity: 0.999; transform: none; transition: opacity 0.45s 0.35s, transform 0.6s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  :global(.live) .panels :global(.tools) { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 16px; background: var(--paper); padding: 14px 0; margin-bottom: 8px; }
+  :global(.live) .panels :global(.tools a) { display: inline-flex; align-items: center; min-height: 44px; }
+  :global(.live) .panels :global(.tools span) { display: flex; gap: 20px; }
+  :global(.live.open), :global(.live.open body) { overflow: hidden; }
+  @media (max-aspect-ratio: 1/1) {
+    :global(.live) .panels :global(.panel) { left: 0; top: 42vh; top: 42svh; width: auto; transform: translateY(24px); padding-inline: var(--gutter); }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.live) .panels :global(.panel), :global(.live) .panels :global(.panel.current), :global(.live) canvas, :global(.live) .stage > * { transition: none; } }
 </style>

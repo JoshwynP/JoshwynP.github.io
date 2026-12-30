@@ -1,18 +1,13 @@
-import type { SurfaceId } from './surfaces';
-
 export interface Job {
-  /** Also the name of its 3D scene in src/scene/pieces. */
+  /** Also the name of its block on the chip, in src/chip/floorplan.ts. */
   id: string;
   company: string;
   title: string;
   when: string;
   place: string;
   points: string[];
-  /** Court colour, and the name and year on the timeline. */
-  surface: SurfaceId;
-  short: string;
-  year: string;
-  /** Dates in full, and the text for its stop in the story. */
+  tools: string[];
+  /** Dates in full, and the text at the top of its panel. */
   dates: string;
   story: string;
   /** True when src/content/projects has a page with the same id. */
@@ -21,7 +16,7 @@ export interface Job {
   quote?: { text: string; from: string };
 }
 
-/** Newest first. The story on the Jobs page runs the other way. */
+/** Newest first. */
 export const jobs: Job[] = [
   {
     id: 'magnet-forensics',
@@ -34,7 +29,7 @@ export const jobs: Job[] = [
       'Designed a shared C# data model for web browsing evidence, backed by unit, mutation and regression tests.',
       'Led the redesign of an internal Blazor and AWS catalogue of forensic artifacts, adding a query language, a connections graph and a coverage view.',
     ],
-    surface: 'sky', short: 'Magnet', year: '2026',
+    tools: ['C#', '.NET', 'Blazor', 'AWS', 'Terraform'],
     dates: 'September to December 2026',
     story: 'Magnet makes software that investigators use to recover evidence from phones and computers. I moved a chat app over to their new engine, and tracked down why records were going missing.',
     page: true,
@@ -50,7 +45,7 @@ export const jobs: Job[] = [
       'Rebuilt the driver vehicle inspection screens for tablets in TypeScript and React, working from Figma designs.',
       'Improved backend queries and front-end state management across the inspections platform on Google Cloud.',
     ],
-    surface: 'pink', short: 'Geotab', year: '2026',
+    tools: ['C#', '.NET', 'PostgreSQL', 'TypeScript', 'React', 'Node.js', 'Google Cloud'],
     dates: 'January to April 2026',
     story: "Geotab tracks trucks and other fleet vehicles. I rebuilt the tablet screens drivers use to inspect their trucks, and built the pipelines that check live truck data against California's emissions rules.",
   },
@@ -65,7 +60,7 @@ export const jobs: Job[] = [
       'Travelled to Texas to work with technicians, then added chapters and a free-practice sandbox based on what they asked for.',
       'Prepared 3D equipment and environments in SolidWorks, Blender and Unity.',
     ],
-    surface: 'grass', short: 'LiftWerx', year: '2025',
+    tools: ['Unity', 'C#', 'Blender', 'SolidWorks'],
     dates: 'May to August 2025',
     story: "I built VR lessons that teach crews how to put a crane on top of a wind turbine. I also went to Texas to meet the crews, and got to climb a real one.",
     page: true,
@@ -81,7 +76,7 @@ export const jobs: Job[] = [
       'Led a company-wide automated notification system from design through deployment and maintenance.',
       'Built an AWS query assistant with Lambda and REST APIs that retrieves and validates database records.',
     ],
-    surface: 'lilac', short: 'Co-operators', year: '2024',
+    tools: ['AWS Lambda', 'REST APIs'],
     dates: 'September to December 2024',
     story: 'At The Co-operators, an insurance company, I led a notification system that goes out to the whole company. I designed it, deployed it and kept it running.',
     quote: { text: "Overall, Joshwyn was great to work with and it makes me very open to considering hiring another student in the future if they're anywhere near Joshwyn's dedication.", from: 'Linda Nguyen, The Co-operators' },
@@ -96,7 +91,7 @@ export const jobs: Job[] = [
       'Built responsive interfaces for internal technical training.',
       'Worked with engineers to turn complex workflows into interactive 2D and 3D lessons.',
     ],
-    surface: 'clay', short: 'Dematic', year: '2023',
+    tools: ['HTML', 'CSS', 'Interactive 2D and 3D lessons'],
     dates: 'May to August 2023 and January to April 2024',
     story: 'Dematic builds the conveyors and sorters inside warehouses. I spent my first two co-op terms there, working with engineers to turn complicated procedures into interactive 2D and 3D lessons.',
     quote: { text: 'Joshwyn is a terrific employee. I would rehire him in a heartbeat.', from: 'Maureen Barrow, Dematic' },
@@ -129,7 +124,7 @@ export const awards = [
   { name: 'OUA Academic Achievement Award', when: '2025–26', note: "Men's tennis" },
   { name: "President's Athlete Award, Academic Honour Roll", when: '2025, 2026', note: 'University of Waterloo' },
   { name: 'Term Distinction', when: '4A term', note: 'Excellent Standing for five consecutive terms' },
-  { name: "President's Scholarship of Distinction", when: 'On entrance', note: 'University of Waterloo' },
+  { name: "President's Scholarship of Distinction", when: 'Entrance award', note: 'University of Waterloo' },
 ];
 
 export const education = {
